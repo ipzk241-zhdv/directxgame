@@ -25,7 +25,13 @@ namespace dx3d
 			m_world.renderables,
 			m_world.names,
 			m_world.tags,
-			m_world.models);
+			m_world.models,
+			m_world.celestialBodies);
+		m_celestialBodyFactory = std::make_unique<CelestialBodyFactory>(
+			*m_entityFactory,
+			m_world.transforms,
+			m_world.celestialBodies,
+			m_world.orbitSystem);
 		m_timeController.SetTimeWarpByIndex(2);
 		// Start from the protected default scene; quicksave remains experimental.
 		this->onKeyDown(VK_F7);
@@ -33,7 +39,7 @@ namespace dx3d
 		lights->clear();
 		lights->addDirectional(DirectX::XMFLOAT3(0.f, -1.f, 0.2f), DirectX::XMFLOAT3(1.f, 1.f, 1.f), 1.2f, true);
 
-		m_editor = std::make_unique<KeplerEditor>(*m_entityFactory, m_world.names, m_world.tags, m_world.transforms, m_world.renderables, m_world.visibility, m_world.orbitSystem, m_timeController, *m_camera, *m_assets, m_display.get(), *m_graphicsEngine);
+		m_editor = std::make_unique<KeplerEditor>(*m_entityFactory, *m_celestialBodyFactory, m_world.names, m_world.tags, m_world.celestialBodies, m_world.transforms, m_world.renderables, m_world.visibility, m_world.orbitSystem, m_timeController, *m_camera, *m_assets, m_display.get(), *m_graphicsEngine);
 		m_editor->init();
 	}
 
@@ -58,10 +64,11 @@ namespace dx3d
 				m_world.transforms.getTransform(e).setPosition(orbit.absoluteWorldPosition);
 				m_world.transforms.markTransformDirty(e);
 			}
-			auto it = m_orbitVisualizers.find(e.id);
-			if (it != m_orbitVisualizers.end()) {
-				it->second.update(m_graphicsEngine->getGraphicsDevice(), orbit);
+			auto [it, inserted] = m_orbitVisualizers.try_emplace(e.id);
+			if (inserted) {
+				it->second.init(m_graphicsEngine->getGraphicsDevice());
 			}
+			it->second.update(m_graphicsEngine->getGraphicsDevice(), orbit);
 			});
 
 		auto simEnd = std::chrono::high_resolution_clock::now();
@@ -108,12 +115,13 @@ namespace dx3d
 		m_world.orbitSystem.forEach([this, &ctx, &view, &proj](Entity e, Simulator::OrbitData& orbit) {
 			if (orbit.ParentEntity != dx3d::Entity::Null)
 			{
-				auto it = m_orbitVisualizers.find(e.id);
-				if (it != m_orbitVisualizers.end())
-				{
-					it->second.draw(ctx, view, proj, orbit, m_camera->getPosition());
-					m_metrics.drawCalls++;
+				auto [it, inserted] = m_orbitVisualizers.try_emplace(e.id);
+				if (inserted) {
+					it->second.init(m_graphicsEngine->getGraphicsDevice());
 				}
+				it->second.update(m_graphicsEngine->getGraphicsDevice(), orbit);
+				it->second.draw(ctx, view, proj, orbit, m_camera->getPosition());
+				m_metrics.drawCalls++;
 			}
 			});
 		auto renderEnd = std::chrono::high_resolution_clock::now();
@@ -161,6 +169,11 @@ namespace dx3d
 
 	void KeplerSandbox::onKeyDown(int key)
 	{
+		if (key == VK_INSERT && !ImGui::GetIO().WantCaptureKeyboard)
+		{
+			m_editor->openCelestialBodyCreationWindow();
+		}
+
 		if (key == VK_DELETE && !ImGui::GetIO().WantCaptureKeyboard)
 		{
 			const Entity selectedEntity = m_editor->getSelectedEntity();
@@ -211,7 +224,7 @@ namespace dx3d
 
 		if (key == VK_F5)
 		{
-			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.orbitSystem, m_timeController, *m_assets);
+			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.celestialBodies, m_world.orbitSystem, m_timeController, *m_assets);
 			if (serializer.Serialize("quicksave.json")) {
 				DX3D_LOG_INFO("Quick saved to quicksave.json (V3 ECS format)");
 			}
@@ -219,7 +232,7 @@ namespace dx3d
 
 		if (key == VK_F6 || key == VK_F7)
 		{
-			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.orbitSystem, m_timeController, *m_assets);
+			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.celestialBodies, m_world.orbitSystem, m_timeController, *m_assets);
 			const char* saveFilePath = key == VK_F6 ? "quicksave.json" : "default_scene.json";
 			if (serializer.Deserialize(saveFilePath)) {
 				DX3D_LOG_INFO("Scene loaded from {}", saveFilePath);

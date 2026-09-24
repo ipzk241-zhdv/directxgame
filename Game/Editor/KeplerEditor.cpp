@@ -10,11 +10,11 @@
 
 namespace dx3d
 {
-    KeplerEditor::KeplerEditor(SceneEntityFactory& entityFactory, ComponentStorage<NameComponent>& names, ComponentStorage<TagComponent>& tags,
+    KeplerEditor::KeplerEditor(SceneEntityFactory& entityFactory, CelestialBodyFactory& celestialBodyFactory, ComponentStorage<NameComponent>& names, ComponentStorage<TagComponent>& tags, ComponentStorage<CelestialBodyComponent>& celestialBodies,
         TransformSystem& transforms, RenderComponentSystem& renderables, VisibilitySystem& visibility, OrbitSystem& orbitSystem,
         Simulator::TimeController& timeController, Camera& camera,
         AssetManager& assets, Display* display, GraphicsEngine& graphicsEngine)
-        : m_entityFactory(entityFactory), m_names(names), m_tags(tags), m_transforms(transforms), m_renderables(renderables), m_visibility(visibility), m_orbitSystem(orbitSystem), m_timeController(timeController),
+        : m_entityFactory(entityFactory), m_celestialBodyFactory(celestialBodyFactory), m_names(names), m_tags(tags), m_celestialBodies(celestialBodies), m_transforms(transforms), m_renderables(renderables), m_visibility(visibility), m_orbitSystem(orbitSystem), m_timeController(timeController),
         m_camera(camera), m_assets(assets), m_display(display), m_graphicsEngine(graphicsEngine)
     {
     }
@@ -23,11 +23,15 @@ namespace dx3d
 
     void KeplerEditor::init()
     {
+        m_celestialBodyPreviewVisualizer.init(m_graphicsEngine.getGraphicsDevice());
+        m_celestialBodyPreviewInitialized = true;
+
         m_uiManager.addPanel(std::make_shared<HierarchyPanel>(m_names, m_transforms, m_visibility, m_selectedEntity));
         m_uiManager.addPanel(std::make_shared<InspectorPanel>(
             m_selectedEntity,
             m_names,
             m_tags,
+            m_celestialBodies,
             m_transforms,
             m_renderables,
             &m_orbitSystem
@@ -63,6 +67,156 @@ namespace dx3d
         handleMouseWrapping();
         m_uiManager.update();
         handleViewportDragAndDrop();
+        drawCelestialBodyCreationWindow();
+    }
+
+    void KeplerEditor::openCelestialBodyCreationWindow()
+    {
+        m_showCelestialBodyCreation = true;
+        m_creationError.clear();
+    }
+
+    void KeplerEditor::drawCelestialBodyCreationWindow()
+    {
+        if (!m_showCelestialBodyCreation) {
+            return;
+        }
+
+        ImGui::SetNextWindowSize(ImVec2(380.0f, 0.0f), ImGuiCond_FirstUseEver);
+        if (!ImGui::Begin("Create Celestial Body", &m_showCelestialBodyCreation, ImGuiWindowFlags_AlwaysAutoResize)) {
+            ImGui::End();
+            return;
+        }
+
+        ImGui::InputText("Name", m_newBodyName, sizeof(m_newBodyName));
+        const double minMass = 0.001;
+        const double minRadius = 0.001;
+        ImGui::DragScalar("Mass", ImGuiDataType_Double, &m_newBodyMass, 10.0f, &minMass);
+        ImGui::DragScalar("Radius", ImGuiDataType_Double, &m_newBodyRadius, 0.1f, &minRadius);
+        ImGui::TextDisabled("Model: sphere.obj");
+        ImGui::Separator();
+
+        const bool hasOrbitParent = !m_newBodyOrbitParent.isNull() && m_celestialBodies.has(m_newBodyOrbitParent);
+        if (!m_newBodyOrbitParent.isNull() && !hasOrbitParent) {
+            m_newBodyOrbitParent = Entity::Null;
+        }
+        std::string selectedParentName = "No orbital parent (root body)";
+        if (hasOrbitParent) {
+            selectedParentName = m_names.has(m_newBodyOrbitParent)
+                ? m_names.get(m_newBodyOrbitParent).name
+                : "Unnamed body";
+        }
+
+        if (ImGui::BeginCombo("Orbital Parent", selectedParentName.c_str())) {
+            if (ImGui::Selectable("No orbital parent (root body)", !hasOrbitParent)) {
+                m_newBodyOrbitParent = Entity::Null;
+            }
+
+            for (Entity entity : m_celestialBodies.getRawEntities()) {
+                const std::string name = m_names.has(entity)
+                    ? m_names.get(entity).name
+                    : "Unnamed body";
+                const bool selected = entity == m_newBodyOrbitParent;
+                if (ImGui::Selectable(name.c_str(), selected)) {
+                    m_newBodyOrbitParent = entity;
+                }
+                if (selected) {
+                    ImGui::SetItemDefaultFocus();
+                }
+            }
+            ImGui::EndCombo();
+        }
+
+        if (!m_newBodyOrbitParent.isNull()) {
+            const double minOrbitRadius = 0.001;
+            ImGui::DragScalar("Circular Orbit Radius", ImGuiDataType_Double, &m_newBodyOrbitRadius, 1.0f, &minOrbitRadius);
+            ImGui::TextDisabled("Creates an orbit in the parent body's XZ plane.");
+        }
+
+        updateCelestialBodyCreationPreview();
+        if (m_hasCelestialBodyPreview) {
+            ImGui::TextColored(
+                ImVec4(1.0f, 0.85f, 0.10f, 1.0f),
+                "Preview trajectory is visible in the viewport.");
+        }
+
+        if (!m_creationError.empty()) {
+            ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "%s", m_creationError.c_str());
+        }
+
+        if (ImGui::Button("Create")) {
+            CelestialBodyDesc desc;
+            desc.name = m_newBodyName;
+            desc.mass = m_newBodyMass;
+            desc.radius = m_newBodyRadius;
+            desc.modelName = "sphere.obj";
+            desc.model = m_assets.getModel(desc.modelName);
+            desc.orbitParent = m_newBodyOrbitParent;
+            desc.circularOrbitRadius = m_newBodyOrbitRadius;
+
+            if (!desc.model) {
+                m_creationError = "Could not load sphere.obj.";
+            }
+            else {
+                const Entity created = m_celestialBodyFactory.create(desc);
+                if (created.isNull()) {
+                    m_creationError = "Creation failed: verify name, physical values, and parent.";
+                }
+                else {
+                    m_selectedEntity = created;
+                    m_showCelestialBodyCreation = false;
+                    m_creationError.clear();
+                }
+            }
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel")) {
+            m_showCelestialBodyCreation = false;
+            m_creationError.clear();
+        }
+
+        ImGui::End();
+    }
+
+    void KeplerEditor::updateCelestialBodyCreationPreview()
+    {
+        CelestialBodyDesc desc;
+        desc.name = m_newBodyName;
+        desc.mass = m_newBodyMass;
+        desc.radius = m_newBodyRadius;
+        desc.orbitParent = m_newBodyOrbitParent;
+        desc.circularOrbitRadius = m_newBodyOrbitRadius;
+
+        const auto preview = m_celestialBodyFactory.buildCircularOrbit(desc);
+        if (!preview.has_value() || !m_celestialBodyPreviewInitialized) {
+            m_hasCelestialBodyPreview = false;
+            return;
+        }
+
+        const bool geometryChanged = !m_hasCelestialBodyPreview
+            || m_previewOrbitParent != preview->ParentEntity
+            || m_previewOrbitRadius != preview->AttractorDistance
+            || m_previewAttractorMass != preview->AttractorMass;
+
+        if (geometryChanged) {
+            m_celestialBodyPreviewOrbit = *preview;
+            m_celestialBodyPreviewOrbit.freezeColor = true;
+            m_celestialBodyPreviewOrbit.orbitColor = { 1.0f, 0.85f, 0.10f, 1.0f };
+            m_celestialBodyPreviewOrbit.visualDirty = true;
+            m_celestialBodyPreviewVisualizer.update(
+                m_graphicsEngine.getGraphicsDevice(),
+                m_celestialBodyPreviewOrbit);
+
+            m_previewOrbitParent = preview->ParentEntity;
+            m_previewOrbitRadius = preview->AttractorDistance;
+            m_previewAttractorMass = preview->AttractorMass;
+        }
+        else {
+            // Keep the line attached to a moving parent without recreating its buffer.
+            m_celestialBodyPreviewOrbit.absoluteWorldPosition = preview->absoluteWorldPosition;
+        }
+
+        m_hasCelestialBodyPreview = true;
     }
 
     void KeplerEditor::handleMouseWrapping()
@@ -194,6 +348,15 @@ namespace dx3d
 
     void KeplerEditor::onDrawDebug(DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj)
     {
+        if (m_showCelestialBodyCreation && m_hasCelestialBodyPreview) {
+            m_celestialBodyPreviewVisualizer.draw(
+                ctx,
+                view,
+                proj,
+                m_celestialBodyPreviewOrbit,
+                m_camera.getPosition());
+        }
+
         if (m_dragPreviewModel && m_dragPreviewConstantBuffer && m_isDraggingAsset)
         {
             DirectX::XMFLOAT4X4 worldMatrix = m_dragPreviewTransform.getWorldMatrixRelative(m_camera.getPosition());

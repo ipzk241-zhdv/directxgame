@@ -1,5 +1,12 @@
 # 🛰️ DX3D Engine — Development Roadmap
 
+## 🚀 Simulator Goals
+
+- [⏳] **Sphere of Influence System** — choose the active gravitational attractor and handle transitions between bodies.
+- [⏳] **Physics & Collisions** — add collision detection and define gameplay/simulation responses for impacts.
+- [⏳] **Maneuver Nodes & Trajectory Prediction** — calculate the resulting orbit when thrust is applied at a chosen position and time, in the style of Kerbal Space Program.
+- [⏳] **Visual Presentation** — improve planet models, shaders, lighting, the Sun, visual effects, and the overall appearance of the simulation.
+
 ## 🧱 Core Systems
 
 - [✅] **Logger** — formatted runtime logging used across the engine  
@@ -38,8 +45,9 @@
 
 ## 🌍 Scene & Game Layer
 
-- [✅] **Scene Manager** — stores objects, transforms, meshes  
-  *(will gain hierarchy & spatial partitioning)*  
+- [✅] **Runtime ECS World** — registry-owned entity lifetime, transforms/hierarchy, rendering, visibility, and orbital simulation data
+- [✅] **ECS Scene Serialization** — scene-local IDs, component-based save/load, and simulation-time persistence
+- [✅] **ImGui Editor** — ECS hierarchy, inspector, entity picking, drag/drop creation, and deletion
 - [✅] **Game Loop** — frame timing and system update orchestration  
 
 ## 🧠 Asset Management & Caching (next stage)
@@ -71,7 +79,7 @@
 
 ## 🎮 Game Integration
 
-- [⏳] **Component System (ECS)** — entities with Transform, MeshRenderer, Light, Camera components  
-- [⏳] **Physics Integration** — basic colliders and rigidbodies  
-- [⏳] **UI Layer / ImGui** — console, FPS counter, material inspector  
+- [✅] **Component System (ECS)** — entities and ECS-owned scene/runtime state
+- [⏳] **Physics Integration** — collision detection and simulation responses
+- [✅] **UI Layer / ImGui** — hierarchy, inspector, timeline, asset browser, and profiler overlay
 - [⏳] **Game Logic Layer** — scene loading, prefabs, and gameplay scripting  

@@ -8,8 +8,8 @@
 
 namespace dx3d {
 
-	SceneSerializer::SceneSerializer(Registry& registry, TransformSystem& tSys, RenderComponentSystem& rSys, ComponentStorage<NameComponent>& nSys, ComponentStorage<TagComponent>& tagSys, ComponentStorage<ModelComponent>& mSys, OrbitSystem& oSys, Simulator::TimeController& timeController, AssetManager& aMan)
-		: m_registry(registry), m_orbitSystem(oSys), m_transformSystem(tSys), m_renderSystem(rSys), m_nameSystem(nSys), m_tagSystem(tagSys), m_modelSystem(mSys), m_timeController(timeController), m_assetManager(aMan) {
+	SceneSerializer::SceneSerializer(Registry& registry, TransformSystem& tSys, RenderComponentSystem& rSys, ComponentStorage<NameComponent>& nSys, ComponentStorage<TagComponent>& tagSys, ComponentStorage<ModelComponent>& mSys, ComponentStorage<CelestialBodyComponent>& bodySys, OrbitSystem& oSys, Simulator::TimeController& timeController, AssetManager& aMan)
+		: m_registry(registry), m_orbitSystem(oSys), m_transformSystem(tSys), m_renderSystem(rSys), m_nameSystem(nSys), m_tagSystem(tagSys), m_modelSystem(mSys), m_celestialBodySystem(bodySys), m_timeController(timeController), m_assetManager(aMan) {
 	}
 
 	int SceneSerializer::CalculateSimDepth(Entity entity) const {
@@ -78,6 +78,14 @@ namespace dx3d {
 				{"rotation", {transform.getQuaternion().x, transform.getQuaternion().y, transform.getQuaternion().z, transform.getQuaternion().w}},
 				{"scale", {s.x, s.y, s.z}}
 			};
+
+			if (m_celestialBodySystem.has(e)) {
+				const auto& body = m_celestialBodySystem.get(e);
+				node.jsonPayload["celestialBody"] = {
+					{"mass", body.mass},
+					{"radius", body.radius}
+				};
+			}
 
 			if (hasOrbit) {
 				node.simDepth = CalculateSimDepth(e);
@@ -190,6 +198,7 @@ namespace dx3d {
 		m_nameSystem.clear();
 		m_tagSystem.clear();
 		m_modelSystem.clear();
+		m_celestialBodySystem.clear();
 		m_orbitSystem.clear();
 
 		std::unordered_map<uint32_t, Entity> fileToRuntimeMap;
@@ -221,6 +230,14 @@ namespace dx3d {
 			t.setQuaternion(tRot.x, tRot.y, tRot.z, w);
 			t.setScale(tScale);
 			m_transformSystem.assignTransform(liveEntity, t);
+
+			if (jEnt.contains("celestialBody")) {
+				const auto& jBody = jEnt["celestialBody"];
+				m_celestialBodySystem.add(liveEntity, CelestialBodyComponent{
+					jBody.value("mass", 1.0),
+					jBody.value("radius", 1.0)
+				});
+			}
 		}
 
 		auto getDouble = [](const nlohmann::json& j, const std::string& key) -> double {
@@ -309,10 +326,27 @@ namespace dx3d {
 
 			m_orbitSystem.assignOrbitToEntity(liveEntity, loadedOrbit);
 
+			// Scenes saved before CelestialBodyComponent existed keep their
+			// physical mass by deriving it from the existing orbit payload.
+			if (!m_celestialBodySystem.has(liveEntity)) {
+				m_celestialBodySystem.add(liveEntity, CelestialBodyComponent{ loadedOrbit.BodyMass, 1.0 });
+			}
+
 			if (m_transformSystem.hasTransform(liveEntity)) {
 				m_transformSystem.getTransform(liveEntity).setPosition(loadedOrbit.absoluteWorldPosition);
 			}
 		}
+
+		// CelestialBodyComponent is the persistent mass source. OrbitData keeps a
+		// cached value for the patched-conic calculations while that solver remains.
+		m_orbitSystem.forEach([this](Entity entity, Simulator::OrbitData& orbit) {
+			if (m_celestialBodySystem.has(entity)) {
+				orbit.BodyMass = m_celestialBodySystem.get(entity).mass;
+			}
+			if (!orbit.ParentEntity.isNull() && m_celestialBodySystem.has(orbit.ParentEntity)) {
+				orbit.AttractorMass = m_celestialBodySystem.get(orbit.ParentEntity).mass;
+			}
+		});
 
 		if (sceneRoot.contains("editor") && sceneRoot["editor"].contains("objects")) {
 			for (const auto& jObj : sceneRoot["editor"]["objects"]) {

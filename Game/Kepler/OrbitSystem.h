@@ -74,6 +74,15 @@ namespace dx3d {
 
         void markHierarchyDirty() { m_hierarchyDirty = true; }
 
+        void setAttractorMassForChildren(Entity attractor, double mass) {
+            for (auto& orbit : m_denseData) {
+                if (orbit.ParentEntity == attractor) {
+                    orbit.AttractorMass = mass;
+                    orbit.elementsDirty = true;
+                }
+            }
+        }
+
         void UpdateAll(double scaledDt) {
             ResolveHierarchyIfNeeded();
             RebuildDirtyOrbits();

@@ -8,6 +8,7 @@ namespace dx3d
         Entity& selectedEntity,
         ComponentStorage<NameComponent>& names,
         ComponentStorage<TagComponent>& tags,
+        ComponentStorage<CelestialBodyComponent>& celestialBodies,
         TransformSystem& transforms,
         RenderComponentSystem& renderables,
         OrbitSystem* orbitSystem)
@@ -15,6 +16,7 @@ namespace dx3d
         m_selectedEntity(selectedEntity),
         m_names(names),
         m_tags(tags),
+        m_celestialBodies(celestialBodies),
         m_transforms(transforms),
         m_renderables(renderables),
         m_orbitSystem(orbitSystem)
@@ -105,6 +107,28 @@ namespace dx3d
                 }
             }
 
+            if (m_celestialBodies.has(m_selectedEntity))
+            {
+                ImGui::Separator();
+                if (ImGui::CollapsingHeader("Celestial Body", ImGuiTreeNodeFlags_DefaultOpen))
+                {
+                    auto& body = m_celestialBodies.get(m_selectedEntity);
+                    const double minMass = 0.001;
+                    const double minRadius = 0.001;
+                    const bool massChanged = ImGui::DragScalar("Mass", ImGuiDataType_Double, &body.mass, 10.0f, &minMass);
+                    ImGui::DragScalar("Radius", ImGuiDataType_Double, &body.radius, 0.1f, &minRadius);
+
+                    // OrbitData remains the patched-conic solver's current input.
+                    // Keep it synchronized until SOI moves attractor mass lookup here.
+                    if (massChanged && m_orbitSystem && m_orbitSystem->hasOrbit(m_selectedEntity)) {
+                        m_orbitSystem->getOrbit(m_selectedEntity).BodyMass = body.mass;
+                    }
+                    if (massChanged && m_orbitSystem) {
+                        m_orbitSystem->setAttractorMassForChildren(m_selectedEntity, body.mass);
+                    }
+                }
+            }
+
             if (m_orbitSystem && m_orbitSystem->hasOrbit(m_selectedEntity))
             {
                 ImGui::Separator();
@@ -123,8 +147,6 @@ namespace dx3d
                         if (!orbit.isFrozen) orbit.elementsDirty = true;
                     }
 
-                    double const minMass = 0.001;
-                    physicsChanged |= ImGui::DragScalar("Body Mass", ImGuiDataType_Double, &orbit.BodyMass, 10.0f, &minMass);
                     ImGui::Text("Attractor Mass: %.2f", orbit.AttractorMass);
 
                     if (physicsChanged) {

@@ -16,6 +16,7 @@ namespace dx3d
             Entity& selectedEntity,
             ComponentStorage<NameComponent>& names,
             ComponentStorage<TagComponent>& tags,
+            ComponentStorage<CelestialBodyComponent>& celestialBodies,
             TransformSystem& transforms,
             RenderComponentSystem& renderables,
             OrbitSystem* orbitSystem
@@ -27,6 +28,7 @@ namespace dx3d
         Entity& m_selectedEntity;
         ComponentStorage<NameComponent>& m_names;
         ComponentStorage<TagComponent>& m_tags;
+        ComponentStorage<CelestialBodyComponent>& m_celestialBodies;
         TransformSystem& m_transforms;
         RenderComponentSystem& m_renderables;
         OrbitSystem* m_orbitSystem = nullptr;

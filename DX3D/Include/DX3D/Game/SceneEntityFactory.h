@@ -18,13 +18,15 @@ namespace dx3d {
             RenderComponentSystem& renderables,
             ComponentStorage<NameComponent>& names,
             ComponentStorage<TagComponent>& tags,
-            ComponentStorage<ModelComponent>& models)
+            ComponentStorage<ModelComponent>& models,
+            ComponentStorage<CelestialBodyComponent>& celestialBodies)
             : m_registry(registry),
               m_transforms(transforms),
               m_renderables(renderables),
               m_names(names),
               m_tags(tags),
-              m_models(models)
+              m_models(models),
+              m_celestialBodies(celestialBodies)
         {
         }
 
@@ -34,6 +36,20 @@ namespace dx3d {
             m_transforms.assignTransform(entity, transform);
             m_names.add(entity, NameComponent{ name });
             m_tags.add(entity, TagComponent{ tag });
+            return entity;
+        }
+
+        Entity createCelestialBody(
+            const std::string& name,
+            double mass,
+            double radius,
+            const std::string& modelName = "",
+            const std::shared_ptr<ModelGPU>& model = nullptr,
+            const Transform& transform = Transform{},
+            const std::string& tag = "")
+        {
+            const Entity entity = createRenderableEntity(name, modelName, model, transform, tag);
+            m_celestialBodies.add(entity, CelestialBodyComponent{ mass, radius });
             return entity;
         }
 
@@ -63,6 +79,7 @@ namespace dx3d {
         ComponentStorage<NameComponent>& m_names;
         ComponentStorage<TagComponent>& m_tags;
         ComponentStorage<ModelComponent>& m_models;
+        ComponentStorage<CelestialBodyComponent>& m_celestialBodies;
     };
 
 }

@@ -20,5 +20,12 @@ namespace dx3d {
         std::shared_ptr<ModelGPU> model;
     };
 
+    // Physical data shared by the current patched-conic model and a future
+    // numerical N-body solver. Transform remains the render/editor state.
+    struct CelestialBodyComponent {
+        double mass = 1.0;
+        double radius = 1.0;
+    };
+
 
 }

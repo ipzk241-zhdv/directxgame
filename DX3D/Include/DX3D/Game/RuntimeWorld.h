@@ -19,6 +19,7 @@ namespace dx3d {
         ComponentStorage<NameComponent> names;
         ComponentStorage<TagComponent> tags;
         ComponentStorage<ModelComponent> models;
+        ComponentStorage<CelestialBodyComponent> celestialBodies;
         OrbitSystem orbitSystem;
 
         bool destroyEntity(Entity entity) {
@@ -68,6 +69,7 @@ namespace dx3d {
                 if (orbitSystem.hasOrbit(doomedEntity)) orbitSystem.removeOrbit(doomedEntity);
                 if (renderables.has(doomedEntity)) renderables.remove(doomedEntity);
                 if (models.has(doomedEntity)) models.remove(doomedEntity);
+                if (celestialBodies.has(doomedEntity)) celestialBodies.remove(doomedEntity);
                 if (tags.has(doomedEntity)) tags.remove(doomedEntity);
                 if (names.has(doomedEntity)) names.remove(doomedEntity);
                 if (transforms.hasTransform(doomedEntity)) transforms.removeTransform(doomedEntity);

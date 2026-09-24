@@ -9,6 +9,7 @@
 #include <Game/Editor/KeplerEditor.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Game/SceneEntityFactory.h>
+#include <DX3D/Game/CelestialBodyFactory.h>
 #include <chrono>
 #include <json.hpp>
 #include <unordered_map>
@@ -36,6 +37,7 @@ namespace dx3d
         Simulator::TimeController m_timeController;
         std::unordered_map<uint32_t, Simulator::OrbitVisualizer> m_orbitVisualizers;
         std::unique_ptr<SceneEntityFactory> m_entityFactory;
+        std::unique_ptr<CelestialBodyFactory> m_celestialBodyFactory;
         std::unique_ptr<KeplerEditor> m_editor;
 
         // temp

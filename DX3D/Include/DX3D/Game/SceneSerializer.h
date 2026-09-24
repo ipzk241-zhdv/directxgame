@@ -17,7 +17,7 @@ namespace dx3d {
 
     class SceneSerializer {
     public:
-        SceneSerializer(Registry& registry, TransformSystem& tSys, RenderComponentSystem& rSys, ComponentStorage<NameComponent>& nSys, ComponentStorage<TagComponent>& tagSys, ComponentStorage<ModelComponent>& mSys, OrbitSystem& oSys, Simulator::TimeController& timeController, AssetManager& aMan);
+        SceneSerializer(Registry& registry, TransformSystem& tSys, RenderComponentSystem& rSys, ComponentStorage<NameComponent>& nSys, ComponentStorage<TagComponent>& tagSys, ComponentStorage<ModelComponent>& mSys, ComponentStorage<CelestialBodyComponent>& bodySys, OrbitSystem& oSys, Simulator::TimeController& timeController, AssetManager& aMan);
 
         bool Serialize(const std::string& filepath);
         bool Deserialize(const std::string& filepath);
@@ -33,6 +33,7 @@ namespace dx3d {
         ComponentStorage<NameComponent>& m_nameSystem;
         ComponentStorage<TagComponent>& m_tagSystem;
         ComponentStorage<ModelComponent>& m_modelSystem;
+        ComponentStorage<CelestialBodyComponent>& m_celestialBodySystem;
         Simulator::TimeController& m_timeController;
         AssetManager& m_assetManager;
     };
