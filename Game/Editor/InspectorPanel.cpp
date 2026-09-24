@@ -6,13 +6,15 @@ namespace dx3d
 {
     InspectorPanel::InspectorPanel(
         Entity& selectedEntity,
-        SceneManager& scene,
+        ComponentStorage<NameComponent>& names,
+        ComponentStorage<TagComponent>& tags,
         TransformSystem& transforms,
         RenderComponentSystem& renderables,
         OrbitSystem* orbitSystem)
         : UIPanel("Inspector"),
         m_selectedEntity(selectedEntity),
-        m_scene(scene),
+        m_names(names),
+        m_tags(tags),
         m_transforms(transforms),
         m_renderables(renderables),
         m_orbitSystem(orbitSystem)
@@ -27,23 +29,32 @@ namespace dx3d
     {
         if (!m_selectedEntity.isNull() && m_transforms.hasTransform(m_selectedEntity))
         {
-            auto metadataObject = m_scene.findObjectByEntity(m_selectedEntity);
-            const char* selectedName = metadataObject ? metadataObject->name.c_str() : "Unnamed Entity";
+            const char* selectedName = m_names.has(m_selectedEntity)
+                ? m_names.get(m_selectedEntity).name.c_str()
+                : "Unnamed Entity";
 
             ImGui::Text("Name: %s", selectedName);
             ImGui::Separator();
 
             if (ImGui::CollapsingHeader("General", ImGuiTreeNodeFlags_DefaultOpen))
             {
-                if (metadataObject) {
+                if (m_names.has(m_selectedEntity)) {
                     char nameBuf[128];
-                    strncpy_s(nameBuf, metadataObject->name.c_str(), sizeof(nameBuf));
+                    strncpy_s(nameBuf, m_names.get(m_selectedEntity).name.c_str(), sizeof(nameBuf));
                     if (ImGui::InputText("Name", nameBuf, sizeof(nameBuf))) {
-                        metadataObject->name = nameBuf;
+                        m_names.get(m_selectedEntity).name = nameBuf;
                     }
                 }
                 else {
-                    ImGui::TextDisabled("No editor metadata is bound for this entity.");
+                    ImGui::TextDisabled("This entity has no NameComponent.");
+                }
+
+                if (m_tags.has(m_selectedEntity)) {
+                    char tagBuf[128];
+                    strncpy_s(tagBuf, m_tags.get(m_selectedEntity).tag.c_str(), sizeof(tagBuf));
+                    if (ImGui::InputText("Tag", tagBuf, sizeof(tagBuf))) {
+                        m_tags.get(m_selectedEntity).tag = tagBuf;
+                    }
                 }
 
                 auto& hierarchy = m_transforms.getHierarchy(m_selectedEntity);
@@ -79,9 +90,6 @@ namespace dx3d
 
                 if (transformChanged) {
                     m_transforms.setTransform(m_selectedEntity, workingTransform);
-                    if (metadataObject) {
-                        metadataObject->cachedEditorTransform = workingTransform;
-                    }
                 }
             }
 

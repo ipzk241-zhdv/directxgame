@@ -1,9 +1,12 @@
 #pragma once
 #include <memory>
 #include <string>
-#include <DX3D/Game/SceneManager.h>
+#include <DX3D/Game/SceneEntityFactory.h>
+#include <DX3D/Game/ComponentStorage.h>
+#include <DX3D/Game/CoreComponents.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Game/RenderComponentSystem.h>
+#include <DX3D/Game/VisibilitySystem.h>
 #include <DX3D/InputSystem/Camera.h>
 #include <DX3D/Graphics/Importers/AssetManager.h>
 #include <DX3D/Game/Display.h>
@@ -21,7 +24,8 @@ namespace dx3d
 	class KeplerEditor
 	{
 	public:
-		KeplerEditor(SceneManager& scene, TransformSystem& transforms, RenderComponentSystem& renderables, OrbitSystem& orbitSystem,
+		KeplerEditor(SceneEntityFactory& entityFactory, ComponentStorage<NameComponent>& names, ComponentStorage<TagComponent>& tags,
+			TransformSystem& transforms, RenderComponentSystem& renderables, VisibilitySystem& visibility, OrbitSystem& orbitSystem,
 			Simulator::TimeController& timeController, Camera& camera,
 			AssetManager& assets, Display* display, GraphicsEngine& graphicsEngine);
 		~KeplerEditor();
@@ -44,9 +48,12 @@ namespace dx3d
 	private:
 		UIManager m_uiManager;
 
-		SceneManager& m_scene;
+		SceneEntityFactory& m_entityFactory;
+		ComponentStorage<NameComponent>& m_names;
+		ComponentStorage<TagComponent>& m_tags;
 		TransformSystem& m_transforms;
 		RenderComponentSystem& m_renderables;
+		VisibilitySystem& m_visibility;
 		OrbitSystem& m_orbitSystem;
 		Simulator::TimeController& m_timeController;
 		Camera& m_camera;

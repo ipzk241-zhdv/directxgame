@@ -3,8 +3,6 @@
 #include <DX3D/Core/Core.h>
 #include <DX3D/InputSystem/InputListener.h>
 #include <DX3D/InputSystem/Camera.h>
-#include <DX3D/Game/SceneManager.h>
-#include <DX3D/Game/GameObject.h>
 #include <DX3D/Graphics/Importers/AssetManager.h>
 #include <DX3D/Game/RuntimeWorld.h>
 
@@ -37,7 +35,6 @@ namespace dx3d
 
         RuntimeWorld m_world;
 
-        SceneManager m_scene;
         std::unique_ptr<Camera> m_camera;
         std::shared_ptr<AssetManager> m_assets;
 

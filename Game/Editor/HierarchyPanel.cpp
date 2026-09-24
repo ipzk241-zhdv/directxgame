@@ -1,6 +1,4 @@
 #include <Game/Editor/HierarchyPanel.h>
-#include <DX3D/InputSystem/Camera.h>
-#include <DX3D/Math/Frustrum.h>
 #include <imgui.h>
 #include <cstdint>
 #include <functional>
@@ -9,8 +7,8 @@
 
 namespace dx3d
 {
-    HierarchyPanel::HierarchyPanel(SceneManager& scene, TransformSystem& transforms, RenderComponentSystem& renderables, Entity& selectedEntity, Camera& camera)
-        : UIPanel("Scene Hierarchy"), m_scene(scene), m_transforms(transforms), m_renderables(renderables), m_selectedEntity(selectedEntity), m_camera(camera)
+    HierarchyPanel::HierarchyPanel(ComponentStorage<NameComponent>& names, TransformSystem& transforms, VisibilitySystem& visibility, Entity& selectedEntity)
+        : UIPanel("Scene Hierarchy"), m_names(names), m_transforms(transforms), m_visibility(visibility), m_selectedEntity(selectedEntity)
     {
         this->alignment = PanelAlignment::Left;
         this->width = 250.0f;
@@ -25,35 +23,7 @@ namespace dx3d
         ImGui::TextDisabled(" | ");
         ImGui::SameLine();
 
-        Frustum frustum;
-        frustum.constructFromViewProj(m_camera.getViewMatrix(), m_camera.getProjectionMatrix());
-
-        size_t visibleCount = 0;
-        const auto& renderEntities = m_renderables.getRawEntities();
-        for (Entity entity : renderEntities)
-        {
-            if (!m_renderables.has(entity) || !m_transforms.hasTransform(entity)) {
-                continue;
-            }
-
-            const auto& renderable = static_cast<const RenderComponentSystem&>(m_renderables).get(entity);
-            if (!renderable.model) {
-                continue;
-            }
-
-            const auto& world = m_transforms.getWorld(entity);
-            Transform worldTransform;
-            worldTransform.setPosition(world.position);
-            worldTransform.setQuaternion(world.rotation);
-            worldTransform.setScale(world.scale);
-
-            AABB bounds = renderable.model->boundingBox.transform(worldTransform.getWorldMatrixRelative(m_camera.getPosition()));
-            if (frustum.checkAABB(bounds)) {
-                visibleCount++;
-            }
-        }
-
-        ImGui::TextColored(ImVec4(0.4f, 0.8f, 1.0f, 1.0f), "Visible: %zu", visibleCount);
+        ImGui::TextColored(ImVec4(0.4f, 0.8f, 1.0f, 1.0f), "Visible: %zu", m_visibility.getVisibleProxies().size());
         ImGui::Separator();
 
         bool selectionChanged = (m_lastSelectedEntity != m_selectedEntity);
@@ -94,10 +64,9 @@ namespace dx3d
                     ImGui::SetNextItemOpen(true, ImGuiCond_Always);
                 }
 
-                std::string displayName = "Entity " + std::to_string(entity.id);
-                if (auto obj = m_scene.findObjectByEntity(entity)) {
-                    displayName = obj->name;
-                }
+                std::string displayName = m_names.has(entity)
+                    ? m_names.get(entity).name
+                    : "Entity " + std::to_string(entity.id);
 
                 bool nodeOpen = ImGui::TreeNodeEx(reinterpret_cast<void*>(static_cast<uintptr_t>(entity.id) + 1u), flags, "%s", displayName.c_str());
 

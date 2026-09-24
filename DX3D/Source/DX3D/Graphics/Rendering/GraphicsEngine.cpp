@@ -81,6 +81,11 @@ namespace dx3d
 		const XMFLOAT4X4& proj = camera.getProjectionMatrix();
 
 		m_renderSystem->setCameraMatrices(view, proj);
+		// Editor actions run during onGUI and may have just created or edited an entity.
+		// Synchronize those transforms before the visibility system reads world-space bounds.
+		if (world.transforms.hasDirtyTransforms()) {
+			world.transforms.updateWorldTransforms();
+		}
 		world.visibility.update(world.transforms, world.renderables, camera);
 		m_renderSystem->buildBatches(world.visibility.getVisibleProxies(), world.visibility.getShadowProxies());
 		m_renderSystem->renderShadows(*m_instanceBuffer, camera);

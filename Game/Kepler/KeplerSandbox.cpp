@@ -11,6 +11,7 @@
 #include <Game/Components/OrbitComponent.h>
 #include <Game/Components/OrbitVisualizerComponent.h>
 #include <DX3D/Game/SceneSerializer.h>
+#include <DX3D/Game/EntityPicker.h>
 #include <imgui.h>
 #include <algorithm>
 
@@ -18,98 +19,25 @@ namespace dx3d
 {
 	KeplerSandbox::KeplerSandbox(const GameDesc& desc) : Game(desc)
 	{
-		m_scene.setRegistry(&m_world.registry);
-		m_hierarchyBridge = std::make_unique<HierarchyBridge>(m_scene, m_world.transforms);
-
-		m_scene.resolveTransform = [this](Entity e) -> const Transform* {
-			if (!m_world.transforms.hasTransform(e)) {
-				return nullptr;
-			}
-			return &m_world.transforms.getTransform(e);
-			};
-
-
-		m_scene.assignTransform = [this](Entity e, const Transform& t) {
-			if (m_world.transforms.hasTransform(e)) {
-				m_world.transforms.setTransform(e, t);
-			}
-			else {
-				m_world.transforms.assignTransform(e, t);
-			}
-			};
-
-		m_scene.onObjectCreated = [this](std::shared_ptr<GameObject> obj) {
-			m_world.names.addOrReplace(obj->entity, NameComponent{ obj->name });
-			m_world.tags.addOrReplace(obj->entity, TagComponent{ obj->tag });
-			if (!obj->modelName.empty() || obj->model) {
-				m_world.models.addOrReplace(obj->entity, ModelComponent{ obj->modelName, obj->model });
-			}
-
-			obj->constantBuffer = m_graphicsEngine->getGraphicsDevice().createConstantBuffer({ nullptr, sizeof(DirectX::XMFLOAT4X4) * 3 });
-
-			if (obj->model) {
-				RenderComponent rc;
-				rc.model = obj->model.get();
-				rc.objectCB = obj->constantBuffer.get();
-				rc.castsShadow = true;
-				rc.visible = true;
-
-				if (!m_world.renderables.has(obj->entity)) {
-					m_world.renderables.add(obj->entity, rc);
-				}
-			}
-			};
-
-		// load default scene
-		this->onKeyDown(VK_F7);
-
+		m_entityFactory = std::make_unique<SceneEntityFactory>(
+			m_world.registry,
+			m_world.transforms,
+			m_world.renderables,
+			m_world.names,
+			m_world.tags,
+			m_world.models);
 		m_timeController.SetTimeWarpByIndex(2);
+		// Start from the protected default scene; quicksave remains experimental.
+		this->onKeyDown(VK_F7);
 		auto lights = m_graphicsEngine->getLightManager();
 		lights->clear();
 		lights->addDirectional(DirectX::XMFLOAT3(0.f, -1.f, 0.2f), DirectX::XMFLOAT3(1.f, 1.f, 1.f), 1.2f, true);
 
-		m_editor = std::make_unique<KeplerEditor>(m_scene, m_world.transforms, m_world.renderables, m_world.orbitSystem, m_timeController, *m_camera, *m_assets, m_display.get(), *m_graphicsEngine);
+		m_editor = std::make_unique<KeplerEditor>(*m_entityFactory, m_world.names, m_world.tags, m_world.transforms, m_world.renderables, m_world.visibility, m_world.orbitSystem, m_timeController, *m_camera, *m_assets, m_display.get(), *m_graphicsEngine);
 		m_editor->init();
 	}
 
 	KeplerSandbox::~KeplerSandbox() = default;
-
-	void KeplerSandbox::rebuildECSStoreFromScene()
-	{
-		m_world.transforms.clear();
-		m_world.renderables.clear();
-		m_world.names.clear();
-		m_world.tags.clear();
-		m_world.models.clear();
-
-		for (const auto& obj : m_scene.getAllObjects()) {
-			m_world.transforms.assignTransform(obj->entity, obj->cachedEditorTransform);
-			m_world.names.addOrReplace(obj->entity, NameComponent{ obj->name });
-			m_world.tags.addOrReplace(obj->entity, TagComponent{ obj->tag });
-			if (!obj->modelName.empty() || obj->model) {
-				m_world.models.addOrReplace(obj->entity, ModelComponent{ obj->modelName, obj->model });
-			}
-
-			if (obj->model) {
-				RenderComponent rc;
-				rc.model = obj->model.get();
-				rc.objectCB = obj->constantBuffer.get();
-				rc.castsShadow = true;
-				rc.visible = true;
-
-				m_world.renderables.add(obj->entity, rc);
-			}
-		}
-
-		m_hierarchyBridge->syncEditorToRuntime();
-		assert(m_hierarchyBridge->validateHierarchyConsistency() && "Hierarchy bridge failed to sync!");
-	}
-
-	// Editor bridge only: mirrors ECS transforms into GameObject cache for inspector/hierarchy UI.
-	void KeplerSandbox::mirrorTransformsToSceneObjects()
-	{
-		m_scene.syncAllObjectTransformsFromECS();
-	}
 
 	void KeplerSandbox::onWindowResized(int width, int height)
 	{
@@ -144,7 +72,6 @@ namespace dx3d
 		auto transformEnd = std::chrono::high_resolution_clock::now();
 		m_metrics.transformTimeMs = std::chrono::duration<double, std::milli>(transformEnd - transformStart).count();
 
-		mirrorTransformsToSceneObjects();
 		syncCameraOrbitTarget();
 
 		m_metrics.activeEntities = m_world.registry.aliveCount();
@@ -221,14 +148,37 @@ namespace dx3d
 			dx3d::Vec3d origin;
 			m_camera->screenPointToRay(mouseState.coords.x, mouseState.coords.y, width, height, origin, dir);
 
-			std::shared_ptr<GameObject> pick = m_scene.pickObject(origin, dir, m_camera->getPosition());
+			const Entity pickedEntity = EntityPicker::pickEntity(
+				m_world.transforms,
+				m_world.renderables,
+				origin,
+				dir,
+				m_camera->getPosition());
 
-			m_editor->setSelectedEntity(pick ? pick->entity : Entity::Null);
+			m_editor->setSelectedEntity(pickedEntity);
 		}
 	}
 
 	void KeplerSandbox::onKeyDown(int key)
 	{
+		if (key == VK_DELETE && !ImGui::GetIO().WantCaptureKeyboard)
+		{
+			const Entity selectedEntity = m_editor->getSelectedEntity();
+			if (!selectedEntity.isNull() && m_world.destroyEntity(selectedEntity)) {
+				m_editor->setSelectedEntity(Entity::Null);
+				m_camera->setOrbitMode(false);
+
+				for (auto it = m_orbitVisualizers.begin(); it != m_orbitVisualizers.end();) {
+					if (!m_world.registry.isValid(Entity(it->first))) {
+						it = m_orbitVisualizers.erase(it);
+					}
+					else {
+						++it;
+					}
+				}
+			}
+		}
+
 		if (key == 'F')
 		{
 			Entity selectedEntity = m_editor->getSelectedEntity();
@@ -261,20 +211,19 @@ namespace dx3d
 
 		if (key == VK_F5)
 		{
-			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.orbitSystem, m_scene, *m_assets);
+			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.orbitSystem, m_timeController, *m_assets);
 			if (serializer.Serialize("quicksave.json")) {
-				DX3D_LOG_INFO("Quick saved to quicksave.json (V2 Format)");
+				DX3D_LOG_INFO("Quick saved to quicksave.json (V3 ECS format)");
 			}
 		}
 
 		if (key == VK_F6 || key == VK_F7)
 		{
-			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.orbitSystem, m_scene, *m_assets);
-			auto saveFilePath = key == VK_F6 ? "quicksave.json" : "default_scene.json";
+			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.orbitSystem, m_timeController, *m_assets);
+			const char* saveFilePath = key == VK_F6 ? "quicksave.json" : "default_scene.json";
 			if (serializer.Deserialize(saveFilePath)) {
 				DX3D_LOG_INFO("Scene loaded from {}", saveFilePath);
 
-				m_hierarchyBridge->syncEditorToRuntime();
 				m_orbitVisualizers.clear();
 				m_world.orbitSystem.forEach([this](Entity e, Simulator::OrbitData& orbit) {
 					m_orbitVisualizers[e.id].init(m_graphicsEngine->getGraphicsDevice());
@@ -295,10 +244,16 @@ namespace dx3d
 	{
 		constexpr int NUM_PLANETS = 0;
 
-		auto sunObj = m_scene.findObject("Sun");
+		Entity sunEntity = Entity::Null;
+		for (Entity entity : m_world.names.getRawEntities()) {
+			if (m_world.names.get(entity).name == "Sun") {
+				sunEntity = entity;
+				break;
+			}
+		}
 		auto planetModel = m_assets->getModel("sphere.obj");
 
-		if (sunObj && planetModel && NUM_PLANETS > 0)
+		if (!sunEntity.isNull() && planetModel && NUM_PLANETS > 0)
 		{
 			DX3D_LOG_INFO("Spawning {} stress test planets...", NUM_PLANETS);
 			double G = 1.0;
@@ -306,21 +261,19 @@ namespace dx3d
 
 			for (int i = 0; i < NUM_PLANETS; ++i)
 			{
-				auto obj = m_scene.createObject("StressPlanet_" + std::to_string(i));
-				obj->model = planetModel;
-				obj->cachedEditorTransform.setScale(DirectX::XMFLOAT3(2.0f, 2.0f, 2.0f));
-
-				m_scene.applyTransformToEntity(obj->entity, obj->cachedEditorTransform);
-
-				if (m_scene.onObjectCreated) {
-					m_scene.onObjectCreated(obj);
-				}
+				Transform transform;
+				transform.setScale(DirectX::XMFLOAT3(2.0f, 2.0f, 2.0f));
+				const Entity entity = m_entityFactory->createRenderableEntity(
+					"StressPlanet_" + std::to_string(i),
+					"sphere.obj",
+					planetModel,
+					transform);
 
 				double R = 150.0 + (i * 8.0);
 				double V = std::sqrt((G * M) / R);
 
 				Simulator::OrbitData orbit;
-				orbit.ParentEntity = sunObj->entity;
+				orbit.ParentEntity = sunEntity;
 				orbit.AttractorMass = M;
 				orbit.BodyMass = 1.0;
 				orbit.GravConst = G;
@@ -331,12 +284,10 @@ namespace dx3d
 				orbit.elementsDirty = true;
 				orbit.visualDirty = true;
 
-				m_world.orbitSystem.assignOrbitToEntity(obj->entity, orbit);
+				m_world.orbitSystem.assignOrbitToEntity(entity, orbit);
 
-				m_orbitVisualizers[obj->entity.id].init(m_graphicsEngine->getGraphicsDevice());
+				m_orbitVisualizers[entity.id].init(m_graphicsEngine->getGraphicsDevice());
 			}
-
-			m_hierarchyBridge->syncEditorToRuntime();
 		}
 	}
 }

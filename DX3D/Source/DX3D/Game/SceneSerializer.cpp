@@ -1,5 +1,6 @@
 #include <DX3D/Game/SceneSerializer.h>
 #include <Game/Kepler/OrbitData.h>
+#include <Game/Kepler/TimeController.h>
 #include <DX3D/Core/Logger.h>
 #include <fstream>
 #include <algorithm>
@@ -7,8 +8,8 @@
 
 namespace dx3d {
 
-	SceneSerializer::SceneSerializer(Registry& registry, TransformSystem& tSys, RenderComponentSystem& rSys, ComponentStorage<NameComponent>& nSys, ComponentStorage<TagComponent>& tagSys, ComponentStorage<ModelComponent>& mSys, OrbitSystem& oSys, SceneManager& sMan, AssetManager& aMan)
-		: m_registry(registry), m_orbitSystem(oSys), m_transformSystem(tSys), m_renderSystem(rSys), m_nameSystem(nSys), m_tagSystem(tagSys), m_modelSystem(mSys), m_sceneManager(sMan), m_assetManager(aMan) {
+	SceneSerializer::SceneSerializer(Registry& registry, TransformSystem& tSys, RenderComponentSystem& rSys, ComponentStorage<NameComponent>& nSys, ComponentStorage<TagComponent>& tagSys, ComponentStorage<ModelComponent>& mSys, OrbitSystem& oSys, Simulator::TimeController& timeController, AssetManager& aMan)
+		: m_registry(registry), m_orbitSystem(oSys), m_transformSystem(tSys), m_renderSystem(rSys), m_nameSystem(nSys), m_tagSystem(tagSys), m_modelSystem(mSys), m_timeController(timeController), m_assetManager(aMan) {
 	}
 
 	int SceneSerializer::CalculateSimDepth(Entity entity) const {
@@ -30,7 +31,13 @@ namespace dx3d {
 
 	bool SceneSerializer::Serialize(const std::string& filepath) {
 		nlohmann::json sceneRoot;
-		sceneRoot["version"] = 2;
+		sceneRoot["version"] = 3;
+		sceneRoot["simulation"] = {
+			{"epoch", m_timeController.Epoch},
+			{"timeWarpIndex", m_timeController.GetTimeWarpIndex()},
+			{"paused", m_timeController.IsPaused()},
+			{"reversed", m_timeController.IsReversed()}
+		};
 
 		sceneRoot["runtime"] = nlohmann::json::object();
 		sceneRoot["runtime"]["entities"] = nlohmann::json::array();
@@ -47,6 +54,11 @@ namespace dx3d {
 		std::vector<NodeWrapper> sortingPayload;
 		const auto& activeEntities = m_transformSystem.getRawEntities();
 		const auto& denseTransforms = m_transformSystem.getRawData();
+		std::unordered_map<uint32_t, uint32_t> sceneIds;
+		sceneIds.reserve(activeEntities.size());
+		for (size_t i = 0; i < activeEntities.size(); ++i) {
+			sceneIds.emplace(activeEntities[i].id, static_cast<uint32_t>(i));
+		}
 
 		for (size_t i = 0; i < activeEntities.size(); ++i) {
 			Entity e = activeEntities[i];
@@ -54,7 +66,7 @@ namespace dx3d {
 			node.entity = e;
 			node.simDepth = 0;
 
-			node.jsonPayload["fileId"] = e.id;
+			node.jsonPayload["fileId"] = sceneIds.at(e.id);
 			const bool hasOrbit = m_orbitSystem.hasOrbit(e);
 			node.jsonPayload["hasOrbit"] = hasOrbit;
 
@@ -92,7 +104,7 @@ namespace dx3d {
 					{"apoapsis", {orbit.Apoapsis.x, orbit.Apoapsis.y, orbit.Apoapsis.z}},
 					{"periapsisDistance", orbit.PeriapsisDistance},
 					{"apoapsisDistance", orbit.ApoapsisDistance},
-					{"parentFileId", GetEntityIdFromOrbitEntity(orbit.ParentEntity)},
+					{"parentFileId", orbit.ParentEntity.isNull() ? static_cast<uint32_t>(-1) : sceneIds.at(orbit.ParentEntity.id)},
 					{"positionRelativeToAttractor", {orbit.positionRelativeToAttractor.x, orbit.positionRelativeToAttractor.y, orbit.positionRelativeToAttractor.z}},
 					{"absoluteWorldPosition", {orbit.absoluteWorldPosition.x, orbit.absoluteWorldPosition.y, orbit.absoluteWorldPosition.z}},
 					{"orbitalVelocity", {orbit.velocityRelativeToAttractor.x, orbit.velocityRelativeToAttractor.y, orbit.velocityRelativeToAttractor.z}},
@@ -116,19 +128,19 @@ namespace dx3d {
 			sceneRoot["runtime"]["entities"].push_back(node.jsonPayload);
 		}
 
-		for (const auto& obj : m_sceneManager.getAllObjects()) {
+		for (Entity entity : activeEntities) {
 			nlohmann::json jObj;
-			jObj["fileId"] = obj->entity.id;
-			jObj["name"] = m_nameSystem.has(obj->entity) ? m_nameSystem.get(obj->entity).name : obj->name;
-			jObj["tag"] = m_tagSystem.has(obj->entity) ? m_tagSystem.get(obj->entity).tag : obj->tag;
-			jObj["modelName"] = m_modelSystem.has(obj->entity) ? m_modelSystem.get(obj->entity).modelName : obj->modelName;
+			jObj["fileId"] = sceneIds.at(entity.id);
+			jObj["name"] = m_nameSystem.has(entity) ? m_nameSystem.get(entity).name : "Unnamed";
+			jObj["tag"] = m_tagSystem.has(entity) ? m_tagSystem.get(entity).tag : "";
+			jObj["modelName"] = m_modelSystem.has(entity) ? m_modelSystem.get(entity).modelName : "";
 
 			Entity parent = Entity::Null;
 			bool inheritPosition = true;
 			bool inheritRotation = true;
 			bool inheritScale = true;
-			if (m_transformSystem.hasTransform(obj->entity)) {
-				const auto& hierarchy = m_transformSystem.getHierarchy(obj->entity);
+			if (m_transformSystem.hasTransform(entity)) {
+				const auto& hierarchy = m_transformSystem.getHierarchy(entity);
 				parent = hierarchy.parent;
 				inheritPosition = hierarchy.inheritPosition;
 				inheritRotation = hierarchy.inheritRotation;
@@ -141,7 +153,7 @@ namespace dx3d {
 				{"scale", inheritScale}
 			};
 
-			jObj["parentFileId"] = parent.isNull() ? static_cast<uint32_t>(-1) : parent.id;
+			jObj["parentFileId"] = parent.isNull() ? static_cast<uint32_t>(-1) : sceneIds.at(parent.id);
 
 			sceneRoot["editor"]["objects"].push_back(jObj);
 		}
@@ -160,6 +172,17 @@ namespace dx3d {
 		inFile >> sceneRoot;
 
 		int version = sceneRoot.value("version", 1);
+		if (version >= 3 && sceneRoot.contains("simulation")) {
+			const auto& simulation = sceneRoot["simulation"];
+			m_timeController.Epoch = simulation.value("epoch", 0.0);
+			m_timeController.SetTimeWarpByIndex(simulation.value("timeWarpIndex", 0));
+
+			const bool shouldReverse = simulation.value("reversed", false);
+			if (m_timeController.IsReversed() != shouldReverse) {
+				m_timeController.Reverse();
+			}
+			m_timeController.SetPaused(simulation.value("paused", false));
+		}
 
 		m_registry.clear();
 		m_transformSystem.clear();
@@ -168,7 +191,6 @@ namespace dx3d {
 		m_tagSystem.clear();
 		m_modelSystem.clear();
 		m_orbitSystem.clear();
-		m_sceneManager.clear();
 
 		std::unordered_map<uint32_t, Entity> fileToRuntimeMap;
 		const nlohmann::json& runtimeEntities = sceneRoot["runtime"]["entities"];
@@ -306,10 +328,6 @@ namespace dx3d {
 				m_nameSystem.addOrReplace(liveEntity, NameComponent{ name });
 				m_tagSystem.addOrReplace(liveEntity, TagComponent{ tag });
 
-				auto obj = m_sceneManager.bindEditorObject(liveEntity, name);
-				obj->tag = tag;
-				obj->modelName = modelName;
-
 				if (jObj.contains("inheritFlags") && m_transformSystem.hasTransform(liveEntity)) {
 					auto flags = jObj["inheritFlags"];
 					auto& hierarchy = m_transformSystem.getHierarchy(liveEntity);
@@ -317,31 +335,19 @@ namespace dx3d {
 					hierarchy.inheritRotation = flags.value("rotation", true);
 					hierarchy.inheritScale = flags.value("scale", true);
 
-					obj->inheritPosition = hierarchy.inheritPosition;
-					obj->inheritRotation = hierarchy.inheritRotation;
-					obj->inheritScale = hierarchy.inheritScale;
 				}
 
-				if (!obj->modelName.empty()) {
-					obj->model = m_assetManager.getModel(obj->modelName);
-					m_modelSystem.addOrReplace(liveEntity, ModelComponent{ obj->modelName, obj->model });
-				}
+				if (!modelName.empty()) {
+					auto model = m_assetManager.getModel(modelName);
+					m_modelSystem.addOrReplace(liveEntity, ModelComponent{ modelName, model });
 
-				if (m_transformSystem.hasTransform(liveEntity)) {
-					obj->cachedEditorTransform = m_transformSystem.getTransform(liveEntity);
-				}
-
-				if (m_sceneManager.onObjectCreated) {
-					m_sceneManager.onObjectCreated(obj);
-				}
-
-				if (obj->model && obj->constantBuffer && !m_renderSystem.has(liveEntity)) {
+					if (model && !m_renderSystem.has(liveEntity)) {
 					RenderComponent renderable;
-					renderable.model = obj->model.get();
-					renderable.objectCB = obj->constantBuffer.get();
+					renderable.model = model.get();
 					renderable.castsShadow = true;
 					renderable.visible = true;
 					m_renderSystem.add(liveEntity, renderable);
+					}
 				}
 			}
 
@@ -360,11 +366,6 @@ namespace dx3d {
 					m_transformSystem.setParent(childEnt, parentEnt);
 				}
 
-				auto childObj = m_sceneManager.findObjectByEntity(childEnt);
-				auto parentObj = parentEnt.isNull() ? nullptr : m_sceneManager.findObjectByEntity(parentEnt);
-				if (childObj) {
-					childObj->setParent(parentObj);
-				}
 			}
 		}
 

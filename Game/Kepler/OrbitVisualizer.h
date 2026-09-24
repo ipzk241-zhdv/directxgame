@@ -27,7 +27,7 @@ namespace Simulator
         {
             if (!orbitData.visualDirty) return;
 
-            // Safeguard: The central star/root object doesn't have an orbit path
+            // Safeguard: The central star/root object doesn't have an orbit path.
             if (orbitData.ParentEntity == dx3d::Entity::Null || orbitData.AttractorMass <= 0.0)
             {
                 m_vertexCount = 0;
@@ -63,7 +63,7 @@ namespace Simulator
         void draw(dx3d::DeviceContext& context, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj, const OrbitData& orbitData, const dx3d::Vec3d& cameraAbsolutePos)
         {
             if (!m_vertexBuffer || m_vertexCount == 0 || !m_constantBuffer) return;
-            dx3d::Vec3d parentWorldPos = orbitData.absoluteWorldPosition - orbitData.positionRelativeToAttractor;
+            const dx3d::Vec3d parentWorldPos = orbitData.absoluteWorldPosition - orbitData.positionRelativeToAttractor;
 
             // Shift into the floating origin camera space using double precision
             dx3d::Vec3d relPos = parentWorldPos - cameraAbsolutePos;

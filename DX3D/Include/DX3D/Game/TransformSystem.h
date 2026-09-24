@@ -29,6 +29,7 @@ namespace dx3d {
             m_entities.push_back(e);
 
             m_isDirty = true;
+            m_structuralDirty = true;
             markTransformDirty(e);
         }
 

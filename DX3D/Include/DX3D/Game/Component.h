@@ -1,5 +1,5 @@
 #pragma once
-#include <DX3D/Game/GameObject.h>
+#include <DX3D/Game/Entity.h>
 #include <json.hpp>
 
 namespace dx3d
@@ -15,6 +15,6 @@ namespace dx3d
         virtual nlohmann::json serialize() const { return nlohmann::json::object(); }
         virtual void deserialize(const nlohmann::json& j) {}
 
-        GameObject* gameObject = nullptr;
+        Entity entity = Entity::Null;
     };
 }

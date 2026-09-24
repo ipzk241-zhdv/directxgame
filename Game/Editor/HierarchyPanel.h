@@ -1,26 +1,25 @@
 #pragma once
 #include <Game/Editor/UIPanel.h>
 #include <DX3D/Game/Entity.h>
-#include <DX3D/Game/SceneManager.h>
+#include <DX3D/Game/ComponentStorage.h>
+#include <DX3D/Game/CoreComponents.h>
 #include <DX3D/Game/TransformSystem.h>
-#include <DX3D/Game/RenderComponentSystem.h>
-#include <DX3D/InputSystem/Camera.h>
+#include <DX3D/Game/VisibilitySystem.h>
 
 namespace dx3d
 {
     class HierarchyPanel : public UIPanel
     {
     public:
-        HierarchyPanel(SceneManager& scene, TransformSystem& transforms, RenderComponentSystem& renderables, Entity& selectedEntity, Camera& camera);
+        HierarchyPanel(ComponentStorage<NameComponent>& names, TransformSystem& transforms, VisibilitySystem& visibility, Entity& selectedEntity);
         void init() override;
     protected:
         void updateContent() override;
     private:
-        SceneManager& m_scene;
+        ComponentStorage<NameComponent>& m_names;
         TransformSystem& m_transforms;
-        RenderComponentSystem& m_renderables;
+        VisibilitySystem& m_visibility;
         Entity& m_selectedEntity;
         Entity m_lastSelectedEntity{ Entity::Null };
-        Camera& m_camera;
     };
 }

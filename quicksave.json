@@ -86,150 +86,6 @@
                 "tag": ""
             },
             {
-                "fileId": 19,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Alpha Moon",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 20,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Beta Moon 1",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 21,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Beta Moon 2",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 22,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Gamma Moon",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 23,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Delta Moon 1",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 24,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Delta Moon 2",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 25,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Delta Moon 3",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 26,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Delta Moon 4",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 27,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Epsilon Moon 1",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 28,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Epsilon Moon 2",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 34,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Alpha Station",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
-                "fileId": 35,
-                "inheritFlags": {
-                    "position": false,
-                    "rotation": true,
-                    "scale": false
-                },
-                "modelName": "cube.obj",
-                "name": "Beta Relay",
-                "parentFileId": 4294967295,
-                "tag": ""
-            },
-            {
                 "fileId": 7,
                 "inheritFlags": {
                     "position": false,
@@ -374,6 +230,138 @@
                 "tag": ""
             },
             {
+                "fileId": 19,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Alpha Moon",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 20,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Beta Moon 1",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 21,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Beta Moon 2",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 22,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Gamma Moon",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 23,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Delta Moon 1",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 24,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Delta Moon 2",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 25,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Delta Moon 3",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 26,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Delta Moon 4",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 27,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Epsilon Moon 1",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 28,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Epsilon Moon 2",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 29,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Delta Sub-Moon 5",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
                 "fileId": 30,
                 "inheritFlags": {
                     "position": false,
@@ -422,14 +410,26 @@
                 "tag": ""
             },
             {
-                "fileId": 29,
+                "fileId": 34,
                 "inheritFlags": {
                     "position": false,
                     "rotation": true,
                     "scale": false
                 },
                 "modelName": "cube.obj",
-                "name": "Delta Sub-Moon 5",
+                "name": "Alpha Station",
+                "parentFileId": 4294967295,
+                "tag": ""
+            },
+            {
+                "fileId": 35,
+                "inheritFlags": {
+                    "position": false,
+                    "rotation": true,
+                    "scale": false
+                },
+                "modelName": "cube.obj",
+                "name": "Beta Relay",
                 "parentFileId": 4294967295,
                 "tag": ""
             }
@@ -561,37 +561,37 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        422.04342681191537,
-                        29.9894788788263,
-                        268.1059411767069
+                        499.72423018931386,
+                        1.8563897747768456,
+                        16.59612458650499
                     ],
                     "apoapsis": [
-                        -511.67984379663125,
-                        -3.4288292996177985e-09,
-                        -3.065373390704822e-08
+                        -511.679843796631,
+                        -3.4573311466344466e-09,
+                        -3.090854075364681e-08
                     ],
-                    "apoapsisDistance": 511.67984379663125,
-                    "attractorDistance": 500.0000003036423,
+                    "apoapsisDistance": 511.679843796631,
+                    "attractorDistance": 500.00012977695746,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5000.0,
                     "centerPoint": [
-                        -5.839921898315564,
-                        -3.9134035310230187e-11,
-                        -3.498582441385752e-10
+                        -5.839921898315505,
+                        -3.945929705884131e-11,
+                        -3.5276641844091503e-10
                     ],
-                    "eccentricAnomaly": 0.5625705531711597,
-                    "eccentricity": 0.011544999999999028,
-                    "focalParameter": 505.7724999999997,
+                    "eccentricAnomaly": 0.03302186054949263,
+                    "eccentricity": 0.011544999999998917,
+                    "focalParameter": 505.7724999999995,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.556412884784248,
-                    "meanMotion": 0.08789827403430847,
+                    "meanAnomalyEpoch": 0.032640692451960725,
+                    "meanMotion": 0.08789827403430851,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        0.5116124153137207,
-                        0.9883875846862793,
-                        0.4883875846862793,
+                        0.5116119384765625,
+                        0.9883880615234375,
+                        0.4883880615234375,
                         1.0
                     ],
                     "orbitCompressionRatio": 0.9998667129750001,
@@ -602,43 +602,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -0.9938021258920903,
                     "orbitalVelocity": [
-                        -23.948475433612682,
-                        4.221834978601967,
-                        37.743204708701555
+                        -1.485102363426372,
+                        4.9972423194528535,
+                        44.675346335908486
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        500.00000000000017,
-                        3.350561228997338e-09,
-                        2.995401741877107e-08
+                        500.00000000000006,
+                        3.3784125525167637e-09,
+                        3.020300791676498e-08
                     ],
-                    "periapsisDistance": 500.00000000000017,
-                    "period": 71.4824651133324,
+                    "periapsisDistance": 500.00000000000006,
+                    "period": 71.48246511333237,
                     "positionRelativeToAttractor": [
-                        422.04342681191537,
-                        29.9894788788263,
-                        268.1059411767069
+                        499.72423018931386,
+                        1.8563897747768456,
+                        16.59612458650499
                     ],
-                    "semiMajorAxis": 505.8399218983157,
+                    "semiMajorAxis": 505.83992189831554,
                     "semiMajorAxisBasis": [
                         1.0,
-                        6.701122464962279e-12,
-                        5.990803483676274e-11
+                        6.756825038144517e-12,
+                        6.040601584101195e-11
                     ],
-                    "semiMinorAxis": 505.80620982577483,
+                    "semiMinorAxis": 505.80620982577466,
                     "semiMinorAxisBasis": [
-                        6.028165293265605e-11,
-                        -0.11116354875750459,
-                        -0.9938021258920903
+                        6.078273960904265e-11,
+                        -0.11116354875750456,
+                        -0.9938021258920902
                     ],
-                    "sphereOfInfluenceRadius": 60.75766898753258,
-                    "trueAnomaly": 0.5687586237311975
+                    "sphereOfInfluenceRadius": 60.75766898753256,
+                    "trueAnomaly": 0.03340525334648335
                 },
                 "transform": {
                     "position": [
-                        422.04342681191537,
-                        29.9894788788263,
-                        268.1059411767069
+                        499.72423018931386,
+                        1.8563897747768456,
+                        16.59612458650499
                     ],
                     "rotation": [
                         0.0,
@@ -658,31 +658,31 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        875.377043088279,
+                        899.9148790985802,
                         0.0,
-                        208.86942460303408
+                        12.365439540925191
                     ],
                     "apoapsis": [
-                        899.9999999999997,
+                        899.9999999999995,
                         0.0,
-                        9.656009348036214e-07
+                        1.0456770360804498e-06
                     ],
-                    "apoapsisDistance": 899.9999999999997,
-                    "attractorDistance": 899.999999983773,
+                    "apoapsisDistance": 899.9999999999995,
+                    "attractorDistance": 899.9999930645839,
                     "attractorMass": 1000000.0,
                     "bodyMass": 8000.0,
                     "centerPoint": [
-                        1.7955107739632215,
+                        1.7955107739631218,
                         -0.0,
-                        1.926385424209846e-09
+                        2.086138204853636e-09
                     ],
-                    "eccentricAnomaly": 3.3762826837538658,
-                    "eccentricity": 0.001999000000000417,
+                    "eccentricAnomaly": 3.155359957116699,
+                    "eccentricity": 0.001999000000000306,
                     "focalParameter": 898.2008999999994,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.3767475342607827,
+                    "meanAnomalyEpoch": 3.1553874770870802,
                     "meanMotion": 0.03714814807412962,
                     "mg": 1000000.0,
                     "orbitColor": [
@@ -699,43 +699,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -7.744071788903887,
+                        -0.4584377665328206,
                         0.0,
-                        32.388900765938615
+                        33.29685052605096
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -896.4089784520733,
+                        -896.4089784520734,
                         -0.0,
-                        -9.617481639552018e-07
+                        -1.0415047596707424e-06
                     ],
-                    "periapsisDistance": 896.4089784520733,
+                    "periapsisDistance": 896.4089784520734,
                     "period": 169.13858786826756,
                     "positionRelativeToAttractor": [
-                        875.377043088279,
+                        899.9148790985802,
                         0.0,
-                        208.86942460303408
+                        12.365439540925191
                     ],
                     "semiMajorAxis": 898.2044892260365,
                     "semiMajorAxisBasis": [
                         -1.0,
                         -0.0,
-                        -1.0728899275595797e-09
+                        -1.1618633734227225e-09
                     ],
                     "semiMinorAxis": 898.2026946112251,
                     "semiMinorAxisBasis": [
-                        -1.0728899275595797e-09,
+                        -1.1618633734227225e-09,
                         0.0,
                         1.0
                     ],
                     "sphereOfInfluenceRadius": 130.20006952300858,
-                    "trueAnomaly": 3.3758182842342226
+                    "trueAnomaly": 3.1553324645950345
                 },
                 "transform": {
                     "position": [
-                        875.377043088279,
+                        899.9148790985802,
                         0.0,
-                        208.86942460303408
+                        12.365439540925191
                     ],
                     "rotation": [
                         0.0,
@@ -755,84 +755,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        1389.7934141137166,
-                        -50.518435559993094,
-                        168.60527868147696
+                        1399.9648221194584,
+                        -2.9707449427395427,
+                        9.914861246393228
                     ],
                     "apoapsis": [
-                        -1668.9841881550383,
-                        -1.116387118664276e-08,
-                        3.725942002081445e-08
+                        -1668.98418815504,
+                        -1.1393864946913429e-08,
+                        3.802702418441728e-08
                     ],
-                    "apoapsisDistance": 1668.9841881550383,
-                    "attractorDistance": 1400.000000294025,
+                    "apoapsisDistance": 1668.98418815504,
+                    "attractorDistance": 1400.0001256670153,
                     "attractorMass": 1000000.0,
                     "bodyMass": 4000.0,
                     "centerPoint": [
-                        -134.49209407751925,
-                        -8.996205223850285e-10,
-                        3.0024834592762036e-09
+                        -134.49209407752002,
+                        -9.181541678147537e-10,
+                        3.0643394591754435e-09
                     ],
-                    "eccentricAnomaly": 0.11540215938292732,
-                    "eccentricity": 0.08764600000000067,
-                    "focalParameter": 1522.7044000000005,
+                    "eccentricAnomaly": 0.006771242012703935,
+                    "eccentricity": 0.08764600000000111,
+                    "focalParameter": 1522.7044000000017,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.10531005710332646,
-                    "meanMotion": 0.016636157263983868,
+                    "meanAnomalyEpoch": 0.006177774270337548,
+                    "meanMotion": 0.016636157263983847,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        0.5918477773666382,
-                        0.9081522226333618,
-                        0.4081522226333618,
+                        0.5918476581573486,
+                        0.9081523418426514,
+                        0.40815234184265137,
                         1.0
                     ],
                     "orbitCompressionRatio": 0.9923181786839999,
                     "orbitNormal": [
-                        5.690264106990855e-21,
+                        0.0,
                         -0.9579249736382137,
                         -0.2870187186930977
                     ],
                     "orbitNormalDotEclipticNormal": -0.9579249736382137,
                     "orbitalVelocity": [
-                        -3.2197816392435152,
-                        -7.941713895499526,
-                        26.505470126229675
+                        -0.18946035711020878,
+                        -7.999798983982347,
+                        26.699329109041095
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        1399.9999999999995,
-                        9.364630141872703e-09,
-                        -3.125445310226205e-08
+                        1400.0,
+                        9.557556611283923e-09,
+                        -3.1898345266066396e-08
                     ],
-                    "periapsisDistance": 1399.9999999999995,
-                    "period": 377.6824904620401,
+                    "periapsisDistance": 1400.0,
+                    "period": 377.68249046204056,
                     "positionRelativeToAttractor": [
-                        1389.7934141137166,
-                        -50.518435559993094,
-                        168.60527868147696
+                        1399.9648221194584,
+                        -2.9707449427395427,
+                        9.914861246393228
                     ],
-                    "semiMajorAxis": 1534.492094077519,
+                    "semiMajorAxis": 1534.49209407752,
                     "semiMajorAxisBasis": [
                         1.0,
-                        6.68902153609871e-12,
-                        -2.2324609356904037e-11
+                        6.82682616582413e-12,
+                        -2.2784532328438037e-11
                     ],
-                    "semiMinorAxis": 1528.5868844841802,
+                    "semiMinorAxis": 1528.5868844841814,
                     "semiMinorAxisBasis": [
-                        -2.3305175220297308e-11,
+                        -2.378529942893339e-11,
                         0.2870187186930977,
-                        -0.9579249736382137
+                        -0.9579249736382138
                     ],
-                    "sphereOfInfluenceRadius": 168.57324685687414,
-                    "trueAnomaly": 0.12597475194979577
+                    "sphereOfInfluenceRadius": 168.57324685687428,
+                    "trueAnomaly": 0.007393160095778049
                 },
                 "transform": {
                     "position": [
-                        1389.7934141137166,
-                        -50.518435559993094,
-                        168.60527868147696
+                        1399.9648221194584,
+                        -2.9707449427395427,
+                        9.914861246393228
                     ],
                     "rotation": [
                         0.0,
@@ -852,32 +852,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        3998.747836265266,
+                        3999.9956906876273,
                         0.0,
-                        100.00658493047895
+                        5.867268228416197
                     ],
                     "apoapsis": [
-                        3999.999999999997,
+                        3999.9999999999964,
                         -0.0,
-                        -3.957073711760806e-05
+                        -3.794234394627241e-05
                     ],
-                    "apoapsisDistance": 3999.999999999997,
-                    "attractorDistance": 3999.999999999405,
+                    "apoapsisDistance": 3999.9999999999964,
+                    "attractorDistance": 3999.9999997470577,
                     "attractorMass": 1000000.0,
                     "bodyMass": 15000.0,
                     "centerPoint": [
-                        5.751717526762333,
+                        5.751717526759674,
                         -0.0,
-                        -5.689992555656281e-08
+                        -5.455841117052976e-08
                     ],
-                    "eccentricAnomaly": 3.166632954754958,
-                    "eccentricity": 0.0014400000000002189,
-                    "focalParameter": 3994.239999999996,
+                    "eccentricAnomaly": 3.1430615944139695,
+                    "eccentricity": 0.0014399999999995527,
+                    "focalParameter": 3994.239999999998,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.1666690090205893,
-                    "meanMotion": 0.003961388297889523,
+                    "meanAnomalyEpoch": 3.1430637096879956,
+                    "meanMotion": 0.003961388297889519,
                     "mg": 1000000.0,
                     "orbitColor": [
                         0.4985610246658325,
@@ -893,43 +893,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.3955958467896024,
+                        -0.023209130903431838,
                         0.0,
-                        15.795053951023874
+                        15.799982978216443
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -3988.4965649464725,
+                        -3988.4965649464766,
                         0.0,
-                        3.945693726649494e-05
+                        3.7833227123931345e-05
                     ],
-                    "periapsisDistance": 3988.496564946473,
-                    "period": 1586.1068985655936,
+                    "periapsisDistance": 3988.4965649464766,
+                    "period": 1586.1068985655947,
                     "positionRelativeToAttractor": [
-                        3998.747836265266,
+                        3999.9956906876273,
                         0.0,
-                        100.00658493047895
+                        5.867268228416197
                     ],
-                    "semiMajorAxis": 3994.2482824732347,
+                    "semiMajorAxis": 3994.2482824732365,
                     "semiMajorAxisBasis": [
                         -1.0,
                         0.0,
-                        9.892684279402023e-09
+                        9.48558598656811e-09
                     ],
-                    "semiMinorAxis": 3994.2441412344683,
+                    "semiMinorAxis": 3994.24414123447,
                     "semiMinorAxisBasis": [
-                        9.892684279402023e-09,
+                        9.48558598656811e-09,
                         0.0,
                         1.0
                     ],
-                    "sphereOfInfluenceRadius": 744.5117577071711,
-                    "trueAnomaly": 3.166596926402943
+                    "sphereOfInfluenceRadius": 744.5117577071715,
+                    "trueAnomaly": 3.1430594806608063
                 },
                 "transform": {
                     "position": [
-                        3998.747836265266,
+                        3999.9956906876273,
                         0.0,
-                        100.00658493047895
+                        5.867268228416197
                     ],
                     "rotation": [
                         0.0,
@@ -949,32 +949,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        5999.443462435059,
+                        5999.998084749722,
                         0.0,
-                        81.65694207475767
+                        4.7903656670600006
                     ],
                     "apoapsis": [
-                        5999.999999999999,
+                        5999.999999999997,
                         -0.0,
-                        -0.0001701297736892886
+                        -0.00017800121062861576
                     ],
-                    "apoapsisDistance": 6000.000000000002,
-                    "attractorDistance": 5999.999999999717,
+                    "apoapsisDistance": 6000.0,
+                    "attractorDistance": 5999.99999987974,
                     "attractorMass": 1000000.0,
                     "bodyMass": 9000.0,
                     "centerPoint": [
-                        9.225792279880919,
+                        9.225792279878261,
                         -0.0,
-                        -2.6159699211342116e-07
+                        -2.737003658044114e-07
                     ],
-                    "eccentricAnomaly": 3.1552235692140886,
-                    "eccentricity": 0.0015399999999986542,
-                    "focalParameter": 5990.760000000008,
+                    "eccentricAnomaly": 3.142392308140824,
+                    "eccentricity": 0.0015399999999982101,
+                    "focalParameter": 5990.760000000011,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.1552445601741095,
-                    "meanMotion": 0.0021566296562729576,
+                    "meanAnomalyEpoch": 3.1423935396087015,
+                    "meanMotion": 0.0021566296562729567,
                     "mg": 1000000.0,
                     "orbitColor": [
                         0.49846118688583374,
@@ -982,7 +982,7 @@
                         0.5015388131141663,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.9999976284,
+                    "orbitCompressionRatio": 0.9999976284000001,
                     "orbitNormal": [
                         0.0,
                         -1.0,
@@ -990,43 +990,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.17583323428314374,
+                        -0.010315172143127034,
                         0.0,
-                        12.898803444072136
+                        12.899995882212382
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -5981.5484154402375,
+                        -5981.548415440241,
                         0.0,
-                        0.00016960657970506175
+                        0.00017745380989700696
                     ],
-                    "periapsisDistance": 5981.54841544024,
-                    "period": 2913.4280375417147,
+                    "periapsisDistance": 5981.548415440244,
+                    "period": 2913.428037541716,
                     "positionRelativeToAttractor": [
-                        5999.443462435059,
+                        5999.998084749722,
                         0.0,
-                        81.65694207475767
+                        4.7903656670600006
                     ],
-                    "semiMajorAxis": 5990.77420772012,
+                    "semiMajorAxis": 5990.774207720122,
                     "semiMajorAxisBasis": [
-                        -0.9999999999999997,
+                        -0.9999999999999996,
                         0.0,
-                        2.8354962281548093e-08
+                        2.9666868438102627e-08
                     ],
-                    "semiMinorAxis": 5990.767103855853,
+                    "semiMinorAxis": 5990.767103855855,
                     "semiMinorAxisBasis": [
-                        2.8354962281548093e-08,
+                        2.9666868438102627e-08,
                         0.0,
-                        0.9999999999999997
+                        0.9999999999999996
                     ],
-                    "sphereOfInfluenceRadius": 910.2903842101304,
-                    "trueAnomaly": 3.155202594390751
+                    "sphereOfInfluenceRadius": 910.2903842101307,
+                    "trueAnomaly": 3.1423910776196733
                 },
                 "transform": {
                     "position": [
-                        5999.443462435059,
+                        5999.998084749722,
                         0.0,
-                        81.65694207475767
+                        4.7903656670600006
                     ],
                     "rotation": [
                         0.0,
@@ -1046,84 +1046,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        1994.997552357806,
-                        94.87374479168001,
-                        158.12290798613333
+                        1999.9827628240919,
+                        5.570177423753559,
+                        9.283629039589263
                     ],
                     "apoapsis": [
-                        -11333.333333333478,
-                        -1.2693669489716478e-09,
-                        -2.115611547334531e-09
+                        -11333.333333333529,
+                        3.3737575723310283e-09,
+                        5.622928979594084e-09
                     ],
-                    "apoapsisDistance": 11333.333333333478,
-                    "attractorDistance": 2000.0000011506604,
+                    "apoapsisDistance": 11333.333333333529,
+                    "attractorDistance": 2000.0004917941149,
                     "attractorMass": 1000000.0,
                     "bodyMass": 10.0,
                     "centerPoint": [
-                        -4666.666666666738,
-                        -5.226804955284734e-10,
-                        -8.711341742724859e-10
+                        -4666.6666666667625,
+                        1.389194026017284e-09,
+                        2.3153238585631054e-09
                     ],
-                    "eccentricAnomaly": 0.03874173478083962,
-                    "eccentricity": 0.7000000000000031,
-                    "focalParameter": 3400.000000000009,
+                    "eccentricAnomaly": 0.0022740173709530414,
+                    "eccentricity": 0.7000000000000041,
+                    "focalParameter": 3400.000000000012,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.011629303896127817,
-                    "meanMotion": 0.0018371173070873532,
+                    "meanAnomalyEpoch": 0.0006822065832034508,
+                    "meanMotion": 0.0018371173070873428,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        1.8804762363433838,
-                        -0.3804762363433838,
-                        -0.8804762363433838,
+                        1.8804755210876465,
+                        -0.3804755210876465,
+                        -0.8804755210876465,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.5099999999999958,
+                    "orbitCompressionRatio": 0.5099999999999942,
                     "orbitNormal": [
-                        3.808033558317017e-21,
-                        -0.8574929257125441,
-                        0.5144957554275265
+                        -6.092853693307225e-20,
+                        -0.8574929257125442,
+                        0.5144957554275266
                     ],
-                    "orbitNormalDotEclipticNormal": -0.8574929257125441,
+                    "orbitNormalDotEclipticNormal": -0.8574929257125442,
                     "orbitalVelocity": [
-                        -1.5784654131594795,
-                        14.962547217138525,
-                        24.937578695230872
+                        -0.09283573031106965,
+                        14.9998707219606,
+                        24.99978453660099
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        2000.0000000000018,
-                        2.2400595791470087e-10,
-                        3.7334319878955896e-10
+                        2000.0000000000027,
+                        -5.953695202964604e-10,
+                        -9.922812624678731e-10
                     ],
-                    "periapsisDistance": 2000.0000000000018,
-                    "period": 3420.132880431694,
+                    "periapsisDistance": 2000.0000000000027,
+                    "period": 3420.132880431713,
                     "positionRelativeToAttractor": [
-                        1994.997552357806,
-                        94.87374479168001,
-                        158.12290798613333
+                        1999.9827628240919,
+                        5.570177423753559,
+                        9.283629039589263
                     ],
-                    "semiMajorAxis": 6666.66666666674,
+                    "semiMajorAxis": 6666.666666666765,
                     "semiMajorAxisBasis": [
                         1.0,
-                        1.1200296801647491e-13,
-                        1.866716059593047e-13
+                        -2.976845319470573e-13,
+                        -4.961407681546395e-13
                     ],
-                    "semiMinorAxis": 4760.952285695266,
+                    "semiMinorAxis": 4760.952285695277,
                     "semiMinorAxisBasis": [
-                        2.1769463318126476e-13,
+                        -5.785946269933817e-13,
                         -0.5144957554275266,
-                        -0.8574929257125442
+                        -0.8574929257125441
                     ],
-                    "sphereOfInfluenceRadius": 66.66666666666738,
-                    "trueAnomaly": 0.09217000562358056
+                    "sphereOfInfluenceRadius": 66.66666666666764,
+                    "trueAnomaly": 0.005413233214025131
                 },
                 "transform": {
                     "position": [
-                        1994.997552357806,
-                        94.87374479168001,
-                        158.12290798613333
+                        1999.9827628240919,
+                        5.570177423753559,
+                        9.283629039589263
                     ],
                     "rotation": [
                         0.0,
@@ -1143,84 +1143,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        2164.169723332409,
-                        -31.630664269929028,
-                        113.87039137174537
+                        2198.1290151809217,
+                        -1.8567271273705757,
+                        6.684217658534976
                     ],
                     "apoapsis": [
-                        1833.4336463573725,
+                        1833.4336463573732,
                         434.2758421604427,
-                        -1563.3930317775933
+                        -1563.393031777593
                     ],
-                    "apoapsisDistance": 2448.3202842949668,
-                    "attractorDistance": 2199.981867957017,
+                    "apoapsisDistance": 2448.320284294967,
+                    "attractorDistance": 2199.62501504748,
                     "attractorMass": 1000000.0,
                     "bodyMass": 15.0,
                     "centerPoint": [
-                        433.9449541284405,
-                        102.78627251104247,
-                        -370.0305810397528
+                        433.9449541284413,
+                        102.78627251104261,
+                        -370.0305810397532
                     ],
-                    "eccentricAnomaly": 4.171137314601685,
-                    "eccentricity": 0.3100739266691086,
-                    "focalParameter": 1689.159999999998,
+                    "eccentricAnomaly": 4.107991042039038,
+                    "eccentricity": 0.3100739266691091,
+                    "focalParameter": 1689.1599999999974,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 4.4368906643258565,
+                    "meanAnomalyEpoch": 4.363133629480526,
                     "meanMotion": 0.012377740085688146,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        0.3360389471054077,
-                        0.8360389471054077,
-                        0.6639610528945923,
+                        0.3362690210342407,
+                        0.8362690210342407,
+                        0.6637309789657593,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.9038541600000003,
+                    "orbitCompressionRatio": 0.90385416,
                     "orbitNormal": [
-                        9.888829899939458e-17,
+                        1.099542258409167e-16,
                         -0.9635179096299407,
                         -0.2676438637860946
                     ],
                     "orbitNormalDotEclipticNormal": -0.9635179096299407,
                     "orbitalVelocity": [
-                        -6.326715256763322,
-                        -4.990311839845959,
-                        17.96512262344545
+                        -5.076789184544797,
+                        -4.999967568735495,
+                        17.99988324744778
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -965.5437381004915,
-                        -228.7032971383578,
-                        823.3318696980875
+                        -965.5437381004907,
+                        -228.70329713835747,
+                        823.3318696980865
                     ],
-                    "periapsisDistance": 1289.3623524702336,
+                    "periapsisDistance": 1289.3623524702325,
                     "period": 507.61974832906424,
                     "positionRelativeToAttractor": [
-                        2164.169723332409,
-                        -31.630664269929028,
-                        113.87039137174537
+                        2198.1290151809217,
+                        -1.8567271273705757,
+                        6.684217658534976
                     ],
-                    "semiMajorAxis": 1868.8413183826,
+                    "semiMajorAxis": 1868.8413183825999,
                     "semiMajorAxisBasis": [
-                        -0.7488536765872278,
-                        -0.17737705517785207,
-                        0.6385573986402672
+                        -0.7488536765872279,
+                        -0.177377055177852,
+                        0.6385573986402668
                     ],
-                    "semiMinorAxis": 1776.7307059200473,
+                    "semiMinorAxis": 1776.7307059200466,
                     "semiMinorAxisBasis": [
-                        0.6627353703114024,
-                        -0.20042609141222803,
-                        0.7215339290840213
+                        0.6627353703114022,
+                        -0.20042609141222809,
+                        0.7215339290840215
                     ],
-                    "sphereOfInfluenceRadius": 21.9790507097713,
-                    "trueAnomaly": 3.920612527275066
+                    "sphereOfInfluenceRadius": 21.979050709771297,
+                    "trueAnomaly": 3.8692142748600307
                 },
                 "transform": {
                     "position": [
-                        2164.169723332409,
-                        -31.630664269929028,
-                        113.87039137174537
+                        2198.1290151809217,
+                        -1.8567271273705757,
+                        6.684217658534976
                     ],
                     "rotation": [
                         0.0,
@@ -1240,84 +1240,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        2396.5236853173624,
-                        94.90703225385165,
-                        126.54270967180217
+                        2399.988029710572,
+                        5.570184154080527,
+                        7.426912205440704
                     ],
                     "apoapsis": [
-                        -7200.000000000051,
-                        1.6608187921405456e-09,
-                        2.214425228821292e-09
+                        -7200.000000000035,
+                        -3.133348776745987e-09,
+                        -4.177797374882448e-09
                     ],
-                    "apoapsisDistance": 7200.000000000051,
-                    "attractorDistance": 2400.0000005707643,
+                    "apoapsisDistance": 7200.000000000035,
+                    "attractorDistance": 2400.000243945512,
                     "attractorMass": 1000000.0,
                     "bodyMass": 12.0,
                     "centerPoint": [
-                        -2400.000000000025,
-                        5.536062656474219e-10,
-                        7.381417417400045e-10
+                        -2400.0000000000164,
+                        -1.0444496829908928e-09,
+                        -1.3925990569041478e-09
                     ],
-                    "eccentricAnomaly": 0.03806099476284919,
-                    "eccentricity": 0.5000000000000024,
-                    "focalParameter": 3600.0000000000077,
+                    "eccentricAnomaly": 0.002233298606607414,
+                    "eccentricity": 0.5000000000000016,
+                    "focalParameter": 3600.000000000006,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.01903509176976969,
-                    "meanMotion": 0.0030070326520292763,
+                    "meanAnomalyEpoch": 0.0011166502315410345,
+                    "meanMotion": 0.0030070326520292836,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        1.2320507764816284,
-                        0.2679492235183716,
-                        -0.23205077648162842,
+                        1.2320505380630493,
+                        0.2679494619369507,
+                        -0.23205053806304932,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.7499999999999976,
+                    "orbitCompressionRatio": 0.7499999999999984,
                     "orbitNormal": [
-                        1.4802973661668737e-20,
+                        5.921189464667497e-20,
                         -0.7999999999999999,
                         0.6000000000000001
                     ],
                     "orbitNormalDotEclipticNormal": -0.7999999999999999,
                     "orbitalVelocity": [
-                        -1.097666056322466,
-                        14.978288757215077,
-                        19.971051676286763
+                        -0.06446956323614045,
+                        14.99992518587765,
+                        19.999900247836866
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        2400.0000000000014,
-                        -5.536062608457019e-10,
-                        -7.38141745341283e-10
+                        2400.000000000002,
+                        1.044449410764201e-09,
+                        1.3925992610741531e-09
                     ],
-                    "periapsisDistance": 2400.0000000000014,
-                    "period": 2089.496867597836,
+                    "periapsisDistance": 2400.000000000002,
+                    "period": 2089.4968675978307,
                     "positionRelativeToAttractor": [
-                        2396.5236853173624,
-                        94.90703225385165,
-                        126.54270967180217
+                        2399.988029710572,
+                        5.570184154080527,
+                        7.426912205440704
                     ],
-                    "semiMajorAxis": 4800.000000000026,
+                    "semiMajorAxis": 4800.000000000018,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -2.306692763527329e-13,
-                        -3.0755905980859987e-13
+                        4.351873111989762e-13,
+                        5.802496495788105e-13
                     ],
-                    "semiMinorAxis": 4156.921938165322,
+                    "semiMinorAxis": 4156.9219381653165,
                     "semiMinorAxisBasis": [
-                        -3.844488136585197e-13,
-                        -0.6000000000000001,
+                        7.253121063824341e-13,
+                        -0.6,
                         -0.7999999999999999
                     ],
-                    "sphereOfInfluenceRadius": 51.631380332763634,
-                    "trueAnomaly": 0.0659076682002249
+                    "sphereOfInfluenceRadius": 51.63138033276355,
+                    "trueAnomaly": 0.0038681834395769125
                 },
                 "transform": {
                     "position": [
-                        2396.5236853173624,
-                        94.90703225385165,
-                        126.54270967180217
+                        2399.988029710572,
+                        5.570184154080527,
+                        7.426912205440704
                     ],
                     "rotation": [
                         0.0,
@@ -1337,40 +1337,40 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        2697.251541341455,
+                        2699.990541972739,
                         0.0,
-                        94.92064235228963
+                        5.570186930908174
                     ],
                     "apoapsis": [
-                        2699.999999999999,
+                        2700.0,
                         -0.0,
-                        -6.107249582087178e-08
+                        -7.130184766160082e-08
                     ],
-                    "apoapsisDistance": 2699.999999999999,
-                    "attractorDistance": 2699.999999645984,
+                    "apoapsisDistance": 2700.0,
+                    "attractorDistance": 2699.999848693511,
                     "attractorMass": 1000000.0,
                     "bodyMass": 20.0,
                     "centerPoint": [
-                        761.0412926391381,
+                        761.0412926391391,
                         -0.0,
-                        -1.7214330060820235e-08
+                        -2.009764826368284e-08
                     ],
-                    "eccentricAnomaly": 3.19484351485695,
-                    "eccentricity": 0.39250000000000007,
-                    "focalParameter": 1640.2499999999995,
+                    "eccentricAnomaly": 3.1447160792819253,
+                    "eccentricity": 0.3925000000000006,
+                    "focalParameter": 1640.2499999999984,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.215734601320711,
-                    "meanMotion": 0.011712434078019677,
+                    "meanAnomalyEpoch": 3.145942021872745,
+                    "meanMotion": 0.01171243407801968,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        0.16050416231155396,
-                        0.660504162311554,
-                        0.839495837688446,
+                        0.16050422191619873,
+                        0.6605042219161987,
+                        0.8394957780838013,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.84594375,
+                    "orbitCompressionRatio": 0.8459437499999996,
                     "orbitNormal": [
                         0.0,
                         -1.0,
@@ -1378,43 +1378,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.868391244181366,
+                        -0.050939136875961,
                         0.0,
-                        14.984724682069459
+                        14.999947455332379
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -1177.9174147217232,
+                        -1177.9174147217218,
                         0.0,
-                        2.6643835699231313e-08
+                        3.110655113423515e-08
                     ],
-                    "periapsisDistance": 1177.9174147217232,
-                    "period": 536.4542728971277,
+                    "periapsisDistance": 1177.9174147217218,
+                    "period": 536.4542728971276,
                     "positionRelativeToAttractor": [
-                        2697.251541341455,
+                        2699.990541972739,
                         0.0,
-                        94.92064235228963
+                        5.570186930908174
                     ],
-                    "semiMajorAxis": 1938.9587073608611,
+                    "semiMajorAxis": 1938.958707360861,
                     "semiMajorAxisBasis": [
                         -1.0,
                         0.0,
-                        2.2619442896619187e-11
+                        2.6408091726518825e-11
                     ],
-                    "semiMinorAxis": 1783.3611579679118,
+                    "semiMinorAxis": 1783.3611579679111,
                     "semiMinorAxisBasis": [
-                        2.2619442896619187e-11,
+                        2.6408091726518825e-11,
                         0.0,
                         1.0
                     ],
-                    "sphereOfInfluenceRadius": 25.58471353024641,
-                    "trueAnomaly": 3.17676975340078
+                    "sphereOfInfluenceRadius": 25.584713530246407,
+                    "trueAnomaly": 3.143655690112734
                 },
                 "transform": {
                     "position": [
-                        2697.251541341455,
+                        2699.990541972739,
                         0.0,
-                        94.92064235228963
+                        5.570186930908174
                     ],
                     "rotation": [
                         0.0,
@@ -1434,84 +1434,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        3061.1070297460788,
-                        63.28674151737846,
-                        113.916134731282
+                        3003.705807600939,
+                        3.7134591249873665,
+                        6.684226424976714
                     ],
                     "apoapsis": [
-                        -4731.175897823939,
-                        5218.208710835192,
-                        9392.77567950334
+                        -4731.175897823972,
+                        5218.2087108352125,
+                        9392.775679503375
                     ],
-                    "apoapsisDistance": 11740.441324390487,
-                    "attractorDistance": 3000.0362636537247,
+                    "apoapsisDistance": 11740.441324390538,
+                    "attractorDistance": 3000.74978516496,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5.0,
                     "centerPoint": [
-                        -1906.5420560747866,
-                        2102.803738317765,
-                        3785.046728971976
+                        -1906.5420560748016,
+                        2102.8037383177757,
+                        3785.0467289719923
                     ],
-                    "eccentricAnomaly": 0.584580864475591,
-                    "eccentricity": 0.6749696289463707,
-                    "focalParameter": 3816.000000000003,
+                    "eccentricAnomaly": 0.5611189820211644,
+                    "eccentricity": 0.6749696289463716,
+                    "focalParameter": 3816.0000000000086,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.21209894528636797,
-                    "meanMotion": 0.001704055641588502,
+                    "meanAnomalyEpoch": 0.2019447418158668,
+                    "meanMotion": 0.0017040556415884925,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        1.4164652824401855,
-                        0.08353471755981445,
-                        -0.41646528244018555,
+                        1.4160605669021606,
+                        0.08393943309783936,
+                        -0.41606056690216064,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.5444159999999987,
+                    "orbitCompressionRatio": 0.5444159999999975,
                     "orbitNormal": [
-                        -1.0306272090731592e-16,
-                        -0.8741572761215377,
-                        0.48564293117863216
+                        -1.4734491430578749e-16,
+                        -0.8741572761215376,
+                        0.48564293117863233
                     ],
-                    "orbitNormalDotEclipticNormal": -0.8741572761215377,
+                    "orbitNormalDotEclipticNormal": -0.8741572761215376,
                     "orbitalVelocity": [
-                        9.311474891291034,
-                        9.992885778687759,
-                        17.987194401637964
+                        9.958790381722064,
+                        9.999974526469167,
+                        17.99995414764449
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        918.0917856743654,
-                        -1012.6012341996616,
-                        -1822.6822215593888
+                        918.091785674369,
+                        -1012.6012341996611,
+                        -1822.6822215593897
                     ],
-                    "periapsisDistance": 2278.250264394606,
-                    "period": 3687.194921242401,
+                    "periapsisDistance": 2278.2502643946077,
+                    "period": 3687.194921242422,
                     "positionRelativeToAttractor": [
-                        3061.1070297460788,
-                        63.28674151737846,
-                        113.916134731282
+                        3003.705807600939,
+                        3.7134591249873665,
+                        6.684226424976714
                     ],
-                    "semiMajorAxis": 7009.345794392546,
+                    "semiMajorAxis": 7009.345794392572,
                     "semiMajorAxisBasis": [
-                        0.402981094756211,
-                        -0.44446444274581803,
-                        -0.8000359969424722
+                        0.4029810947562122,
+                        -0.44446444274581787,
+                        -0.8000359969424715
                     ],
-                    "semiMinorAxis": 5171.81433845048,
+                    "semiMinorAxis": 5171.814338450494,
                     "semiMinorAxisBasis": [
-                        -0.9152083026661667,
-                        -0.19570492006698037,
-                        -0.3522688561205648
+                        -0.9152083026661662,
+                        -0.19570492006698093,
+                        -0.35226885612056574
                     ],
-                    "sphereOfInfluenceRadius": 53.12090770480383,
-                    "trueAnomaly": 1.198570155513537
+                    "sphereOfInfluenceRadius": 53.12090770480403,
+                    "trueAnomaly": 1.1585701986527672
                 },
                 "transform": {
                     "position": [
-                        3061.1070297460788,
-                        63.28674151737846,
-                        113.916134731282
+                        3003.705807600939,
+                        3.7134591249873665,
+                        6.684226424976714
                     ],
                     "rotation": [
                         0.0,
@@ -1531,84 +1531,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        426.14533370561776,
-                        60.29591449117566,
-                        355.7458954979363
+                        499.72428939573956,
+                        3.712779813413795,
+                        21.90540089914138
                     ],
                     "apoapsis": [
-                        -4273.269689737386,
-                        1.2876745646106592e-09,
-                        7.597277211796132e-09
+                        -4273.2696897374535,
+                        1.4576414647397818e-09,
+                        8.600071545009475e-09
                     ],
-                    "apoapsisDistance": 4273.269689737386,
-                    "attractorDistance": 500.0000207907523,
+                    "apoapsisDistance": 4273.2696897374535,
+                    "attractorDistance": 500.0088859063125,
                     "attractorMass": 1000000.0,
                     "bodyMass": 2.0,
                     "centerPoint": [
-                        -1886.6348448686936,
-                        5.685041908070492e-10,
-                        3.3541734901851287e-09
+                        -1886.6348448687268,
+                        6.435441131860739e-10,
+                        3.796903954066808e-09
                     ],
-                    "eccentricAnomaly": 0.24942347671726778,
-                    "eccentricity": 0.7904999999999966,
-                    "focalParameter": 895.2499999999969,
+                    "eccentricAnomaly": 0.015200326807234885,
+                    "eccentricity": 0.7904999999999993,
+                    "focalParameter": 895.2499999999995,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.054292253154886116,
-                    "meanMotion": 0.008576716096502433,
+                    "meanAnomalyEpoch": 0.0031849311713184943,
+                    "meanMotion": 0.008576716096502249,
                     "mg": 1000000.0,
                     "orbitColor": [
-                        2.4234464168548584,
-                        -0.9234464168548584,
-                        -1.4234464168548584,
+                        2.423391342163086,
+                        -0.9233913421630859,
+                        -1.423391342163086,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.37510975000000535,
+                    "orbitCompressionRatio": 0.37510975000000113,
                     "orbitNormal": [
-                        -1.0389534661505767e-19,
-                        -0.9859385576344637,
-                        0.16710823010753625
+                        -4.749501559545487e-19,
+                        -0.9859385576344638,
+                        0.16710823010753628
                     ],
-                    "orbitNormalDotEclipticNormal": -0.9859385576344637,
+                    "orbitNormalDotEclipticNormal": -0.9859385576344638,
                     "orbitalVelocity": [
-                        -21.59664968164288,
-                        8.677345414872557,
-                        51.19633794774808
+                        -1.4844648493619323,
+                        9.99448819050369,
+                        58.967480323971756
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        499.9999999999991,
-                        -1.5066618299656093e-10,
-                        -8.889302314258751e-10
+                        500.0,
+                        -1.7055323836763387e-10,
+                        -1.0062636368758595e-09
                     ],
-                    "periapsisDistance": 499.9999999999991,
-                    "period": 732.5863694779237,
+                    "periapsisDistance": 500.0,
+                    "period": 732.5863694779393,
                     "positionRelativeToAttractor": [
-                        426.14533370561776,
-                        60.29591449117566,
-                        355.7458954979363
+                        499.72428939573956,
+                        3.712779813413795,
+                        21.90540089914138
                     ],
-                    "semiMajorAxis": 2386.6348448686927,
+                    "semiMajorAxis": 2386.6348448687268,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -3.01332386623718e-13,
-                        -1.777860459355042e-12
+                        -3.4110679030100477e-13,
+                        -2.0125272206049848e-12
                     ],
-                    "semiMinorAxis": 1461.7232449642065,
+                    "semiMinorAxis": 1461.7232449642192,
                     "semiMinorAxisBasis": [
-                        -1.8032162987746248e-12,
+                        -2.041229937088238e-12,
                         -0.16710823010753625,
-                        -0.9859385576344638
+                        -0.9859385576344637
                     ],
-                    "sphereOfInfluenceRadius": 12.537125558012981,
-                    "trueAnomaly": 0.702578244191309
+                    "sphereOfInfluenceRadius": 12.53712555801316,
+                    "trueAnomaly": 0.04443088696576222
                 },
                 "transform": {
                     "position": [
-                        426.14533370561776,
-                        60.29591449117566,
-                        355.7458954979363
+                        499.72428939573956,
+                        3.712779813413795,
+                        21.90540089914138
                     ],
                     "rotation": [
                         0.0,
@@ -1628,32 +1628,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        7999.686944754216,
+                        7999.998922671581,
                         0.0,
-                        70.26420664575289
+                        4.121943291712626
                     ],
                     "apoapsis": [
                         7999.999999999997,
                         0.0,
-                        2.215860070912997e-06
+                        4.073199862195613e-06
                     ],
                     "apoapsisDistance": 7999.999999999997,
-                    "attractorDistance": 7999.9999999985275,
+                    "attractorDistance": 7999.99999937121,
                     "attractorMass": 1000000.0,
                     "bodyMass": 1.0,
                     "centerPoint": [
-                        112.9426610931487,
+                        112.94266109315042,
                         -0.0,
-                        3.128314162737089e-08
+                        5.750475395007828e-08
                     ],
-                    "eccentricAnomaly": 3.1505024835238857,
-                    "eccentricity": 0.014320000000000332,
-                    "focalParameter": 7885.439999999995,
+                    "eccentricAnomaly": 3.142115327880274,
+                    "eccentricity": 0.014320000000000555,
+                    "focalParameter": 7885.439999999992,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.1506300706004415,
-                    "meanMotion": 0.0014276689121918303,
+                    "meanAnomalyEpoch": 3.142122812575773,
+                    "meanMotion": 0.0014276689121918307,
                     "mg": 1000000.0,
                     "orbitColor": [
                         0.48578107357025146,
@@ -1661,7 +1661,7 @@
                         0.5142189264297485,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.9997949376,
+                    "orbitCompressionRatio": 0.9997949375999999,
                     "orbitNormal": [
                         0.0,
                         -1.0,
@@ -1669,43 +1669,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.09890800392446773,
+                        -0.005802284972416716,
                         0.0,
-                        11.099565635602682
+                        11.099998505206774
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -7774.1146778137,
+                        -7774.114677813696,
                         -0.0,
-                        -2.1532937876582554e-06
+                        -3.958190354295456e-06
                     ],
-                    "periapsisDistance": 7774.1146778137,
-                    "period": 4401.010103619416,
+                    "periapsisDistance": 7774.114677813696,
+                    "period": 4401.010103619415,
                     "positionRelativeToAttractor": [
-                        7999.686944754216,
+                        7999.998922671581,
                         0.0,
-                        70.26420664575289
+                        4.121943291712626
                     ],
-                    "semiMajorAxis": 7887.057338906849,
+                    "semiMajorAxis": 7887.057338906847,
                     "semiMajorAxisBasis": [
                         -1.0,
                         -0.0,
-                        -2.769825088641247e-10
+                        -5.091499827744517e-10
                     ],
-                    "semiMinorAxis": 7886.248627992246,
+                    "semiMinorAxis": 7886.248627992243,
                     "semiMinorAxisBasis": [
-                        -2.769825088641247e-10,
+                        -5.091499827744517e-10,
                         0.0,
                         1.0
                     ],
-                    "sphereOfInfluenceRadius": 31.398940811853997,
-                    "trueAnomaly": 3.1503757969920736
+                    "sphereOfInfluenceRadius": 31.39894081185399,
+                    "trueAnomaly": 3.1421078960162823
                 },
                 "transform": {
                     "position": [
-                        7999.686944754216,
+                        7999.998922671581,
                         0.0,
-                        70.26420664575289
+                        4.121943291712626
                     ],
                     "rotation": [
                         0.0,
@@ -1725,31 +1725,31 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        6999.5911129482465,
-                        53.49883895895537,
-                        53.49883895895537
+                        6999.998592877399,
+                        3.1384482353835197,
+                        3.1384482353835197
                     ],
                     "apoapsis": [
-                        0.20719867207830053,
-                        4949.74746615604,
-                        4949.74746615604
+                        -0.4143973405680316,
+                        4949.747459650968,
+                        4949.747459650968
                     ],
-                    "apoapsisDistance": 7000.000000026254,
-                    "attractorDistance": 6999.999999999997,
+                    "apoapsisDistance": 7000.000000026256,
+                    "attractorDistance": 7000.000000000003,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5.0,
                     "centerPoint": [
-                        7.771561172376095e-13,
-                        1.85654014261773e-08,
-                        1.85654014261773e-08
+                        -1.5543122344752192e-12,
+                        1.8565401562549606e-08,
+                        1.8565401562549606e-08
                     ],
-                    "eccentricAnomaly": 1.5816345347156384,
-                    "eccentricity": 3.750777499900368e-12,
-                    "focalParameter": 6999.999999999999,
+                    "eccentricAnomaly": 1.5713711895076998,
+                    "eccentricity": 3.750777532381093e-12,
+                    "focalParameter": 7000.0,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 1.5816345347118879,
+                    "meanAnomalyEpoch": 1.571371189503949,
                     "meanMotion": 0.0017074694419062768,
                     "mg": 1000000.0,
                     "orbitColor": [
@@ -1761,48 +1761,48 @@
                     "orbitCompressionRatio": 1.0,
                     "orbitNormal": [
                         0.0,
-                        -0.7071067811865476,
-                        0.7071067811865476
+                        -0.7071067811865475,
+                        0.7071067811865475
                     ],
-                    "orbitNormalDotEclipticNormal": -0.7071067811865476,
+                    "orbitNormalDotEclipticNormal": -0.7071067811865475,
                     "orbitalVelocity": [
-                        -0.12918506101001256,
-                        8.451048872096974,
-                        8.451048872096974
+                        -0.007578493896254156,
+                        8.451540848377071,
+                        8.451540848377071
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -0.20719867207674622,
-                        -4949.747466118909,
-                        -4949.747466118909
+                        0.414397340564923,
+                        -4949.747459613837,
+                        -4949.747459613837
                     ],
-                    "periapsisDistance": 6999.999999973744,
+                    "periapsisDistance": 6999.999999973746,
                     "period": 3679.82299007637,
                     "positionRelativeToAttractor": [
-                        6999.5911129482465,
-                        53.49883895895537,
-                        53.49883895895537
+                        6999.998592877399,
+                        3.1384482353835197,
+                        3.1384482353835197
                     ],
-                    "semiMajorAxis": 6999.999999999999,
+                    "semiMajorAxis": 7000.0,
                     "semiMajorAxisBasis": [
-                        -2.9599810296789057e-05,
-                        -0.7071067808767821,
-                        -0.7071067808767821
+                        5.9199620080925334e-05,
+                        -0.707106779947486,
+                        -0.707106779947486
                     ],
-                    "semiMinorAxis": 6999.999999999999,
+                    "semiMinorAxis": 7000.0,
                     "semiMinorAxisBasis": [
-                        -0.9999999995619256,
-                        2.093022658269494e-05,
-                        2.093022658269494e-05
+                        -0.9999999982477025,
+                        -4.186045280288961e-05,
+                        -4.186045280288961e-05
                     ],
-                    "sphereOfInfluenceRadius": 53.05007982786391,
-                    "trueAnomaly": 1.581634534719389
+                    "sphereOfInfluenceRadius": 53.05007982786392,
+                    "trueAnomaly": 1.5713711895114506
                 },
                 "transform": {
                     "position": [
-                        6999.5911129482465,
-                        53.49883895895537,
-                        53.49883895895537
+                        6999.998592877399,
+                        3.1384482353835197,
+                        3.1384482353835197
                     ],
                     "rotation": [
                         0.0,
@@ -1822,32 +1822,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        7099.602549619801,
-                        53.12079364498852,
-                        53.12079364498852
+                        7099.998632235515,
+                        3.11626812015054,
+                        3.11626812015054
                     ],
                     "apoapsis": [
-                        -0.0,
-                        5020.458146438154,
-                        5020.458146438154
+                        0.2896067551697977,
+                        5020.4581422616375,
+                        5020.4581422616375
                     ],
-                    "apoapsisDistance": 7100.000000019327,
-                    "attractorDistance": 7100.0,
+                    "apoapsisDistance": 7100.000000019325,
+                    "attractorDistance": 7100.000000000003,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5.0,
                     "centerPoint": [
-                        -0.0,
-                        1.366479760342253e-08,
-                        1.366479760342253e-08
+                        7.882583474838611e-13,
+                        1.3664798794181445e-08,
+                        1.3664798794181445e-08
                     ],
-                    "eccentricAnomaly": 1.5813773899806056,
-                    "eccentricity": 2.7218228306821838e-12,
-                    "focalParameter": 7100.000000000001,
+                    "eccentricAnomaly": 1.5714578304087599,
+                    "eccentricity": 2.7218230701277915e-12,
+                    "focalParameter": 7100.0,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 1.581377389977884,
-                    "meanMotion": 0.0016715234622448635,
+                    "meanAnomalyEpoch": 1.571457830406038,
+                    "meanMotion": 0.001671523462244864,
                     "mg": 1000000.0,
                     "orbitColor": [
                         0.5,
@@ -1858,48 +1858,48 @@
                     "orbitCompressionRatio": 1.0,
                     "orbitNormal": [
                         0.0,
-                        -0.7071067811865476,
-                        0.7071067811865476
+                        -0.7071067811865475,
+                        0.7071067811865475
                     ],
-                    "orbitNormalDotEclipticNormal": -0.7071067811865476,
+                    "orbitNormalDotEclipticNormal": -0.7071067811865475,
                     "orbitalVelocity": [
-                        -0.1255717739530444,
-                        8.391343818248462,
-                        8.391343818248462
+                        -0.007366518598358739,
+                        8.391811966343692,
+                        8.391811966343692
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        0.0,
-                        -5020.458146410823,
-                        -5020.458146410823
+                        -0.2896067551682212,
+                        -5020.458142234307,
+                        -5020.458142234307
                     ],
-                    "periapsisDistance": 7099.999999980676,
-                    "period": 3758.9572920150576,
+                    "periapsisDistance": 7099.999999980674,
+                    "period": 3758.957292015057,
                     "positionRelativeToAttractor": [
-                        7099.602549619801,
-                        53.12079364498852,
-                        53.12079364498852
+                        7099.998632235515,
+                        3.11626812015054,
+                        3.11626812015054
                     ],
-                    "semiMajorAxis": 7100.000000000001,
+                    "semiMajorAxis": 7100.0,
                     "semiMajorAxisBasis": [
-                        0.0,
-                        -0.7071067811865476,
-                        -0.7071067811865476
+                        -4.078968382662105e-05,
+                        -0.707106780598306,
+                        -0.707106780598306
                     ],
-                    "semiMinorAxis": 7100.000000000001,
+                    "semiMinorAxis": 7100.0,
                     "semiMinorAxisBasis": [
-                        -1.0,
-                        -0.0,
-                        0.0
+                        -0.9999999991681009,
+                        2.8842662036258994e-05,
+                        2.8842662036258994e-05
                     ],
-                    "sphereOfInfluenceRadius": 53.80793811111913,
-                    "trueAnomaly": 1.5813773899833272
+                    "sphereOfInfluenceRadius": 53.80793811111912,
+                    "trueAnomaly": 1.5714578304114817
                 },
                 "transform": {
                     "position": [
-                        7099.602549619801,
-                        53.12079364498852,
-                        53.12079364498852
+                        7099.998632235515,
+                        3.11626812015054,
+                        3.11626812015054
                     ],
                     "rotation": [
                         0.0,
@@ -1919,32 +1919,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        7199.613513090882,
-                        52.750649834329955,
-                        52.750649834329955
+                        7199.998669965103,
+                        3.0945517092187784,
+                        3.0945517092187784
                     ],
                     "apoapsis": [
-                        0.7841998518807061,
-                        -5091.16879436086,
-                        -5091.16879436086
+                        -0.0,
+                        -5091.168824558711,
+                        -5091.168824558711
                     ],
-                    "apoapsisDistance": 7200.000000022016,
-                    "attractorDistance": 7200.000000000001,
+                    "apoapsisDistance": 7200.000000022018,
+                    "attractorDistance": 7199.999999999997,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5.0,
                     "centerPoint": [
-                        2.3980817331903373e-12,
-                        -1.5568784994112336e-08,
-                        -1.5568784994112336e-08
+                        -0.0,
+                        -1.5568782786405666e-08,
+                        -1.5568782786405666e-08
                     ],
-                    "eccentricAnomaly": 4.722641455306977,
-                    "eccentricity": 3.057998197074987e-12,
-                    "focalParameter": 7199.999999999998,
+                    "eccentricAnomaly": 4.71299680778582,
+                    "eccentricity": 3.0579977453021776e-12,
+                    "focalParameter": 7200.0,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 4.722641455310035,
-                    "meanMotion": 0.0016368212527466382,
+                    "meanAnomalyEpoch": 4.712996807788878,
+                    "meanMotion": 0.0016368212527466377,
                     "mg": 1000000.0,
                     "orbitColor": [
                         0.5,
@@ -1955,48 +1955,48 @@
                     "orbitCompressionRatio": 1.0,
                     "orbitNormal": [
                         0.0,
-                        -0.7071067811865475,
-                        0.7071067811865475
+                        -0.7071067811865476,
+                        0.7071067811865476
                     ],
-                    "orbitNormalDotEclipticNormal": -0.7071067811865475,
+                    "orbitNormalDotEclipticNormal": -0.7071067811865476,
                     "orbitalVelocity": [
-                        -0.12210798576365646,
-                        8.332886010522115,
-                        8.332886010522115
+                        -0.0071633141777489836,
+                        8.333331793941108,
+                        8.333331793941108
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -0.7841998518759099,
-                        5091.168794329723,
-                        5091.168794329723
+                        0.0,
+                        5091.168824527574,
+                        5091.168824527574
                     ],
-                    "periapsisDistance": 7199.999999977981,
-                    "period": 3838.650858568827,
+                    "periapsisDistance": 7199.999999977983,
+                    "period": 3838.6508585688284,
                     "positionRelativeToAttractor": [
-                        7199.613513090882,
-                        52.750649834329955,
-                        52.750649834329955
+                        7199.998669965103,
+                        3.0945517092187784,
+                        3.0945517092187784
                     ],
-                    "semiMajorAxis": 7199.999999999998,
+                    "semiMajorAxis": 7200.0,
                     "semiMajorAxisBasis": [
-                        -0.00010891664609420946,
-                        0.7071067769924018,
-                        0.7071067769924018
+                        0.0,
+                        0.7071067811865476,
+                        0.7071067811865476
                     ],
-                    "semiMinorAxis": 7199.999999999998,
+                    "semiMinorAxis": 7200.0,
                     "semiMinorAxisBasis": [
-                        0.9999999940685821,
-                        7.70156990373108e-05,
-                        7.70156990373108e-05
+                        1.0,
+                        0.0,
+                        -0.0
                     ],
-                    "sphereOfInfluenceRadius": 54.5657963943743,
-                    "trueAnomaly": 4.722641455303919
+                    "sphereOfInfluenceRadius": 54.56579639437432,
+                    "trueAnomaly": 4.712996807782762
                 },
                 "transform": {
                     "position": [
-                        7199.613513090882,
-                        52.750649834329955,
-                        52.750649834329955
+                        7199.998669965103,
+                        3.0945517092187784,
+                        3.0945517092187784
                     ],
                     "rotation": [
                         0.0,
@@ -2016,31 +2016,31 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        7299.6240291114045,
-                        52.388136114313184,
-                        52.388136114313184
+                        7299.998706154808,
+                        3.073283068105412,
+                        3.073283068105412
                     ],
                     "apoapsis": [
-                        0.10482481425195524,
-                        -5161.879502169526,
-                        -5161.879502169526
+                        -0.20964963480550444,
+                        -5161.879500572979,
+                        -5161.879500572979
                     ],
-                    "apoapsisDistance": 7300.000000056443,
-                    "attractorDistance": 7300.000000000002,
+                    "apoapsisDistance": 7300.000000056442,
+                    "attractorDistance": 7299.999999999994,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5.0,
                     "centerPoint": [
-                        8.104628079763645e-13,
-                        -3.9909551813834196e-08,
-                        -3.9909551813834196e-08
+                        -1.620925615952729e-12,
+                        -3.9909550601899455e-08,
+                        -3.9909550601899455e-08
                     ],
-                    "eccentricAnomaly": 4.72252383788929,
-                    "eccentricity": 7.731593075229452e-12,
+                    "eccentricAnomaly": 4.713013080185235,
+                    "eccentricity": 7.731592842835246e-12,
                     "focalParameter": 7300.000000000002,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 4.722523837897022,
+                    "meanAnomalyEpoch": 4.713013080192966,
                     "meanMotion": 0.0016033033862483635,
                     "mg": 1000000.0,
                     "orbitColor": [
@@ -2057,43 +2057,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -0.7071067811865476,
                     "orbitalVelocity": [
-                        -0.11878556157298367,
-                        8.275632645310154,
-                        8.275632645310154
+                        -0.006968403280918833,
+                        8.276057419182763,
+                        8.276057419182763
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -0.10482481425033431,
-                        5161.879502089707,
-                        5161.879502089707
+                        0.2096496348022626,
+                        5161.87950049316,
+                        5161.87950049316
                     ],
-                    "periapsisDistance": 7299.999999943562,
+                    "periapsisDistance": 7299.999999943561,
                     "period": 3918.899792185853,
                     "positionRelativeToAttractor": [
-                        7299.6240291114045,
-                        52.388136114313184,
-                        52.388136114313184
+                        7299.998706154808,
+                        3.073283068105412,
+                        3.073283068105412
                     ],
                     "semiMajorAxis": 7300.000000000002,
                     "semiMajorAxisBasis": [
-                        -1.4359563596047227e-05,
-                        0.7071067811136459,
-                        0.7071067811136459
+                        2.8719128055326502e-05,
+                        0.7071067808949408,
+                        0.7071067808949408
                     ],
                     "semiMinorAxis": 7300.000000000002,
                     "semiMinorAxisBasis": [
-                        0.9999999998969015,
-                        1.0153744793644479e-05,
-                        1.0153744793644479e-05
+                        0.9999999995876059,
+                        -2.0307490197686198e-05,
+                        -2.0307490197686198e-05
                     ],
                     "sphereOfInfluenceRadius": 55.323654677629534,
-                    "trueAnomaly": 4.722523837881559
+                    "trueAnomaly": 4.713013080177503
                 },
                 "transform": {
                     "position": [
-                        7299.6240291114045,
-                        52.388136114313184,
-                        52.388136114313184
+                        7299.998706154808,
+                        3.073283068105412,
+                        3.073283068105412
                     ],
                     "rotation": [
                         0.0,
@@ -2113,32 +2113,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        7399.63412170381,
-                        52.032993942745584,
-                        52.032993942745584
+                        7399.9987408873585,
+                        3.0524470180601724,
+                        3.0524470180601724
                     ],
                     "apoapsis": [
-                        1.5352670581277865,
-                        5232.590068169571,
-                        5232.590068169571
+                        -0.0,
+                        5232.590180783255,
+                        5232.590180783255
                     ],
-                    "apoapsisDistance": 7400.000000003961,
-                    "attractorDistance": 7400.000000000001,
+                    "apoapsisDistance": 7400.0000000039645,
+                    "attractorDistance": 7400.000000000003,
                     "attractorMass": 1000000.0,
                     "bodyMass": 5.0,
                     "centerPoint": [
-                        8.215650382226158e-13,
-                        2.8001076663505126e-09,
-                        2.8001076663505126e-09
+                        -0.0,
+                        2.8001215061912456e-09,
+                        2.8001215061912456e-09
                     ],
-                    "eccentricAnomaly": 1.5809479816031666,
-                    "eccentricity": 5.351284220381372e-13,
-                    "focalParameter": 7400.0,
+                    "eccentricAnomaly": 1.571379679796551,
+                    "eccentricity": 5.351310554524644e-13,
+                    "focalParameter": 7400.000000000004,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 1.5809479816026315,
-                    "meanMotion": 0.001570914037078639,
+                    "meanAnomalyEpoch": 1.5713796797960158,
+                    "meanMotion": 0.001570914037078638,
                     "mg": 1000000.0,
                     "orbitColor": [
                         0.5,
@@ -2149,48 +2149,48 @@
                     "orbitCompressionRatio": 1.0,
                     "orbitNormal": [
                         0.0,
-                        -0.7071067811865475,
-                        0.7071067811865475
+                        -0.7071067811865476,
+                        0.7071067811865476
                     ],
-                    "orbitNormalDotEclipticNormal": -0.7071067811865475,
+                    "orbitNormalDotEclipticNormal": -0.7071067811865476,
                     "orbitalVelocity": [
-                        -0.11559691229990278,
-                        8.219542946204502,
-                        8.219542946204502
+                        -0.006781340515027152,
+                        8.219947966640538,
+                        8.219947966640538
                     ],
                     "parentFileId": 1,
                     "periapsis": [
-                        -1.5352670581261434,
-                        -5232.5900681639705,
-                        -5232.5900681639705
+                        0.0,
+                        -5232.5901807776545,
+                        -5232.5901807776545
                     ],
-                    "periapsisDistance": 7399.99999999604,
-                    "period": 3999.7002756841835,
+                    "periapsisDistance": 7399.999999996044,
+                    "period": 3999.7002756841866,
                     "positionRelativeToAttractor": [
-                        7399.63412170381,
-                        52.032993942745584,
-                        52.032993942745584
+                        7399.9987408873585,
+                        3.0524470180601724,
+                        3.0524470180601724
                     ],
-                    "semiMajorAxis": 7400.0,
+                    "semiMajorAxis": 7400.000000000004,
                     "semiMajorAxisBasis": [
-                        -0.0002074685213685088,
-                        -0.7071067659684825,
-                        -0.7071067659684825
+                        0.0,
+                        -0.7071067811865476,
+                        -0.7071067811865476
                     ],
-                    "semiMinorAxis": 7400.0,
+                    "semiMinorAxis": 7400.000000000004,
                     "semiMinorAxisBasis": [
-                        -0.9999999784784062,
-                        0.00014670239834241872,
-                        0.00014670239834241872
+                        -1.0,
+                        -0.0,
+                        0.0
                     ],
-                    "sphereOfInfluenceRadius": 56.081512960884716,
-                    "trueAnomaly": 1.5809479816037018
+                    "sphereOfInfluenceRadius": 56.081512960884744,
+                    "trueAnomaly": 1.571379679797086
                 },
                 "transform": {
                     "position": [
-                        7399.63412170381,
-                        52.032993942745584,
-                        52.032993942745584
+                        7399.9987408873585,
+                        3.0524470180601724,
+                        3.0524470180601724
                     ],
                     "rotation": [
                         0.0,
@@ -2210,37 +2210,37 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        486.89241355641184,
-                        29.9894788788263,
-                        314.915326995793
+                        579.6703697934406,
+                        1.8563897747768456,
+                        19.52910139655726
                     ],
                     "apoapsis": [
                         80.00000000000001,
                         0.0,
-                        3.623701816046512e-09
+                        2.9781829009121596e-09
                     ],
                     "apoapsisDistance": 80.00000000000001,
-                    "attractorDistance": 79.99999999260292,
+                    "attractorDistance": 79.99999683848031,
                     "attractorMass": 5000.0,
                     "bodyMass": 100.0,
                     "centerPoint": [
-                        0.11503435053514932,
+                        0.11503435053513163,
                         -0.0,
-                        5.210627311774395e-12
+                        4.282416697265806e-12
                     ],
-                    "eccentricAnomaly": 3.7676575085730417,
-                    "eccentricity": 0.0014399999999989976,
-                    "focalParameter": 79.88480000000008,
+                    "eccentricAnomaly": 3.178315948945653,
+                    "eccentricity": 0.0014399999999987756,
+                    "focalParameter": 79.88480000000011,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.7685012916918468,
-                    "meanMotion": 0.09903470744723773,
+                    "meanAnomalyEpoch": 3.1783688186057546,
+                    "meanMotion": 0.09903470744723769,
                     "mg": 5000.0,
                     "orbitColor": [
-                        0.4985610246658325,
-                        0.9985610246658325,
-                        0.5014389753341675,
+                        0.4985610842704773,
+                        0.9985610842704773,
+                        0.5014389157295227,
                         1.0
                     ],
                     "orbitCompressionRatio": 0.9999979264,
@@ -2251,43 +2251,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -4.63035552558727,
+                        -0.2900494119397084,
                         0.0,
-                        6.403429298893243
+                        7.894681280751076
                     ],
                     "parentFileId": 2,
                     "periapsis": [
-                        -79.7699312989297,
+                        -79.76993129892976,
                         -0.0,
-                        -3.6132805614229634e-09
+                        -2.969618067517628e-09
                     ],
-                    "periapsisDistance": 79.7699312989297,
-                    "period": 63.44427594262395,
+                    "periapsisDistance": 79.76993129892976,
+                    "period": 63.44427594262398,
                     "positionRelativeToAttractor": [
-                        64.8489867444965,
+                        79.94613960412678,
                         0.0,
-                        46.80938581908614
+                        2.9329768100522724
                     ],
-                    "semiMajorAxis": 79.88496564946486,
+                    "semiMajorAxis": 79.88496564946489,
                     "semiMajorAxisBasis": [
                         -1.0,
                         -0.0,
-                        -4.5296272700581396e-11
+                        -3.7227286261401986e-11
                     ],
-                    "semiMinorAxis": 79.88488282468953,
+                    "semiMinorAxis": 79.88488282468956,
                     "semiMinorAxisBasis": [
-                        -4.5296272700581396e-11,
+                        -3.7227286261401986e-11,
                         0.0,
                         1.0
                     ],
-                    "sphereOfInfluenceRadius": 16.706175948095133,
-                    "trueAnomaly": 3.7668142170808805
+                    "sphereOfInfluenceRadius": 16.706175948095137,
+                    "trueAnomaly": 3.178263117271339
                 },
                 "transform": {
                     "position": [
-                        486.89241355641184,
-                        29.9894788788263,
-                        314.915326995793
+                        579.6703697934406,
+                        1.8563897747768456,
+                        19.52910139655726
                     ],
                     "rotation": [
                         0.0,
@@ -2307,84 +2307,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        984.438736668332,
-                        12.273946525526512,
-                        258.57890803141646
+                        1019.8765764004379,
+                        0.742613434984677,
+                        15.373023952613133
                     ],
                     "apoapsis": [
-                        -131.08542135272276,
-                        5.526469657154852e-10,
-                        2.2382202242486568e-09
+                        -131.0854213527229,
+                        5.3920643759547e-10,
+                        2.1837860890490075e-09
                     ],
-                    "apoapsisDistance": 131.08542135272276,
-                    "attractorDistance": 120.00000016127488,
+                    "apoapsisDistance": 131.0854213527229,
+                    "attractorDistance": 120.00006892908128,
                     "attractorMass": 8000.0,
                     "bodyMass": 150.0,
                     "centerPoint": [
-                        -5.542710676361345,
-                        2.336768005887038e-11,
-                        9.463910645027234e-11
+                        -5.542710676361418,
+                        2.2799395237784668e-11,
+                        9.233745135004176e-11
                     ],
-                    "eccentricAnomaly": 0.4205321244792942,
-                    "eccentricity": 0.04414999999999991,
-                    "focalParameter": 125.29800000000006,
+                    "eccentricAnomaly": 0.024702731260803846,
+                    "eccentricity": 0.04415000000000047,
+                    "focalParameter": 125.29800000000012,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.4025080515579755,
-                    "meanMotion": 0.063585448826269,
+                    "meanAnomalyEpoch": 0.023612216593408928,
+                    "meanMotion": 0.06358544882626894,
                     "mg": 8000.0,
                     "orbitColor": [
-                        0.5451691150665283,
-                        0.9548308849334717,
-                        0.4548308849334717,
+                        0.5451680421829224,
+                        0.9548319578170776,
+                        0.45483195781707764,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.9980507775,
+                    "orbitCompressionRatio": 0.9980507774999999,
                     "orbitNormal": [
-                        2.0791912505673775e-20,
+                        2.2178040006052023e-19,
                         -0.9708434435126609,
-                        0.23971443049695332
+                        0.23971443049695326
                     ],
                     "orbitNormalDotEclipticNormal": -0.9708434435126609,
                     "orbitalVelocity": [
-                        -3.3957637289973386,
-                        1.818425618261593,
-                        7.364623753959453
+                        -0.20627860279237337,
+                        1.999361630693619,
+                        8.09741460430916
                     ],
                     "parentFileId": 3,
                     "periapsis": [
                         120.00000000000006,
-                        -5.059116055977446e-10,
-                        -2.0489420113481123e-09
+                        -4.936076471199006e-10,
+                        -1.9991111863489243e-09
                     ],
                     "periapsisDistance": 120.00000000000006,
-                    "period": 98.81482985748494,
+                    "period": 98.81482985748501,
                     "positionRelativeToAttractor": [
-                        109.06169358005297,
-                        12.273946525526512,
-                        49.70948342838238
+                        119.96169730185774,
+                        0.742613434984677,
+                        3.007584411687942
                     ],
-                    "semiMajorAxis": 125.54271067636141,
+                    "semiMajorAxis": 125.54271067636148,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -4.215930043290626e-12,
-                        -1.7074516762063208e-11
+                        -4.113397261979942e-12,
+                        -1.6659259836204622e-11
                     ],
-                    "semiMinorAxis": 125.42029565555464,
+                    "semiMinorAxis": 125.42029565555471,
                     "semiMinorAxisBasis": [
-                        -1.7587301918938504e-11,
-                        -0.23971443049695332,
-                        -0.970843443512661
+                        -1.715957386781631e-11,
+                        -0.23971443049695326,
+                        -0.9708434435126609
                     ],
-                    "sphereOfInfluenceRadius": 25.58538817615493,
-                    "trueAnomaly": 0.4389355198462568
+                    "sphereOfInfluenceRadius": 25.585388176154943,
+                    "trueAnomaly": 0.025818410870491377
                 },
                 "transform": {
                     "position": [
-                        984.438736668332,
-                        12.273946525526512,
-                        258.57890803141646
+                        1019.8765764004379,
+                        0.742613434984677,
+                        15.373023952613133
                     ],
                     "rotation": [
                         0.0,
@@ -2404,32 +2404,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        1071.382966188716,
+                        1099.9010894512496,
                         0.0,
-                        248.48378348049815
+                        14.704867009433611
                     ],
                     "apoapsis": [
                         200.00000000000003,
                         -0.0,
-                        -6.597315205057201e-08
+                        -5.969344642243138e-08
                     ],
                     "apoapsisDistance": 200.00000000000003,
-                    "attractorDistance": 199.99999998980843,
+                    "attractorDistance": 199.99999564410945,
                     "attractorMass": 8000.0,
                     "bodyMass": 80.0,
                     "centerPoint": [
-                        1.5380798809229426,
+                        1.5380798809228111,
                         -0.0,
-                        -5.073598892502747e-10
+                        -4.590664448264273e-10
                     ],
-                    "eccentricAnomaly": 3.3425554527367236,
-                    "eccentricity": 0.007750000000000479,
-                    "focalParameter": 198.44999999999993,
+                    "eccentricAnomaly": 3.153381071096717,
+                    "eccentricity": 0.007749999999999813,
+                    "focalParameter": 198.45000000000005,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.3441024522919287,
-                    "meanMotion": 0.03199110271597989,
+                    "meanAnomalyEpoch": 3.153472429216404,
+                    "meanMotion": 0.03199110271597986,
                     "mg": 8000.0,
                     "orbitColor": [
                         0.4922798275947571,
@@ -2445,43 +2445,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -1.2577933638220171,
+                        -0.07426757838229697,
                         0.0,
-                        6.174167102448976
+                        6.29956562587715
                     ],
                     "parentFileId": 3,
                     "periapsis": [
-                        -196.92384023815416,
+                        -196.92384023815438,
                         0.0,
-                        6.495843227207147e-08
+                        5.877531353277852e-08
                     ],
-                    "periapsisDistance": 196.92384023815416,
-                    "period": 196.40414908364724,
+                    "periapsisDistance": 196.92384023815438,
+                    "period": 196.4041490836474,
                     "positionRelativeToAttractor": [
-                        196.00592310043695,
+                        199.9862103526694,
                         0.0,
-                        39.61435887746408
+                        2.3394274685084198
                     ],
-                    "semiMajorAxis": 198.4619201190771,
+                    "semiMajorAxis": 198.4619201190772,
                     "semiMajorAxisBasis": [
                         -1.0,
                         0.0,
-                        3.2986576025286e-10
+                        2.9846723211215686e-10
                     ],
-                    "semiMinorAxis": 198.45595997004182,
+                    "semiMinorAxis": 198.45595997004193,
                     "semiMinorAxisBasis": [
-                        3.2986576025286e-10,
+                        2.9846723211215686e-10,
                         0.0,
                         1.0
                     ],
-                    "sphereOfInfluenceRadius": 31.45409461594866,
-                    "trueAnomaly": 3.3410142821934437
+                    "sphereOfInfluenceRadius": 31.454094615948677,
+                    "trueAnomaly": 3.1532900642376247
                 },
                 "transform": {
                     "position": [
-                        1071.382966188716,
+                        1099.9010894512496,
                         0.0,
-                        248.48378348049815
+                        14.704867009433611
                     ],
                     "rotation": [
                         0.0,
@@ -2501,37 +2501,37 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        1428.821014594453,
-                        -50.518435559993094,
-                        213.73916168446334
+                        1459.888227634716,
+                        -2.9707449427395427,
+                        12.921485635668555
                     ],
                     "apoapsis": [
-                        59.999999999999964,
+                        59.99999999999999,
                         0.0,
-                        3.6531589563339994e-09
+                        3.3217185574168926e-09
                     ],
-                    "apoapsisDistance": 59.999999999999964,
-                    "attractorDistance": 59.999999884203575,
+                    "apoapsisDistance": 59.99999999999999,
+                    "attractorDistance": 59.99995050873949,
                     "attractorMass": 4000.0,
                     "bodyMass": 50.0,
                     "centerPoint": [
-                        0.9361618349166059,
+                        0.9361618349166256,
                         -0.0,
-                        5.699913319672787e-11
+                        5.182776899646676e-11
                     ],
-                    "eccentricAnomaly": 4.011470642317954,
-                    "eccentricity": 0.015850000000000586,
-                    "focalParameter": 59.048999999999936,
+                    "eccentricAnomaly": 3.1925257240830645,
+                    "eccentricity": 0.01585000000000092,
+                    "focalParameter": 59.04899999999994,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 4.02358400886334,
-                    "meanMotion": 0.13933091766756478,
+                    "meanAnomalyEpoch": 3.193332664253732,
+                    "meanMotion": 0.13933091766756475,
                     "mg": 4000.0,
                     "orbitColor": [
-                        0.48427367210388184,
-                        0.9842736721038818,
-                        0.5157263278961182,
+                        0.484275221824646,
+                        0.984275221824646,
+                        0.515724778175354,
                         1.0
                     ],
                     "orbitCompressionRatio": 0.9997487775,
@@ -2542,43 +2542,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -6.2256964602644285,
+                        -0.4124396742961228,
                         0.0,
-                        5.252952828896297
+                        8.089659535333446
                     ],
                     "parentFileId": 4,
                     "periapsis": [
-                        -58.12767633016676,
+                        -58.12767633016674,
                         -0.0,
-                        -3.539160689940544e-09
+                        -3.2180630194239594e-09
                     ],
-                    "periapsisDistance": 58.12767633016676,
-                    "period": 45.095413224585876,
+                    "periapsisDistance": 58.12767633016674,
+                    "period": 45.09541322458588,
                     "positionRelativeToAttractor": [
-                        39.02760048073639,
+                        59.92340551525757,
                         0.0,
-                        45.133883002986366
+                        3.0066243892753266
                     ],
-                    "semiMajorAxis": 59.06383816508336,
+                    "semiMajorAxis": 59.06383816508337,
                     "semiMajorAxisBasis": [
                         -1.0,
                         -0.0,
-                        -6.088598260556669e-11
+                        -5.5361975956948215e-11
                     ],
-                    "semiMinorAxis": 59.056418616523,
+                    "semiMinorAxis": 59.056418616523004,
                     "semiMinorAxisBasis": [
-                        -6.088598260556669e-11,
+                        -5.5361975956948215e-11,
                         0.0,
                         1.0
                     ],
                     "sphereOfInfluenceRadius": 10.234948710269414,
-                    "trueAnomaly": 3.999418264973339
+                    "trueAnomaly": 3.191725070617043
                 },
                 "transform": {
                     "position": [
-                        1428.821014594453,
-                        -50.518435559993094,
-                        213.73916168446334
+                        1459.888227634716,
+                        -2.9707449427395427,
+                        12.921485635668555
                     ],
                     "rotation": [
                         0.0,
@@ -2598,32 +2598,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4135.587792002964,
+                        4149.949727028198,
                         0.0,
-                        161.44620174002955
+                        9.580351202281832
                     ],
                     "apoapsis": [
-                        -1.5004744408226494,
+                        -6.755817521924045,
                         -0.0,
-                        -149.99249506709808
+                        -149.84778586823194
                     ],
-                    "apoapsisDistance": 150.00000000000333,
-                    "attractorDistance": 149.99999999999997,
+                    "apoapsisDistance": 150.0000000000034,
+                    "attractorDistance": 149.99999999999994,
                     "attractorMass": 15000.0,
                     "bodyMass": 200.0,
                     "centerPoint": [
-                        -3.3306690738754696e-14,
+                        -1.498801083243962e-13,
                         -0.0,
-                        -3.3294493464314234e-12
+                        -3.324424069361955e-12
                     ],
-                    "eccentricAnomaly": 5.144405059898709,
-                    "eccentricity": 2.2197439578174175e-14,
-                    "focalParameter": 150.0,
+                    "eccentricAnomaly": 4.782199419783112,
+                    "eccentricity": 2.2185339944130694e-14,
+                    "focalParameter": 150.00000000000009,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 5.144405059898729,
-                    "meanMotion": 0.06666666666666667,
+                    "meanAnomalyEpoch": 4.782199419783134,
+                    "meanMotion": 0.06666666666666661,
                     "mg": 15000.0,
                     "orbitColor": [
                         0.5,
@@ -2639,43 +2639,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -4.095974453970297,
+                        -0.2475388649245968,
                         0.0,
-                        9.122663715846627
+                        9.996935756038052
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        1.5004744408225827,
+                        6.755817521923745,
                         0.0,
-                        149.99249506709143
+                        149.8477858682253
                     ],
-                    "periapsisDistance": 149.9999999999967,
-                    "period": 94.24777960769379,
+                    "periapsisDistance": 149.99999999999676,
+                    "period": 94.24777960769387,
                     "positionRelativeToAttractor": [
-                        136.8399557376981,
+                        149.95403634057052,
                         0.0,
-                        61.439616809550586
+                        3.713082973865636
                     ],
-                    "semiMajorAxis": 150.0,
+                    "semiMajorAxis": 150.00000000000009,
                     "semiMajorAxisBasis": [
-                        0.01000316293881744,
+                        0.045038783479492604,
                         0.0,
-                        0.999949967113965
+                        0.9989852391215235
                     ],
-                    "semiMinorAxis": 150.0,
+                    "semiMinorAxis": 150.00000000000009,
                     "semiMinorAxisBasis": [
-                        0.999949967113965,
+                        0.9989852391215235,
                         0.0,
-                        -0.01000316293881744
+                        -0.045038783479492604
                     ],
-                    "sphereOfInfluenceRadius": 26.672686083965996,
-                    "trueAnomaly": 5.144405059898689
+                    "sphereOfInfluenceRadius": 26.67268608396601,
+                    "trueAnomaly": 4.7821994197830895
                 },
                 "transform": {
                     "position": [
-                        4135.587792002964,
+                        4149.949727028198,
                         0.0,
-                        161.44620174002955
+                        9.580351202281832
                     ],
                     "rotation": [
                         0.0,
@@ -2695,84 +2695,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4243.973060732,
-                        31.4498202860227,
-                        148.43930817095395
+                        4249.979143329347,
+                        1.8566901750431766,
+                        8.726571097982692
                     ],
                     "apoapsis": [
-                        -590.1008120974514,
-                        -5.727295739170447e-11,
-                        -8.820036758128386e-11
+                        -590.10081209745,
+                        -1.477547364227774e-11,
+                        -2.2753872360170512e-11
                     ],
-                    "apoapsisDistance": 590.1008120974514,
-                    "attractorDistance": 250.0000006388454,
+                    "apoapsisDistance": 590.10081209745,
+                    "attractorDistance": 250.0002730438657,
                     "attractorMass": 15000.0,
                     "bodyMass": 180.0,
                     "centerPoint": [
-                        -170.05040604872576,
-                        -1.65044504975183e-11,
-                        -2.541685763724447e-11
+                        -170.05040604872516,
+                        -4.2579907442749006e-12,
+                        -6.556948697246119e-12
                     ],
-                    "eccentricAnomaly": 0.15092216415753662,
-                    "eccentricity": 0.4048333333333334,
-                    "focalParameter": 351.2083333333331,
+                    "eccentricAnomaly": 0.008876260803594925,
+                    "eccentricity": 0.4048333333333327,
+                    "focalParameter": 351.2083333333327,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.09005552185934328,
-                    "meanMotion": 0.014226350888560455,
+                    "meanAnomalyEpoch": 0.005282901740972457,
+                    "meanMotion": 0.014226350888560493,
                     "mg": 15000.0,
                     "orbitColor": [
-                        1.0363603830337524,
-                        0.46363961696624756,
-                        -0.03636038303375244,
+                        1.036358118057251,
+                        0.463641881942749,
+                        -0.03635811805725098,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.8361099722222222,
+                    "orbitCompressionRatio": 0.8361099722222227,
                     "orbitNormal": [
-                        -1.2092670039836181e-20,
-                        -0.8386923819939369,
+                        0.0,
+                        -0.838692381993937,
                         0.5446054428532054
                     ],
-                    "orbitNormalDotEclipticNormal": -0.8386923819939369,
+                    "orbitNormalDotEclipticNormal": -0.838692381993937,
                     "orbitalVelocity": [
-                        -1.498008839518909,
-                        4.9052371909376395,
-                        7.554065274043971
+                        -0.08911874040420537,
+                        4.999669061702108,
+                        7.699490355021254
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        249.9999999999998,
-                        2.4264056396667872e-11,
-                        3.7366652306794926e-11
+                        249.99999999999966,
+                        6.259492153727942e-12,
+                        9.639974965678273e-12
                     ],
-                    "periapsisDistance": 249.9999999999998,
-                    "period": 441.6582549100455,
+                    "periapsisDistance": 249.99999999999966,
+                    "period": 441.6582549100444,
                     "positionRelativeToAttractor": [
-                        245.2252244667342,
-                        31.4498202860227,
-                        48.432723240475
+                        249.9834526417191,
+                        1.8566901750431766,
+                        2.8593028695664944
                     ],
-                    "semiMajorAxis": 420.05040604872556,
+                    "semiMajorAxis": 420.0504060487248,
                     "semiMajorAxisBasis": [
                         1.0,
-                        9.705622541275929e-14,
-                        1.4946660934010989e-13
+                        2.5038620952512163e-14,
+                        3.855947626686876e-14
                     ],
-                    "semiMinorAxis": 384.0900975348918,
+                    "semiMinorAxis": 384.09009753489124,
                     "semiMinorAxisBasis": [
-                        1.782138552385903e-13,
+                        4.597570825097529e-14,
                         -0.5446054428532054,
-                        -0.838692381993937
+                        -0.8386923819939371
                     ],
-                    "sphereOfInfluenceRadius": 71.61003851054258,
-                    "trueAnomaly": 0.23127553625432098
+                    "sphereOfInfluenceRadius": 71.61003851054245,
+                    "trueAnomaly": 0.013637013707357565
                 },
                 "transform": {
                     "position": [
-                        4243.973060732,
-                        31.4498202860227,
-                        148.43930817095395
+                        4249.979143329347,
+                        1.8566901750431766,
+                        8.726571097982692
                     ],
                     "rotation": [
                         0.0,
@@ -2792,31 +2792,31 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4396.87092867406,
+                        4399.98922673491,
                         0.0,
-                        138.56033572268774
+                        8.132468018186236
                     ],
                     "apoapsis": [
                         400.0,
                         0.0,
-                        4.0656359848084e-07
+                        4.0415415940275694e-07
                     ],
                     "apoapsisDistance": 400.0,
-                    "attractorDistance": 399.99999999523317,
+                    "attractorDistance": 399.9999979625707,
                     "attractorMass": 15000.0,
                     "bodyMass": 100.0,
                     "centerPoint": [
-                        3.069595130986873,
+                        3.069595130986917,
                         -0.0,
-                        3.1199641058332207e-09
+                        3.1014740996770324e-09
                     ],
-                    "eccentricAnomaly": 3.238878695810063,
-                    "eccentricity": 0.007733333333332926,
+                    "eccentricAnomaly": 3.1472996475412702,
+                    "eccentricity": 0.007733333333333037,
                     "focalParameter": 396.9066666666668,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.2396298549932787,
+                    "meanAnomalyEpoch": 3.147343781388256,
                     "meanMotion": 0.015487241794314292,
                     "mg": 15000.0,
                     "orbitColor": [
@@ -2833,43 +2833,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.5925484093514621,
+                        -0.03481352566171667,
                         0.0,
-                        6.071376120558205
+                        6.09990142470846
                     ],
                     "parentFileId": 5,
                     "periapsis": [
                         -393.8608097380262,
                         -0.0,
-                        -4.003236702691735e-07
+                        -3.979512112034028e-07
                     ],
                     "periapsisDistance": 393.8608097380262,
                     "period": 405.70073035769883,
                     "positionRelativeToAttractor": [
-                        398.12309240879483,
+                        399.99353604728196,
                         0.0,
-                        38.553750792208774
+                        2.265199789770039
                     ],
                     "semiMajorAxis": 396.9304048690131,
                     "semiMajorAxisBasis": [
                         -1.0,
                         -0.0,
-                        -1.0164089962021e-09
+                        -1.0103853985068923e-09
                     ],
                     "semiMinorAxis": 396.9185355903784,
                     "semiMinorAxisBasis": [
-                        -1.0164089962021e-09,
+                        -1.0103853985068923e-09,
                         0.0,
                         1.0
                     ],
                     "sphereOfInfluenceRadius": 53.490648545645186,
-                    "trueAnomaly": 3.238130405182823
+                    "trueAnomaly": 3.1472556830302953
                 },
                 "transform": {
                     "position": [
-                        4396.87092867406,
+                        4399.98922673491,
                         0.0,
-                        138.56033572268774
+                        8.132468018186236
                     ],
                     "rotation": [
                         0.0,
@@ -2889,84 +2889,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4597.913303478327,
-                        -12.654512745499385,
-                        131.64286679422742
+                        4599.992817815567,
+                        -0.7426912701782316,
+                        7.7239964038617765
                     ],
                     "apoapsis": [
-                        -828.5714285714278,
-                        2.115537702760505e-08,
-                        -5.288844257485312e-08
+                        -828.5714285714272,
+                        2.105611057584259e-08,
+                        -5.264027642024573e-08
                     ],
-                    "apoapsisDistance": 828.5714285714278,
-                    "attractorDistance": 600.0000000438348,
+                    "apoapsisDistance": 828.5714285714272,
+                    "attractorDistance": 600.0000187350123,
                     "attractorMass": 15000.0,
                     "bodyMass": 50.0,
                     "centerPoint": [
-                        -114.28571428571371,
-                        2.917983039402643e-09,
-                        -7.294957596086514e-09
+                        -114.2857142857135,
+                        2.9042911196645846e-09,
+                        -7.260727779800708e-09
                     ],
-                    "eccentricAnomaly": 0.048344047714273704,
-                    "eccentricity": 0.15999999999999925,
-                    "focalParameter": 695.9999999999999,
+                    "eccentricAnomaly": 0.0028362028805082704,
+                    "eccentricity": 0.15999999999999903,
+                    "focalParameter": 695.9999999999995,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.04061201271841645,
-                    "meanMotion": 0.00641560597293818,
+                    "meanAnomalyEpoch": 0.0023824110280146692,
+                    "meanMotion": 0.006415605972938184,
                     "mg": 15000.0,
                     "orbitColor": [
-                        0.675139307975769,
-                        0.824860692024231,
-                        0.32486069202423096,
+                        0.6751391887664795,
+                        0.8248608112335205,
+                        0.3248608112335205,
                         1.0
                     ],
                     "orbitCompressionRatio": 0.9744000000000003,
                     "orbitNormal": [
-                        4.295067500202455e-21,
-                        -0.9284766908852592,
+                        0.0,
+                        -0.9284766908852593,
                         -0.3713906763541037
                     ],
-                    "orbitNormalDotEclipticNormal": -0.9284766908852592,
+                    "orbitNormalDotEclipticNormal": -0.9284766908852593,
                     "orbitalVelocity": [
-                        -0.26357702527061244,
-                        -1.9972188429690705,
-                        4.993047107422675
+                        -0.015472722992567226,
+                        -1.999990423767195,
+                        4.999976059417987
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        600.0000000000002,
-                        -1.5319410948799762e-08,
-                        3.829852738268009e-08
+                        600.0000000000001,
+                        -1.5247528336513422e-08,
+                        3.811882086064431e-08
                     ],
-                    "periapsisDistance": 600.0000000000002,
-                    "period": 979.3596012103671,
+                    "periapsisDistance": 600.0000000000001,
+                    "period": 979.3596012103667,
                     "positionRelativeToAttractor": [
-                        599.165467213061,
-                        -12.654512745499385,
-                        31.636281863748454
+                        599.9971271279393,
+                        -0.7426912701782316,
+                        1.856728175445579
                     ],
-                    "semiMajorAxis": 714.285714285714,
+                    "semiMajorAxis": 714.2857142857137,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -2.553235158348338e-11,
-                        6.383087897027327e-11
+                        -2.5412547238649232e-11,
+                        6.353136809662308e-11
                     ],
-                    "semiMinorAxis": 705.0835816716036,
+                    "semiMinorAxis": 705.0835816716033,
                     "semiMinorAxisBasis": [
-                        6.874796060611747e-11,
-                        0.3713906763541037,
+                        6.842537752460847e-11,
+                        0.37139067635410367,
                         -0.9284766908852592
                     ],
-                    "sphereOfInfluenceRadius": 72.94969197143818,
-                    "trueAnomaly": 0.056806776480560796
+                    "sphereOfInfluenceRadius": 72.94969197143816,
+                    "trueAnomaly": 0.0033329326244416826
                 },
                 "transform": {
                     "position": [
-                        4597.913303478327,
-                        -12.654512745499385,
-                        131.64286679422742
+                        4599.992817815567,
+                        -0.7426912701782316,
+                        7.7239964038617765
                     ],
                     "rotation": [
                         0.0,
@@ -2986,31 +2986,31 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        6194.952225890537,
+                        6199.982571421436,
                         0.0,
-                        123.75126593604855
+                        7.278321065404784
                     ],
                     "apoapsis": [
-                        200.00000000000003,
+                        200.00000000000009,
                         -0.0,
-                        -5.679709521414999e-08
+                        -7.335644875629487e-08
                     ],
-                    "apoapsisDistance": 200.00000000000003,
-                    "attractorDistance": 199.99999999638368,
+                    "apoapsisDistance": 200.00000000000009,
+                    "attractorDistance": 199.9999984543615,
                     "attractorMass": 9000.0,
                     "bodyMass": 100.0,
                     "centerPoint": [
-                        0.48769674129900803,
+                        0.4876967412990745,
                         -0.0,
-                        -1.3849879125595214e-10
+                        -1.7887850505858767e-10
                     ],
-                    "eccentricAnomaly": 3.354176963724379,
-                    "eccentricity": 0.0024444444444442492,
+                    "eccentricAnomaly": 3.1540631997723545,
+                    "eccentricity": 0.0024444444444445823,
                     "focalParameter": 199.51111111111118,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.354692709079343,
+                    "meanAnomalyEpoch": 3.1540936825395898,
                     "meanMotion": 0.03366407852739718,
                     "mg": 9000.0,
                     "orbitColor": [
@@ -3027,43 +3027,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -1.4136929552491242,
+                        -0.08355075683691617,
                         0.0,
-                        6.549535316317995
+                        6.699480303403936
                     ],
                     "parentFileId": 6,
                     "periapsis": [
-                        -199.02460651740202,
+                        -199.02460651740196,
                         0.0,
-                        5.652009763163809e-08
+                        7.29986917461777e-08
                     ],
-                    "periapsisDistance": 199.02460651740202,
+                    "periapsisDistance": 199.02460651740196,
                     "period": 186.64361485688897,
                     "positionRelativeToAttractor": [
-                        195.50876345547857,
+                        199.98448667171354,
                         0.0,
-                        42.09432386129088
+                        2.4879553983447833
                     ],
                     "semiMajorAxis": 199.51230325870102,
                     "semiMajorAxisBasis": [
                         -1.0,
                         0.0,
-                        2.839854760707499e-10
+                        3.6678224378147416e-10
                     ],
                     "semiMinorAxis": 199.51170718401568,
                     "semiMinorAxisBasis": [
-                        2.839854760707499e-10,
+                        3.6678224378147416e-10,
                         0.0,
                         1.0
                     ],
                     "sphereOfInfluenceRadius": 32.98167277596652,
-                    "trueAnomaly": 3.3536618330424024
+                    "trueAnomaly": 3.1540327541680218
                 },
                 "transform": {
                     "position": [
-                        6194.952225890537,
+                        6199.982571421436,
                         0.0,
-                        123.75126593604855
+                        7.278321065404784
                     ],
                     "rotation": [
                         0.0,
@@ -3083,32 +3083,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        6347.9724004386135,
+                        6349.99301911932,
                         0.0,
-                        113.26354044481195
+                        6.647087850337314
                     ],
                     "apoapsis": [
-                        349.99999999999983,
+                        349.9999999999997,
                         -0.0,
-                        -5.4204747648397756e-08
+                        -5.637059061723631e-08
                     ],
-                    "apoapsisDistance": 349.99999999999983,
-                    "attractorDistance": 349.99999998658103,
+                    "apoapsisDistance": 349.9999999999997,
+                    "attractorDistance": 349.9999942647893,
                     "attractorMass": 9000.0,
                     "bodyMass": 80.0,
                     "centerPoint": [
-                        9.459459459459422,
+                        9.459459459459344,
                         -0.0,
-                        -1.4649931796864208e-09
+                        -1.5235294761415047e-09
                     ],
-                    "eccentricAnomaly": 3.2345754360865002,
-                    "eccentricity": 0.02777777777777768,
-                    "focalParameter": 340.27777777777766,
+                    "eccentricAnomaly": 3.147047064948723,
+                    "eccentricity": 0.027777777777777457,
+                    "focalParameter": 340.2777777777776,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 3.237154570957291,
-                    "meanMotion": 0.015096213287336145,
+                    "meanAnomalyEpoch": 3.1471985756241017,
+                    "meanMotion": 0.015096213287336149,
                     "mg": 9000.0,
                     "orbitColor": [
                         0.47259753942489624,
@@ -3124,43 +3124,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.4644777144915557,
+                        -0.02728245939882114,
                         0.0,
-                        4.97898237479645
+                        4.9999276338224306
                     ],
                     "parentFileId": 6,
                     "periapsis": [
                         -331.081081081081,
                         0.0,
-                        5.1274761289024914e-08
+                        5.3323531664953297e-08
                     ],
                     "periapsisDistance": 331.081081081081,
-                    "period": 416.2093624134472,
+                    "period": 416.2093624134471,
                     "positionRelativeToAttractor": [
-                        348.5289380035548,
+                        349.9949343695977,
                         0.0,
-                        31.60659837005428
+                        1.856722183277314
                     ],
-                    "semiMajorAxis": 340.5405405405404,
+                    "semiMajorAxis": 340.54054054054035,
                     "semiMajorAxisBasis": [
                         -1.0,
                         0.0,
-                        1.548707075668508e-10
+                        1.6105883033496102e-10
                     ],
-                    "semiMinorAxis": 340.409133805746,
+                    "semiMinorAxis": 340.40913380574597,
                     "semiMinorAxisBasis": [
-                        1.548707075668508e-10,
+                        1.6105883033496102e-10,
                         0.0,
                         1.0
                     ],
-                    "sphereOfInfluenceRadius": 51.48821217360769,
-                    "trueAnomaly": 3.232030998440389
+                    "sphereOfInfluenceRadius": 51.488212173607685,
+                    "trueAnomaly": 3.1468976012896115
                 },
                 "transform": {
                     "position": [
-                        6347.9724004386135,
+                        6349.99301911932,
                         0.0,
-                        113.26354044481195
+                        6.647087850337314
                     ],
                     "rotation": [
                         0.0,
@@ -3180,32 +3180,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        5298.57000927628,
-                        3.1649513019332454,
-                        121.50819497066928
+                        5299.995078714232,
+                        0.18567308285464454,
+                        7.128668433867042
                     ],
                     "apoapsis": [
-                        -1357.580919931857,
-                        3.9615544394919975e-08,
-                        2.691346266746127e-07
+                        -1357.5809199318562,
+                        4.337353158556964e-08,
+                        2.9466512212202104e-07
                     ],
-                    "apoapsisDistance": 1357.580919931857,
-                    "attractorDistance": 1300.0000000012649,
+                    "apoapsisDistance": 1357.5809199318562,
+                    "attractorDistance": 1300.000000540435,
                     "attractorMass": 15000.0,
                     "bodyMass": 20.0,
                     "centerPoint": [
-                        -28.790459965928235,
-                        8.401338940645424e-10,
-                        5.707585883818261e-09
+                        -28.79045996592793,
+                        9.198302030362512e-10,
+                        6.249015639510073e-09
                     ],
-                    "eccentricAnomaly": 0.016360268742996564,
-                    "eccentricity": 0.0216666666666665,
-                    "focalParameter": 1328.166666666667,
+                    "eccentricAnomaly": 0.0009597389804750805,
+                    "eccentricity": 0.02166666666666628,
+                    "focalParameter": 1328.1666666666665,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.016005812066276187,
-                    "meanMotion": 0.0025284878865668,
+                    "meanAnomalyEpoch": 0.0009389446390903953,
+                    "meanMotion": 0.002528487886566801,
                     "mg": 15000.0,
                     "orbitColor": [
                         0.5219066143035889,
@@ -3215,49 +3215,49 @@
                     ],
                     "orbitCompressionRatio": 0.9995305555555556,
                     "orbitNormal": [
-                        -7.772994022698015e-22,
+                        -6.218395218158414e-21,
                         -0.9893395889106887,
-                        0.1456268444141716
+                        0.14562684441417162
                     ],
                     "orbitNormalDotEclipticNormal": -0.9893395889106887,
                     "orbitalVelocity": [
-                        -0.05618240096287459,
-                        0.4999316052069074,
-                        3.3963664513129457
+                        -0.0032959718352850395,
+                        0.4999997646256168,
+                        3.396829503379737
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        1300.0000000000005,
-                        -3.793527660679089e-08,
-                        -2.577194549069762e-07
+                        1300.0000000000002,
+                        -4.153387117949714e-08,
+                        -2.8216709084300094e-07
                     ],
-                    "periapsisDistance": 1300.0000000000005,
-                    "period": 2484.9576462519435,
+                    "periapsisDistance": 1300.0000000000002,
+                    "period": 2484.957646251942,
                     "positionRelativeToAttractor": [
-                        1299.8221730110138,
-                        3.1649513019332454,
-                        21.501610040190325
+                        1299.9993880266043,
+                        0.18567308285464454,
+                        1.2614002054508446
                     ],
-                    "semiMajorAxis": 1328.7904599659287,
+                    "semiMajorAxis": 1328.7904599659282,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -2.9180982005130944e-11,
-                        -1.9824573454384142e-10
+                        -3.1949131681470647e-11,
+                        -2.1705160834004355e-10
                     ],
-                    "semiMinorAxis": 1328.4785267031662,
+                    "semiMinorAxis": 1328.4785267031657,
                     "semiMinorAxisBasis": [
-                        -2.0038188784321555e-10,
-                        -0.14562684441417162,
-                        -0.9893395889106888
+                        -2.1939040019608792e-10,
+                        -0.14562684441417165,
+                        -0.9893395889106887
                     ],
-                    "sphereOfInfluenceRadius": 94.06585256786474,
-                    "trueAnomaly": 0.016718649418553864
+                    "sphereOfInfluenceRadius": 94.06585256786471,
+                    "trueAnomaly": 0.0009807635557086405
                 },
                 "transform": {
                     "position": [
-                        5298.57000927628,
-                        3.1649513019332454,
-                        121.50819497066928
+                        5299.995078714232,
+                        0.18567308285464454,
+                        7.128668433867042
                     ],
                     "rotation": [
                         0.0,
@@ -3277,32 +3277,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4698.134592411652,
-                        3.164171298046987,
-                        129.301118799032
+                        4699.99358000475,
+                        0.18567292659585405,
+                        7.586265502676549
                     ],
                     "apoapsis": [
-                        -716.5261382799324,
-                        1.300792408634998e-08,
-                        1.2042997575890117e-07
+                        -716.5261382799317,
+                        9.159634918221207e-09,
+                        8.480174115322653e-08
                     ],
-                    "apoapsisDistance": 716.5261382799324,
-                    "attractorDistance": 700.0000000023481,
+                    "apoapsisDistance": 716.5261382799317,
+                    "attractorDistance": 700.0000010036619,
                     "attractorMass": 15000.0,
                     "bodyMass": 20.0,
                     "centerPoint": [
-                        -8.263069139966305,
-                        1.500090095269159e-10,
-                        1.3888135589671228e-09
+                        -8.263069139965985,
+                        1.0563005518204895e-10,
+                        9.779442968257624e-10
                     ],
-                    "eccentricAnomaly": 0.04161650874486211,
-                    "eccentricity": 0.011666666666666714,
-                    "focalParameter": 708.1666666666665,
+                    "eccentricAnomaly": 0.0024413459306130633,
+                    "eccentricity": 0.01166666666666627,
+                    "focalParameter": 708.1666666666662,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.04113112294716576,
-                    "meanMotion": 0.006497611397980857,
+                    "meanAnomalyEpoch": 0.0024128635897158637,
+                    "meanMotion": 0.006497611397980862,
                     "mg": 15000.0,
                     "orbitColor": [
                         0.5117355585098267,
@@ -3312,49 +3312,49 @@
                     ],
                     "orbitCompressionRatio": 0.9998638888888889,
                     "orbitNormal": [
-                        1.0645029801370505e-21,
+                        0.0,
                         -0.9942172171080469,
-                        0.10738773303283204
+                        0.10738773303283207
                     ],
                     "orbitNormalDotEclipticNormal": -0.9942172171080469,
                     "orbitalVelocity": [
-                        -0.1937227933521832,
-                        0.49956197315290374,
-                        4.62504515826994
+                        -0.01136772979345972,
+                        0.49999849236942473,
+                        4.629086540915861
                     ],
                     "parentFileId": 5,
                     "periapsis": [
                         699.9999999999998,
-                        -1.2707906067296147e-08,
-                        -1.1765234864096692e-07
+                        -8.948374807857108e-09,
+                        -8.284585255957501e-08
                     ],
                     "periapsisDistance": 699.9999999999998,
-                    "period": 966.9992436192931,
+                    "period": 966.9992436192923,
                     "positionRelativeToAttractor": [
-                        699.386756146386,
-                        3.164171298046987,
-                        29.294533868553057
+                        699.9978893171221,
+                        0.18567292659585405,
+                        1.7189972742603519
                     ],
-                    "semiMajorAxis": 708.2630691399661,
+                    "semiMajorAxis": 708.2630691399658,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -1.815415152513352e-11,
-                        -1.6807478377276407e-10
+                        -1.2783392580433867e-11,
+                        -1.1835121794248975e-10
                     ],
-                    "semiMinorAxis": 708.2148662630237,
+                    "semiMinorAxis": 708.2148662630234,
                     "semiMinorAxisBasis": [
-                        -1.6905237696601282e-10,
-                        -0.10738773303283203,
-                        -0.9942172171080468
+                        -1.190395980938116e-10,
+                        -0.10738773303283207,
+                        -0.9942172171080469
                     ],
-                    "sphereOfInfluenceRadius": 50.13835623315035,
-                    "trueAnomaly": 0.04210475679508761
+                    "sphereOfInfluenceRadius": 50.138356233150326,
+                    "trueAnomaly": 0.002469996373538034
                 },
                 "transform": {
                     "position": [
-                        4698.134592411652,
-                        3.164171298046987,
-                        129.301118799032
+                        4699.99358000475,
+                        0.18567292659585405,
+                        7.586265502676549
                     ],
                     "rotation": [
                         0.0,
@@ -3374,32 +3374,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4848.331906360751,
-                        3.164579348398622,
-                        126.59436954581251
+                        4849.994259220717,
+                        0.18567300855978433,
+                        7.427233524583166
                     ],
                     "apoapsis": [
-                        -874.4294167371075,
-                        -6.321731701843136e-09,
-                        -5.31131700026131e-08
+                        -874.4294167371097,
+                        -5.818416399315141e-09,
+                        -4.888447559310924e-08
                     ],
-                    "apoapsisDistance": 874.4294167371075,
-                    "attractorDistance": 850.0000000019339,
+                    "apoapsisDistance": 874.4294167371097,
+                    "attractorDistance": 850.0000008265447,
                     "attractorMass": 15000.0,
                     "bodyMass": 20.0,
                     "centerPoint": [
-                        -12.214708368553742,
-                        -8.830685183827905e-11,
-                        -7.41925957332313e-10
+                        -12.214708368554906,
+                        -8.127615743435394e-11,
+                        -6.828562732214194e-10
                     ],
-                    "eccentricAnomaly": 0.031062386319897224,
-                    "eccentricity": 0.014166666666665773,
-                    "focalParameter": 862.0416666666661,
+                    "eccentricAnomaly": 0.0018222081620425255,
+                    "eccentricity": 0.014166666666667105,
+                    "focalParameter": 862.041666666667,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.03062240660900334,
-                    "meanMotion": 0.004837516828459713,
+                    "meanAnomalyEpoch": 0.0017963935606995782,
+                    "meanMotion": 0.0048375168284597045,
                     "mg": 15000.0,
                     "orbitColor": [
                         0.5142683982849121,
@@ -3407,51 +3407,51 @@
                         0.4857316017150879,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.9997993055555556,
+                    "orbitCompressionRatio": 0.9997993055555555,
                     "orbitNormal": [
-                        -1.2060366509177424e-21,
+                        0.0,
                         -0.9929910494672666,
                         0.11818957516590228
                     ],
                     "orbitNormalDotEclipticNormal": -0.9929910494672666,
                     "orbitalVelocity": [
-                        -0.13140030773361505,
-                        0.4997553370463426,
-                        4.198784672116194
+                        -0.007709605711057184,
+                        0.49999915796066197,
+                        4.20083317753854
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        850.0000000000001,
-                        6.145117998166578e-09,
-                        5.162931808794847e-08
+                        850.0,
+                        5.655864084446433e-09,
+                        4.7518763046666404e-08
                     ],
-                    "periapsisDistance": 850.0000000000001,
-                    "period": 1298.845157543396,
+                    "periapsisDistance": 850.0,
+                    "period": 1298.8451575433983,
                     "positionRelativeToAttractor": [
-                        849.5840700954852,
-                        3.164579348398622,
-                        26.58778461533356
+                        849.9985685330898,
+                        0.18567300855978433,
+                        1.5599652961669692
                     ],
-                    "semiMajorAxis": 862.2147083685538,
+                    "semiMajorAxis": 862.2147083685549,
                     "semiMajorAxisBasis": [
                         1.0,
-                        7.229550585838973e-12,
-                        6.074037422114433e-11
+                        6.6539577511225176e-12,
+                        5.5904427113163993e-11
                     ],
-                    "semiMinorAxis": 862.1281831761107,
+                    "semiMinorAxis": 862.1281831761117,
                     "semiMinorAxisBasis": [
-                        6.116910545526931e-11,
+                        5.6299024188744057e-11,
                         -0.11818957516590228,
                         -0.9929910494672666
                     ],
-                    "sphereOfInfluenceRadius": 61.03668266953126,
-                    "trueAnomaly": 0.031505525647981245
+                    "sphereOfInfluenceRadius": 61.03668266953134,
+                    "trueAnomaly": 0.0018482082348216754
                 },
                 "transform": {
                     "position": [
-                        4848.331906360751,
-                        3.164579348398622,
-                        126.59436954581251
+                        4849.994259220717,
+                        0.18567300855978433,
+                        7.427233524583166
                     ],
                     "rotation": [
                         0.0,
@@ -3471,32 +3471,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        4998.447317161837,
-                        3.1647785592940014,
-                        124.5208542396389
+                        4999.994656452647,
+                        0.1856730493374419,
+                        7.3054854842631185
                     ],
                     "apoapsis": [
-                        -1033.898305084747,
-                        -9.133045588384352e-08,
-                        -7.074426692829518e-07
+                        -1033.8983050847478,
+                        -8.65744803965732e-08,
+                        -6.706030416465755e-07
                     ],
-                    "apoapsisDistance": 1033.898305084747,
-                    "attractorDistance": 1000.0000000016432,
+                    "apoapsisDistance": 1033.8983050847478,
+                    "attractorDistance": 1000.0000007025591,
                     "attractorMass": 15000.0,
                     "bodyMass": 20.0,
                     "centerPoint": [
-                        -16.94915254237373,
-                        -1.4972205880294985e-09,
-                        -1.159742080794754e-08
+                        -16.9491525423743,
+                        -1.4192537739698266e-09,
+                        -1.099349248640064e-08
                     ],
-                    "eccentricAnomaly": 0.024311519511765852,
-                    "eccentricity": 0.016666666666667496,
-                    "focalParameter": 1016.6666666666671,
+                    "eccentricAnomaly": 0.0014261815936986132,
+                    "eccentricity": 0.01666666666666805,
+                    "focalParameter": 1016.6666666666673,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.023906367433510014,
-                    "meanMotion": 0.0037765633260353963,
+                    "meanAnomalyEpoch": 0.0014024119085282022,
+                    "meanMotion": 0.0037765633260353954,
                     "mg": 15000.0,
                     "orbitColor": [
                         0.5168079137802124,
@@ -3506,49 +3506,49 @@
                     ],
                     "orbitCompressionRatio": 0.9997222222222222,
                     "orbitNormal": [
-                        -2.2210858141041834e-22,
+                        -7.107474605133387e-21,
                         -0.9917694073609293,
-                        0.12803687993289595
+                        0.12803687993289592
                     ],
                     "orbitNormalDotEclipticNormal": -0.9917694073609293,
                     "orbitalVelocity": [
-                        -0.09494288128718083,
-                        0.49984974120101966,
-                        3.871819446555274
+                        -0.005570191426299678,
+                        0.4999994828825276,
+                        3.8729793406327
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        999.9999999999995,
-                        8.833601470778453e-08,
-                        6.842478276670567e-07
+                        999.9999999999992,
+                        8.373597284863354e-08,
+                        6.486160566737743e-07
                     ],
-                    "periapsisDistance": 999.9999999999995,
-                    "period": 1663.7309545066255,
+                    "periapsisDistance": 999.9999999999992,
+                    "period": 1663.730954506626,
                     "positionRelativeToAttractor": [
-                        999.699480896571,
-                        3.1647785592940014,
-                        24.514269309159946
+                        999.9989657650202,
+                        0.1856730493374419,
+                        1.4382172558469215
                     ],
-                    "semiMajorAxis": 1016.9491525423733,
+                    "semiMajorAxis": 1016.9491525423736,
                     "semiMajorAxisBasis": [
                         1.0,
-                        8.833601470755042e-11,
-                        6.842478276670872e-10
+                        8.373597284555993e-11,
+                        6.486160566741716e-10
                     ],
-                    "semiMinorAxis": 1016.8078997946203,
+                    "semiMinorAxis": 1016.8078997946205,
                     "semiMinorAxisBasis": [
-                        6.899263302422515e-10,
+                        6.539988548338174e-10,
                         -0.12803687993289595,
-                        -0.9917694073609294
+                        -0.9917694073609296
                     ],
-                    "sphereOfInfluenceRadius": 71.99042432508033,
-                    "trueAnomaly": 0.024720103823353174
+                    "sphereOfInfluenceRadius": 71.99042432508035,
+                    "trueAnomaly": 0.0014501527027663474
                 },
                 "transform": {
                     "position": [
-                        4998.447317161837,
-                        3.1647785592940014,
-                        124.5208542396389
+                        4999.994656452647,
+                        0.1856730493374419,
+                        7.3054854842631185
                     ],
                     "rotation": [
                         0.0,
@@ -3568,32 +3568,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        5148.520596611774,
-                        3.1648871449623712,
-                        122.86704326246772
+                        5149.994908657376,
+                        0.18567307020173532,
+                        7.208412885493587
                     ],
                     "apoapsis": [
-                        -1194.9447748513192,
-                        4.112284708297718e-08,
-                        2.970365416474684e-07
+                        -1194.94477485132,
+                        3.563407796700208e-08,
+                        2.573903325509589e-07
                     ],
-                    "apoapsisDistance": 1194.9447748513192,
-                    "attractorDistance": 1150.000000001429,
+                    "apoapsisDistance": 1194.94477485132,
+                    "attractorDistance": 1150.0000006109256,
                     "attractorMass": 15000.0,
                     "bodyMass": 20.0,
                     "centerPoint": [
-                        -22.47238742565977,
-                        7.733650718963629e-10,
-                        5.58613283555952e-09
+                        -22.472387425659917,
+                        6.701421047949745e-10,
+                        4.840537733887671e-09
                     ],
-                    "eccentricAnomaly": 0.019688506135993596,
-                    "eccentricity": 0.019166666666667775,
-                    "focalParameter": 1172.0416666666677,
+                    "eccentricAnomaly": 0.0011549829378267368,
+                    "eccentricity": 0.019166666666667886,
+                    "focalParameter": 1172.0416666666683,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.01931116748124415,
-                    "meanMotion": 0.0030506451541895455,
+                    "meanAnomalyEpoch": 0.001132845769773501,
+                    "meanMotion": 0.003050645154189543,
                     "mg": 15000.0,
                     "orbitColor": [
                         0.5193538665771484,
@@ -3603,49 +3603,49 @@
                     ],
                     "orbitCompressionRatio": 0.9996326388888889,
                     "orbitNormal": [
-                        4.1372627271891883e-22,
+                        6.6196203635027e-21,
                         -0.990552263019317,
-                        0.13713575109106269
+                        0.13713575109106266
                     ],
                     "orbitNormalDotEclipticNormal": -0.990552263019317,
                     "orbitalVelocity": [
-                        -0.07179300925032482,
-                        0.49990120052479436,
-                        3.6108619490266527
+                        -0.004211865416981287,
+                        0.4999996599868493,
+                        3.611573136606685
                     ],
                     "parentFileId": 5,
                     "periapsis": [
-                        1149.9999999999998,
-                        -3.957611693918445e-08,
-                        -2.858642759763494e-07
+                        1150.0000000000002,
+                        -3.4293793757412136e-08,
+                        -2.4770925708318355e-07
                     ],
-                    "periapsisDistance": 1149.9999999999998,
-                    "period": 2059.6250922696445,
+                    "periapsisDistance": 1150.0000000000002,
+                    "period": 2059.6250922696463,
                     "positionRelativeToAttractor": [
-                        1149.7727603465073,
-                        3.1648871449623712,
-                        22.860458331988774
+                        1149.9992179697488,
+                        0.18567307020173532,
+                        1.3411446570773895
                     ],
-                    "semiMajorAxis": 1172.4723874256595,
+                    "semiMajorAxis": 1172.4723874256601,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -3.4414014729740634e-11,
-                        -2.4857763128378004e-10
+                        -2.9820690224505585e-11,
+                        -2.1539935398528436e-10
                     ],
-                    "semiMinorAxis": 1172.2570072637727,
+                    "semiMinorAxis": 1172.2570072637734,
                     "semiMinorAxisBasis": [
-                        -2.5094852696215156e-10,
-                        -0.13713575109106266,
-                        -0.990552263019317
+                        -2.174538002950139e-10,
+                        -0.13713575109106263,
+                        -0.9905522630193171
                     ],
-                    "sphereOfInfluenceRadius": 83.00000493554295,
-                    "trueAnomaly": 0.020069530559136836
+                    "sphereOfInfluenceRadius": 83.000004935543,
+                    "trueAnomaly": 0.0011773363794000016
                 },
                 "transform": {
                     "position": [
-                        5148.520596611774,
-                        3.1648871449623712,
-                        122.86704326246772
+                        5149.994908657376,
+                        0.18567307020173532,
+                        7.208412885493587
                     ],
                     "rotation": [
                         0.0,
@@ -3665,32 +3665,32 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        508.75463519677805,
-                        29.9894788788263,
-                        327.04146673387663
+                        604.6593387630757,
+                        1.8563897747768456,
+                        20.271684613859538
                     ],
                     "apoapsis": [
-                        -0.0,
-                        -0.0,
-                        25.000000000001066
+                        0.13161771320281415,
+                        0.0,
+                        24.99965353315171
                     ],
-                    "apoapsisDistance": 25.000000000001066,
-                    "attractorDistance": 25.000000000000007,
+                    "apoapsisDistance": 25.000000000001073,
+                    "attractorDistance": 25.00000000000002,
                     "attractorMass": 100.0,
                     "bodyMass": 1.0,
                     "centerPoint": [
+                        5.551115123125786e-15,
                         -0.0,
-                        -0.0,
-                        1.0546373344945407e-12
+                        1.0543866127421537e-12
                     ],
-                    "eccentricAnomaly": 2.0772116264863643,
-                    "eccentricity": 4.2185493379781613e-14,
-                    "focalParameter": 25.00000000000001,
+                    "eccentricAnomaly": 1.6057687578846487,
+                    "eccentricity": 4.217604901379893e-14,
+                    "focalParameter": 25.000000000000014,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 2.0772116264863274,
-                    "meanMotion": 0.07999999999999996,
+                    "meanAnomalyEpoch": 1.6057687578846065,
+                    "meanMotion": 0.07999999999999993,
                     "mg": 100.0,
                     "orbitColor": [
                         0.5,
@@ -3706,43 +3706,43 @@
                     ],
                     "orbitNormalDotEclipticNormal": -1.0,
                     "orbitalVelocity": [
-                        -0.9700911790465828,
-                        -0.0,
-                        1.7489777312292587
+                        -0.0594066573840978,
+                        0.0,
+                        1.9991175175707994
                     ],
                     "parentFileId": 19,
                     "periapsis": [
-                        0.0,
-                        0.0,
-                        -24.999999999998956
-                    ],
-                    "periapsisDistance": 24.999999999998956,
-                    "period": 78.53981633974487,
-                    "positionRelativeToAttractor": [
-                        21.862221640366194,
-                        0.0,
-                        12.126139738083596
-                    ],
-                    "semiMajorAxis": 25.00000000000001,
-                    "semiMajorAxisBasis": [
-                        0.0,
-                        0.0,
-                        -1.0
-                    ],
-                    "semiMinorAxis": 25.00000000000001,
-                    "semiMinorAxisBasis": [
-                        -1.0,
+                        -0.13161771320280305,
                         -0.0,
-                        -0.0
+                        -24.9996535331496
                     ],
-                    "sphereOfInfluenceRadius": 3.9622329811527854,
-                    "trueAnomaly": 2.077211626486401
+                    "periapsisDistance": 24.999999999998963,
+                    "period": 78.53981633974489,
+                    "positionRelativeToAttractor": [
+                        24.98896896963506,
+                        0.0,
+                        0.7425832173022774
+                    ],
+                    "semiMajorAxis": 25.000000000000014,
+                    "semiMajorAxisBasis": [
+                        -0.005264708528112341,
+                        -0.0,
+                        -0.9999861413260257
+                    ],
+                    "semiMinorAxis": 25.000000000000014,
+                    "semiMinorAxisBasis": [
+                        -0.9999861413260257,
+                        0.0,
+                        0.005264708528112341
+                    ],
+                    "sphereOfInfluenceRadius": 3.962232981152786,
+                    "trueAnomaly": 1.6057687578846909
                 },
                 "transform": {
                     "position": [
-                        508.75463519677805,
-                        29.9894788788263,
-                        327.04146673387663
+                        604.6593387630757,
+                        1.8563897747768456,
+                        20.271684613859538
                     ],
                     "rotation": [
                         0.0,
@@ -3762,84 +3762,84 @@
                 "hasOrbit": true,
                 "orbit": {
                     "absoluteWorldPosition": [
-                        1017.0275647009693,
-                        18.458768594776732,
-                        270.9485521699169
+                        1054.8681341735626,
+                        1.1139298059486311,
+                        16.11565669454104
                     ],
                     "apoapsis": [
-                        -49.000000000000014,
-                        4.394268843656106e-11,
-                        8.788537687312212e-11
+                        -48.999999999999865,
+                        4.7709911542293034e-11,
+                        9.541982308458607e-11
                     ],
-                    "apoapsisDistance": 49.000000000000014,
-                    "attractorDistance": 35.000000134187545,
+                    "apoapsisDistance": 48.999999999999865,
+                    "attractorDistance": 35.00005735195189,
                     "attractorMass": 150.0,
                     "bodyMass": 1.0,
                     "centerPoint": [
-                        -7.00000000000002,
-                        6.277526919508738e-12,
-                        1.2555053839017475e-11
+                        -6.99999999999996,
+                        6.815701648898982e-12,
+                        1.3631403297797964e-11
                     ],
-                    "eccentricAnomaly": 0.34049000014517034,
-                    "eccentricity": 0.16666666666666718,
-                    "focalParameter": 40.83333333333332,
+                    "eccentricAnomaly": 0.020050542938192917,
+                    "eccentricity": 0.16666666666666607,
+                    "focalParameter": 40.83333333333325,
                     "freezeColor": false,
                     "gravConst": 1.0,
                     "isFrozen": false,
-                    "meanAnomalyEpoch": 0.28483183314347865,
-                    "meanMotion": 0.04499577059633659,
+                    "meanAnomalyEpoch": 0.016709009688574663,
+                    "meanMotion": 0.04499577059633673,
                     "mg": 150.0,
                     "orbitColor": [
-                        0.6832159757614136,
-                        0.8167840242385864,
-                        0.3167840242385864,
+                        0.6832127571105957,
+                        0.8167872428894043,
+                        0.3167872428894043,
                         1.0
                     ],
-                    "orbitCompressionRatio": 0.9722222222222221,
+                    "orbitCompressionRatio": 0.9722222222222224,
                     "orbitNormal": [
                         0.0,
-                        -0.8944271909999157,
-                        0.44721359549995787
+                        -0.8944271909999159,
+                        0.4472135954999579
                     ],
-                    "orbitNormalDotEclipticNormal": -0.8944271909999157,
+                    "orbitNormalDotEclipticNormal": -0.8944271909999159,
                     "orbitalVelocity": [
-                        -0.7487284228392646,
-                        0.9318913799580149,
-                        1.8637827599160297
+                        -0.045465482968042786,
+                        0.999758803214214,
+                        1.999517606428428
                     ],
                     "parentFileId": 20,
                     "periapsis": [
-                        34.99999999999997,
-                        -3.138763459754358e-11,
-                        -6.277526919508717e-11
+                        34.99999999999995,
+                        -3.4078508244495065e-11,
+                        -6.815701648899013e-11
                     ],
-                    "periapsisDistance": 34.99999999999997,
-                    "period": 139.63946441871013,
+                    "periapsisDistance": 34.99999999999995,
+                    "period": 139.6394644187097,
                     "positionRelativeToAttractor": [
-                        32.58882803263729,
-                        6.184822069250221,
-                        12.369644138500442
+                        34.991557773124676,
+                        0.371316370963954,
+                        0.742632741927908
                     ],
-                    "semiMajorAxis": 41.99999999999999,
+                    "semiMajorAxis": 41.99999999999991,
                     "semiMajorAxisBasis": [
                         1.0,
-                        -8.967895599298173e-13,
-                        -1.7935791198596345e-12
+                        -9.736716641284318e-13,
+                        -1.9473433282568637e-12
                     ],
-                    "semiMinorAxis": 41.4125584816973,
+                    "semiMinorAxis": 41.412558481697225,
                     "semiMinorAxisBasis": [
-                        -2.0052824175151927e-12,
+                        -2.177196028756517e-12,
                         -0.4472135954999579,
                         -0.8944271909999159
                     ],
-                    "sphereOfInfluenceRadius": 5.659952503911805,
-                    "trueAnomaly": 0.4013359128880385
+                    "sphereOfInfluenceRadius": 5.659952503911794,
+                    "trueAnomaly": 0.023723804434983856
                 },
                 "transform": {
                     "position": [
-                        1017.0275647009693,
-                        18.458768594776732,
-                        270.9485521699169
+                        1054.8681341735626,
+                        1.1139298059486311,
+                        16.11565669454104
                     ],
                     "rotation": [
                         0.0,
@@ -3856,5 +3856,11 @@
             }
         ]
     },
-    "version": 2
+    "simulation": {
+        "epoch": 0.0,
+        "paused": false,
+        "reversed": false,
+        "timeWarpIndex": 2
+    },
+    "version": 3
 }

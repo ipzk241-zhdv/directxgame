@@ -4,15 +4,17 @@
 #include <Game/Editor/TimelinePanel.h>
 #include <Game/Editor/AssetBrowserPanel.h>
 #include <DX3D/Core/Logger.h>
+#include <DX3D/Game/EntityPicker.h>
 
 #include <imgui.h>
 
 namespace dx3d
 {
-    KeplerEditor::KeplerEditor(SceneManager& scene, TransformSystem& transforms, RenderComponentSystem& renderables, OrbitSystem& orbitSystem,
+    KeplerEditor::KeplerEditor(SceneEntityFactory& entityFactory, ComponentStorage<NameComponent>& names, ComponentStorage<TagComponent>& tags,
+        TransformSystem& transforms, RenderComponentSystem& renderables, VisibilitySystem& visibility, OrbitSystem& orbitSystem,
         Simulator::TimeController& timeController, Camera& camera,
         AssetManager& assets, Display* display, GraphicsEngine& graphicsEngine)
-        : m_scene(scene), m_transforms(transforms), m_renderables(renderables), m_orbitSystem(orbitSystem), m_timeController(timeController),
+        : m_entityFactory(entityFactory), m_names(names), m_tags(tags), m_transforms(transforms), m_renderables(renderables), m_visibility(visibility), m_orbitSystem(orbitSystem), m_timeController(timeController),
         m_camera(camera), m_assets(assets), m_display(display), m_graphicsEngine(graphicsEngine)
     {
     }
@@ -21,10 +23,11 @@ namespace dx3d
 
     void KeplerEditor::init()
     {
-        m_uiManager.addPanel(std::make_shared<HierarchyPanel>(m_scene, m_transforms, m_renderables, m_selectedEntity, m_camera));
+        m_uiManager.addPanel(std::make_shared<HierarchyPanel>(m_names, m_transforms, m_visibility, m_selectedEntity));
         m_uiManager.addPanel(std::make_shared<InspectorPanel>(
             m_selectedEntity,
-            m_scene,
+            m_names,
+            m_tags,
             m_transforms,
             m_renderables,
             &m_orbitSystem
@@ -126,12 +129,18 @@ namespace dx3d
                         m_camera.screenPointToRay(mousePos.x, mousePos.y, width, height, rayOrigin, rayDir);
 
                         float hitDistance = -1.0f;
-                        auto hitObj = m_scene.pickObject(rayOrigin, rayDir, m_camera.getPosition(), &hitDistance);
+                        const Entity hitEntity = EntityPicker::pickEntity(
+                            m_transforms,
+                            m_renderables,
+                            rayOrigin,
+                            rayDir,
+                            m_camera.getPosition(),
+                            &hitDistance);
 
                         float scaleSize = 30.0f;
                         DirectX::XMVECTOR relativeOffset;
 
-                        if (hitObj && hitDistance > 0.0f) {
+                        if (!hitEntity.isNull() && hitDistance > 0.0f) {
                             float backStepOffset = scaleSize * 0.5f;
                             relativeOffset = DirectX::XMVectorScale(rayDir, hitDistance - backStepOffset);
                         }
@@ -158,16 +167,10 @@ namespace dx3d
                         if (payload->IsDelivery())
                         {
                             std::string entityName = assetStr.substr(0, assetStr.find_last_of('.'));
-                            auto newObj = m_scene.createObject(entityName);
-                            newObj->modelName = assetStr;
-                            newObj->model = m_dragPreviewModel;
-                            newObj->cachedEditorTransform.setScale(DirectX::XMFLOAT3(scaleSize, scaleSize, scaleSize));
-                            newObj->cachedEditorTransform.setPosition(finalAbsolutePos);
-                            m_scene.applyTransformToEntity(newObj->entity, newObj->cachedEditorTransform);
-
-                            if (m_scene.onObjectCreated) {
-                                m_scene.onObjectCreated(newObj);
-                            }
+                            Transform transform;
+                            transform.setScale(DirectX::XMFLOAT3(scaleSize, scaleSize, scaleSize));
+                            transform.setPosition(finalAbsolutePos);
+                            m_entityFactory.createRenderableEntity(entityName, assetStr, m_dragPreviewModel, transform);
 
                             DX3D_LOG_INFO("Spawned {} at ({:.2f}, {:.2f}, {:.2f})", entityName, finalAbsolutePos.x, finalAbsolutePos.y, finalAbsolutePos.z);
 

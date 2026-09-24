@@ -1,7 +1,8 @@
 #pragma once
 #include <Game/Editor/UIPanel.h>
 #include <DX3D/Game/Entity.h>
-#include <DX3D/Game/SceneManager.h>
+#include <DX3D/Game/ComponentStorage.h>
+#include <DX3D/Game/CoreComponents.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Game/RenderComponentSystem.h>
 #include <Game/Kepler/OrbitSystem.h>
@@ -13,7 +14,8 @@ namespace dx3d
     public:
         InspectorPanel(
             Entity& selectedEntity,
-            SceneManager& scene,
+            ComponentStorage<NameComponent>& names,
+            ComponentStorage<TagComponent>& tags,
             TransformSystem& transforms,
             RenderComponentSystem& renderables,
             OrbitSystem* orbitSystem
@@ -23,7 +25,8 @@ namespace dx3d
         void updateContent() override;
     private:
         Entity& m_selectedEntity;
-        SceneManager& m_scene;
+        ComponentStorage<NameComponent>& m_names;
+        ComponentStorage<TagComponent>& m_tags;
         TransformSystem& m_transforms;
         RenderComponentSystem& m_renderables;
         OrbitSystem* m_orbitSystem = nullptr;

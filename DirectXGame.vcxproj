@@ -145,7 +145,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="DX3D\Source\DX3D\Core\JobSystem.cpp" />
-    <ClCompile Include="DX3D\Source\DX3D\Game\HierarchyBridge.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Game\SceneSerializer.cpp" />
     <ClCompile Include="Game\Editor\KeplerEditor.cpp" />
     <ClCompile Include="Game\Editor\AssetBrowserPanel.cpp" />
@@ -163,7 +162,6 @@
     <ClCompile Include="DX3D\Source\DX3D\Core\Base.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Game\Game.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Game\Win32\Win32Game.cpp" />
-    <ClCompile Include="DX3D\Source\DX3D\Game\GameObject.cpp" />
     <ClCompile Include="DX3D\Source\ThirdParty\ImGui\backends\imgui_impl_dx11.cpp" />
     <ClCompile Include="DX3D\Source\ThirdParty\ImGui\backends\imgui_impl_win32.cpp" />
     <ClCompile Include="DX3D\Source\ThirdParty\ImGui\imgui.cpp" />
@@ -184,7 +182,6 @@
     <ClCompile Include="DX3D\Source\DX3D\Core\Time.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\InputSystem\InputSystem.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Resources\Mesh.cpp" />
-    <ClCompile Include="DX3D\Source\DX3D\Game\SceneManager.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Importers\ModelImporter.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Importers\MaterialLoader.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Resources\Texture2D.cpp" />
@@ -199,7 +196,7 @@
     <ClInclude Include="DX3D\Include\DX3D\Game\ECSView.h" />
     <ClInclude Include="DX3D\Include\DX3D\Game\EditorMetadata.h" />
     <ClInclude Include="DX3D\Include\DX3D\Game\Entity.h" />
-    <ClInclude Include="DX3D\Include\DX3D\Game\HierarchyBridge.h" />
+    <ClInclude Include="DX3D\Include\DX3D\Game\EntityPicker.h" />
     <ClInclude Include="DX3D\Include\DX3D\Game\HierarchyComponent.h" />
     <ClInclude Include="DX3D\Include\DX3D\Game\Registry.h" />
     <ClInclude Include="DX3D\Include\DX3D\Game\RenderComponent.h" />
@@ -262,8 +259,7 @@
     <ClInclude Include="DX3D\Include\DX3D\Core\Time.h" />
     <ClInclude Include="DX3D\Include\DX3D\InputSystem\InputSystem.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Resources\Mesh.h" />
-    <ClInclude Include="DX3D\Include\DX3D\Game\GameObject.h" />
-    <ClInclude Include="DX3D\Include\DX3D\Game\SceneManager.h" />
+    <ClInclude Include="DX3D\Include\DX3D\Game\SceneEntityFactory.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Importers\ModelImporter.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Importers\MaterialLoader.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Resources\Texture2D.h" />
