@@ -47,6 +47,8 @@ namespace Simulator
         // Additional Parameters
         double OrbitCompressionRatio = 0.0;
         double OrbitNormalDotEclipticNormal = 0.0;
+        // Derived Laplace SOI cache. It is rebuilt from the orbit and physical
+        // masses; scene files must not treat it as authored state.
         double SphereOfInfluenceRadius = 0.0;
 
         // Rendering state

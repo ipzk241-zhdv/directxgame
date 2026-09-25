@@ -32,6 +32,7 @@ namespace dx3d
 			m_world.transforms,
 			m_world.celestialBodies,
 			m_world.orbitSystem);
+		m_sphereOfInfluenceVisualizer.init(m_graphicsEngine->getGraphicsDevice());
 		m_timeController.SetTimeWarpByIndex(2);
 		// Start from the protected default scene; quicksave remains experimental.
 		this->onKeyDown(VK_F7);
@@ -124,6 +125,22 @@ namespace dx3d
 				m_metrics.drawCalls++;
 			}
 			});
+
+		m_graphicsEngine->beginSphereOfInfluenceDebugPass(ctx);
+		m_world.orbitSystem.forEach([this, &ctx, &view, &proj](Entity e, Simulator::OrbitData& orbit) {
+			if (orbit.SphereOfInfluenceRadius > 0.0) {
+				m_sphereOfInfluenceVisualizer.draw(
+					ctx,
+					view,
+					proj,
+					orbit.absoluteWorldPosition,
+					m_camera->getPosition(),
+					orbit.SphereOfInfluenceRadius,
+					DirectX::XMFLOAT4(0.15f, 0.55f, 1.0f, 0.12f));
+			}
+			});
+
+		m_graphicsEngine->beginLineDebugPass(ctx);
 		auto renderEnd = std::chrono::high_resolution_clock::now();
 		m_metrics.renderBuildTimeMs = std::chrono::duration<double, std::milli>(renderEnd - renderStart).count();
 

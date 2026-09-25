@@ -47,6 +47,8 @@ namespace dx3d
 		m_context->IASetInputLayout(pipeline.m_layout.Get());
 		m_context->VSSetShader(pipeline.m_vs.Get(), nullptr, 0);
 		m_context->PSSetShader(pipeline.m_ps.Get(), nullptr, 0);
+		const float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f };
+		m_context->OMSetBlendState(pipeline.m_blendState.Get(), blendFactor, 0xffffffff);
 		m_context->OMSetDepthStencilState(pipeline.m_depthStencilState.Get(), 0);
 		m_context->RSSetState(pipeline.getRasterizerState());
 	}

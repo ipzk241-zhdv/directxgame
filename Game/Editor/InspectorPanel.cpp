@@ -121,7 +121,10 @@ namespace dx3d
                     // OrbitData remains the patched-conic solver's current input.
                     // Keep it synchronized until SOI moves attractor mass lookup here.
                     if (massChanged && m_orbitSystem && m_orbitSystem->hasOrbit(m_selectedEntity)) {
-                        m_orbitSystem->getOrbit(m_selectedEntity).BodyMass = body.mass;
+                        auto& orbit = m_orbitSystem->getOrbit(m_selectedEntity);
+                        orbit.BodyMass = body.mass;
+                        // The body's mass changes its derived Laplace SOI.
+                        orbit.elementsDirty = true;
                     }
                     if (massChanged && m_orbitSystem) {
                         m_orbitSystem->setAttractorMassForChildren(m_selectedEntity, body.mass);
@@ -158,6 +161,7 @@ namespace dx3d
                     ImGui::Text("Eccentricity: %.4f", orbit.Eccentricity);
                     ImGui::Text("Semi-Major Axis: %.2f", orbit.SemiMajorAxis);
                     ImGui::Text("Period: %.2f Days", orbit.Period);
+                    ImGui::Text("SOI Radius: %.2f", orbit.SphereOfInfluenceRadius);
 
                     ImGui::Separator();
                     ImGui::TextDisabled("Rendering");

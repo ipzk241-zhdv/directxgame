@@ -29,6 +29,9 @@ namespace dx3d
         LightManager* getLightManager() const noexcept { return m_renderSystem->getLightManager(); }
         RenderSystem& getRenderSystem() const noexcept { return *m_renderSystem; }
 
+        void beginSphereOfInfluenceDebugPass(DeviceContext& context) const;
+        void beginLineDebugPass(DeviceContext& context) const;
+
         void render(RuntimeWorld& world, Camera& camera, SwapChain& swapChain,
             const std::function<void()>& onGUI,
             const std::function<void(DeviceContext&, const DirectX::XMFLOAT4X4&, const DirectX::XMFLOAT4X4&)>& onDrawDebug = nullptr);
@@ -49,6 +52,7 @@ namespace dx3d
         GraphicsPipelineStatePtr m_instancedPipeline{};
         std::shared_ptr<InstanceBuffer> m_instanceBuffer{};
         std::shared_ptr<dx3d::GraphicsPipelineState> m_linePipeline;
+        std::shared_ptr<dx3d::GraphicsPipelineState> m_sphereOfInfluencePipeline;
         std::unique_ptr<RenderSystem> m_renderSystem;
         std::vector<DeviceContextPtr> m_deferredContexts;
         std::vector<Microsoft::WRL::ComPtr<ID3D11CommandList>> m_commandLists;

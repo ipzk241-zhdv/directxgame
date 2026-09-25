@@ -41,6 +41,20 @@ namespace dx3d
 		PixelShader
 	};
 
+	// Pipeline-level states deliberately stay small for now. New rendering
+	// features can opt into alpha blending without changing opaque materials.
+	enum class BlendMode
+	{
+		Opaque,
+		AlphaBlend
+	};
+
+	enum class RasterizerCullMode
+	{
+		Back,
+		None
+	};
+
 	struct ShaderCompileDesc
 	{
 		const char* shaderSourceName{};
@@ -54,6 +68,9 @@ namespace dx3d
 	{
 		const VertexShaderSignature& vs;
 		const ShaderBinary& ps;
+		BlendMode blendMode = BlendMode::Opaque;
+		bool depthWriteEnabled = true;
+		RasterizerCullMode cullMode = RasterizerCullMode::Back;
 	};
 
 	struct BinaryData

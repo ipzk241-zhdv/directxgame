@@ -121,6 +121,11 @@ namespace Simulator::Kepler
 		{
 			d.SphereOfInfluenceRadius = d.SemiMajorAxis * std::pow(d.BodyMass / d.AttractorMass, 2.0 / 5.0);
 		}
+		else
+		{
+			// Root/free-flight bodies have no local patched-conic SOI.
+			d.SphereOfInfluenceRadius = 0.0;
+		}
 	}
 
 	inline void CalculateOrbitStateFromElements(OrbitData& d)

@@ -3,6 +3,7 @@
 #include <Game/Kepler/OrbitData.h>
 #include <Game/Kepler/KeplerPhysics.h>
 #include <Game/Kepler/OrbitVisualizer.h>
+#include <Game/Kepler/SphereOfInfluenceVisualizer.h>
 #include <Game/Editor/UIManager.h>
 #include <Game/Kepler/TimeController.h>
 #include <Game/Kepler/OrbitSystem.h>
@@ -36,6 +37,7 @@ namespace dx3d
     private:
         Simulator::TimeController m_timeController;
         std::unordered_map<uint32_t, Simulator::OrbitVisualizer> m_orbitVisualizers;
+        Simulator::SphereOfInfluenceVisualizer m_sphereOfInfluenceVisualizer;
         std::unique_ptr<SceneEntityFactory> m_entityFactory;
         std::unique_ptr<CelestialBodyFactory> m_celestialBodyFactory;
         std::unique_ptr<KeplerEditor> m_editor;

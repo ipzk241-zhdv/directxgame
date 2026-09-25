@@ -29,13 +29,41 @@ namespace dx3d
 
 		D3D11_DEPTH_STENCIL_DESC dsDesc{};
 		dsDesc.DepthEnable = TRUE;
-		dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+		dsDesc.DepthWriteMask = desc.depthWriteEnabled
+			? D3D11_DEPTH_WRITE_MASK_ALL
+			: D3D11_DEPTH_WRITE_MASK_ZERO;
 		dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
 		dsDesc.StencilEnable = FALSE;
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateDepthStencilState(&dsDesc, &m_depthStencilState), "CreateDepthStencilState failed.");
 
+		D3D11_BLEND_DESC blendDesc{};
+		blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+		if (desc.blendMode == BlendMode::AlphaBlend)
+		{
+			blendDesc.RenderTarget[0].BlendEnable = TRUE;
+			blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+			blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+			blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+			blendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+			blendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
+			blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+		}
+		else
+		{
+			blendDesc.RenderTarget[0].BlendEnable = FALSE;
+			blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+			blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ZERO;
+			blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+			blendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+			blendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
+			blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+		}
+		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateBlendState(&blendDesc, &m_blendState), "CreateBlendState failed.");
+
 		D3D11_RASTERIZER_DESC rsDesc = {};
-		rsDesc.CullMode = D3D11_CULL_BACK;   // Standard culling
+		rsDesc.CullMode = desc.cullMode == RasterizerCullMode::None
+			? D3D11_CULL_NONE
+			: D3D11_CULL_BACK;
 		rsDesc.FillMode = D3D11_FILL_SOLID;  // Render triangles
 		rsDesc.FrontCounterClockwise = FALSE;
 		rsDesc.DepthClipEnable = TRUE;

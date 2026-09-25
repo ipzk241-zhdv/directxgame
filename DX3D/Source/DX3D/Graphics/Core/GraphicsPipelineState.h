@@ -16,6 +16,7 @@ namespace dx3d
 		Microsoft::WRL::ComPtr<ID3D11PixelShader> m_ps{};
 		Microsoft::WRL::ComPtr<ID3D11InputLayout> m_layout{};
 		Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depthStencilState{};
+		Microsoft::WRL::ComPtr<ID3D11BlendState> m_blendState{};
 		Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_rasterizerState{};
 
 		friend class DeviceContext;

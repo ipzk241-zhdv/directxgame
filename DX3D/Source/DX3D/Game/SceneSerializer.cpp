@@ -119,7 +119,6 @@ namespace dx3d {
 					{"attractorDistance", orbit.AttractorDistance},
 					{"orbitCompressionRatio", orbit.OrbitCompressionRatio},
 					{"orbitNormalDotEclipticNormal", orbit.OrbitNormalDotEclipticNormal},
-					{"sphereOfInfluenceRadius", orbit.SphereOfInfluenceRadius},
 					{"isFrozen", orbit.isFrozen},
 					{"freezeColor", orbit.freezeColor},
 					{"orbitColor", {orbit.orbitColor.x, orbit.orbitColor.y, orbit.orbitColor.z, orbit.orbitColor.w}}
@@ -302,7 +301,6 @@ namespace dx3d {
 			// Auxiliary State & Rendering Configuration
 			loadedOrbit.OrbitCompressionRatio = getDouble(jOrb, "orbitCompressionRatio");
 			loadedOrbit.OrbitNormalDotEclipticNormal = getDouble(jOrb, "orbitNormalDotEclipticNormal");
-			loadedOrbit.SphereOfInfluenceRadius = getDouble(jOrb, "sphereOfInfluenceRadius");
 
 			loadedOrbit.isFrozen = jOrb.value("isFrozen", false);
 			loadedOrbit.freezeColor = jOrb.value("freezeColor", false);

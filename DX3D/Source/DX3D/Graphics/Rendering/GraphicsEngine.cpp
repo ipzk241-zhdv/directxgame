@@ -92,16 +92,16 @@ namespace dx3d
 
 		m_renderSystem->beginFrame(swapChain, { 0.2f, 0.2f, 0.2f, 1.0f }, camera);
 
-		// Debug Lines Callback (Renderer sets the pipeline, Game draws the lines)
+		executeSingleDraws(swapChain, camera);
+		executeInstancedDraws(swapChain);
+
+		// Debug geometry is rendered after opaque scene geometry. This lets
+		// transparent debug volumes blend over distant objects while the depth
+		// buffer still hides portions behind nearer opaque surfaces.
 		if (onDrawDebug) {
 			m_deviceContext->setGraphicsPipelineState(*m_linePipeline);
 			onDrawDebug(*m_deviceContext, view, proj);
 		}
-
-		m_deviceContext->setGraphicsPipelineState(*m_pipeline);
-
-		executeSingleDraws(swapChain, camera);
-		executeInstancedDraws(swapChain);
 
 		ImGui::Render();
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -191,6 +191,16 @@ namespace dx3d
 		m_renderSystem->drawInstancedBatches(*m_deviceContext, *m_instanceBuffer);
 	}
 
+	void GraphicsEngine::beginSphereOfInfluenceDebugPass(DeviceContext& context) const
+	{
+		context.setGraphicsPipelineState(*m_sphereOfInfluencePipeline);
+	}
+
+	void GraphicsEngine::beginLineDebugPass(DeviceContext& context) const
+	{
+		context.setGraphicsPipelineState(*m_linePipeline);
+	}
+
 	void GraphicsEngine::compileShaders()
 	{
 		auto& device = *m_graphicsDevice;
@@ -218,6 +228,16 @@ namespace dx3d
 		auto linePs = device.compileShader({ "Line.hlsl", lineShaderSourceCode, lineShaderSize, "PSMain", ShaderType::PixelShader });
 		auto lineVsSig = device.createVertexShaderSignature({ lineVs });
 		m_linePipeline = device.createGraphicsPipelineState({ *lineVsSig, *linePs });
+
+		const std::string soiShaderFileData = loadFileText("DX3D/Assets/Shaders/SphereOfInfluence.hlsl");
+		auto soiVs = device.compileShader({ "SphereOfInfluence.hlsl", soiShaderFileData.c_str(), soiShaderFileData.size(), "VSMain", ShaderType::VertexShader });
+		auto soiPs = device.compileShader({ "SphereOfInfluence.hlsl", soiShaderFileData.c_str(), soiShaderFileData.size(), "PSMain", ShaderType::PixelShader });
+		auto soiVsSig = device.createVertexShaderSignature({ soiVs });
+		GraphicsPipelineStateDesc soiPipelineDesc{ *soiVsSig, *soiPs };
+		soiPipelineDesc.blendMode = BlendMode::AlphaBlend;
+		soiPipelineDesc.depthWriteEnabled = false;
+		soiPipelineDesc.cullMode = RasterizerCullMode::None;
+		m_sphereOfInfluencePipeline = device.createGraphicsPipelineState(soiPipelineDesc);
 	}
 
 	void GraphicsEngine::initializeThreading()
