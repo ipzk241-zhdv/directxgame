@@ -58,10 +58,28 @@ int main() {
     assert(orbits.changeAttractor(ship,sun,1,transforms));
     Kepler::GetOrbitPoints(orbits.getOrbit(ship),points,151,{},10);
     assert(points.empty());
-    const auto failed=solver.advance(orbits,transforms,bodies,10,0);
-    assert(!failed.error.empty() && failed.advanced==0);
-    assert(!orbits.getOrbit(ship).isFrozen);
-    assert(orbits.getOrbit(ship).positionRelativeToAttractor.x==1);
+    const auto initialRadial = orbits;
+    // Manual radial motion needs neither Automatic travellers nor a root flag.
+    bodies.get(sun).systemRoot=false;
+    const auto manual=solver.advance(orbits,transforms,bodies,0.8,0);
+    assert(manual.error.empty() && manual.advanced==0.8);
+    auto fine = initialRadial;
+    for(int i=0;i<80;++i) {
+        const auto step=solver.advance(fine,transforms,bodies,0.01,i*0.01);
+        assert(step.error.empty());
+    }
+    assert((fine.getOrbit(ship).positionRelativeToAttractor-orbits.getOrbit(ship).positionRelativeToAttractor).magnitude()<1e-9);
+    orbits=initialRadial;
+    solver.maxSteps=1;
+    const auto limited=solver.advance(orbits,transforms,bodies,0.8,0);
+    assert(limited.error.empty() && limited.limited && limited.advanced>0 && limited.advanced<0.8);
+    solver.maxSteps=128;
+    orbits=initialRadial;
+    const auto impact=solver.advance(orbits,transforms,bodies,10,0);
+    assert(impact.advanced<1.12); // cannot cross the finite-time centre singularity
+    assert(!orbits.getOrbit(ship).isFrozen && orbits.getOrbit(ship).positionRelativeToAttractor.x>0);
+    orbits=initialRadial;
+    bodies.get(sun).systemRoot=true;
     orbits.getOrbit(ship).attractorPolicy=AttractorPolicy::Automatic;
     const auto automatic=solver.advance(orbits,transforms,bodies,0.1,0);
     assert(automatic.error.empty() && automatic.advanced>0);

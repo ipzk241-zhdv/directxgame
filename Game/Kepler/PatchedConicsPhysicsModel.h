@@ -36,20 +36,8 @@ namespace Simulator {
                 if (orbit.attractorPolicy == AttractorPolicy::Automatic && !orbit.isFrozen) travellers.push_back(e);
             });
             if (duration == 0.0) return result;
-            if (travellers.empty()) {
-                const auto before = orbits;
-                orbits.UpdateAll(duration, &transforms);
-                for (size_t i = 0; i < before.getRawData().size(); ++i) {
-                    if (!before.getRawData()[i].isFrozen && orbits.getRawData()[i].isFrozen) {
-                        orbits = before;
-                        result.error = "Orbit propagation failed; last valid state retained.";
-                        return result;
-                    }
-                }
-                result.advanced = duration;
-                return result;
-            }
             Entity root;
+            if (!travellers.empty()) {
             for (Entity e : bodies.getRawEntities()) {
                 const auto& body = bodies.get(e);
                 if (!body.systemRoot) continue;
@@ -70,10 +58,12 @@ namespace Simulator {
                     return result;
                 }
             }
+            }
 
             for (size_t step = 0; step < maxSteps && result.advanced < duration; ++step) {
-                const auto sources = collectSources(orbits, transforms, bodies, root);
-                if (std::none_of(sources.begin(), sources.end(), [&](const Source& s) { return s.entity == root; })) {
+                const auto sources = travellers.empty() ? std::vector<Source>{}
+                    : collectSources(orbits, transforms, bodies, root);
+                if (!travellers.empty() && std::none_of(sources.begin(), sources.end(), [&](const Source& s) { return s.entity == root; })) {
                     result.error = "System root has no valid world state."; return result;
                 }
                 // Reconcile initial placement or editor changes before advancing.
@@ -126,6 +116,7 @@ namespace Simulator {
                     orbits.UpdateAll(t, &transforms);
                 };
                 auto changed = [&]() {
+                    if (travellers.empty()) return false;
                     const auto predicted = collectSources(orbits, transforms, bodies, root);
                     for (Entity e : travellers) {
                         State state;
@@ -245,7 +236,9 @@ namespace Simulator {
             const Entity previous = orbits.getOrbit(entity).ParentEntity;
             if (!bodies.has(parent) || !orbits.changeAttractor(entity, parent, bodies.get(parent).mass, transforms)) return false;
             recentTransitions.push_back({entity, previous, parent, epoch});
-            result.events.push_back({PhysicsEvent::Kind::AttractorChanged, entity, previous, parent, epoch});
+            State state;
+            orbits.getWorldState(entity, state, transforms);
+            result.events.push_back({PhysicsEvent::Kind::AttractorChanged, entity, previous, parent, epoch, state.position});
             if (recentTransitions.size() > 32) recentTransitions.erase(recentTransitions.begin());
             return true;
         }

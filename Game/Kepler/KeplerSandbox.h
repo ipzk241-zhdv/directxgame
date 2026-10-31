@@ -8,6 +8,9 @@
 #include <Game/Kepler/TimeController.h>
 #include <Game/Kepler/OrbitSystem.h>
 #include <Game/Kepler/PatchedConicsPhysicsModel.h>
+#include <Game/Kepler/PatchedConicsSimulation.h>
+#include <Game/Kepler/TrajectoryPredictor.h>
+#include <Game/Kepler/TrajectoryGeometry.h>
 #include <Game/Editor/KeplerEditor.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Game/SceneEntityFactory.h>
@@ -34,12 +37,25 @@ namespace dx3d
 
     private:
         void syncCameraOrbitTarget();
+        nlohmann::json predictionInputs() const;
 
     private:
         Simulator::TimeController m_timeController;
         Simulator::PatchedConicsPhysicsModel m_physicsModel;
         Simulator::PhysicsStepResult m_lastPhysicsStep;
         bool m_showSoi = true;
+        Simulator::TrajectoryPrediction m_prediction;
+        Simulator::OrbitVisualizer m_predictionVisualizer;
+        Simulator::OrbitVisualizer m_predictionMarkers;
+        Simulator::TrajectoryGeometry m_predictionGeometry;
+        Simulator::OrbitData m_predictionFrame;
+        Entity m_predictionEntity = Entity::Null;
+        nlohmann::json m_predictionInputs;
+        double m_predictionHorizon = 2.0;
+        double m_predictionTolerance = 0.01;
+        float m_predictionMarkerScale = 2.0f;
+        bool m_showPredictionLabels = true;
+        double m_predictionEpoch = 0.0;
         std::unordered_map<uint32_t, Simulator::OrbitVisualizer> m_orbitVisualizers;
         Simulator::SphereOfInfluenceVisualizer m_sphereOfInfluenceVisualizer;
         std::unique_ptr<SceneEntityFactory> m_entityFactory;

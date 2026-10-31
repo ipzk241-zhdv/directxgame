@@ -2,6 +2,7 @@
 #include <Game/Kepler/TimeController.h>
 #include <Game/Kepler/PatchedConicsSimulation.h>
 #include <Game/Kepler/TrajectoryPredictor.h>
+#include <Game/Kepler/TrajectoryGeometry.h>
 #include <cassert>
 #include <iostream>
 
@@ -9,7 +10,7 @@ using namespace dx3d;
 using namespace Simulator;
 // A non-conic model proves the predictor does not require an orbital parent,
 // orbital elements, transforms or SOI-specific advancement methods.
-class LinearSimulation final : public PhysicsModel {
+class LinearSimulation : public PhysicsModel {
 public:
     double time = 10;
     std::unique_ptr<PhysicsModel> clone() const override { return std::make_unique<LinearSimulation>(*this); }
@@ -71,6 +72,40 @@ struct Fixture {
 };
 
 int main() {
+    class CurvedSimulation final : public LinearSimulation {
+    public:
+        std::unique_ptr<PhysicsModel> clone() const override { return std::make_unique<CurvedSimulation>(*this); }
+        bool bodyState(Entity e,PhysicsBodyState& state) const override {
+            if(!LinearSimulation::bodyState(e,state)) return false;
+            const double t=time-10;
+            state.position={t,t*t,0}; state.velocity={1,2*t,0}; return true;
+        }
+    } curved;
+    PredictionRequest adaptive;
+    adaptive.entity=Entity(0,0); adaptive.duration=2; adaptive.sampleInterval=1;
+    adaptive.curveTolerance=0.5;
+    const auto coarse=predictTrajectory(curved,adaptive);
+    adaptive.curveTolerance=0.001;
+    const auto refined=predictTrajectory(curved,adaptive);
+    assert(coarse.complete && refined.complete && refined.error.empty());
+    assert(refined.samples.size()>coarse.samples.size());
+    assert(curved.epoch()==10);
+    for(size_t i=1;i<refined.samples.size();++i) {
+        const auto& a=refined.samples[i-1]; const auto& b=refined.samples[i];
+        const double t=(a.epoch+b.epoch)*0.5-10;
+        assert((Vec3d(t,t*t,0)-(a.position+b.position)*0.5).magnitude()<=adaptive.curveTolerance);
+    }
+    LinearSimulation straight;
+    const auto straightPath=predictTrajectory(straight,adaptive);
+    assert(straightPath.complete && straightPath.samples.size()==5 && straightPath.advanceCalls==4);
+    adaptive.maxAdvanceCalls=1;
+    const auto interrupted=predictTrajectory(curved,adaptive);
+    assert(!interrupted.complete && interrupted.samples.size()==1 && interrupted.events.empty());
+    assert(interrupted.advanceCalls==1 && interrupted.error.empty());
+    adaptive.maxAdvanceCalls=256; adaptive.maxSamples=2;
+    assert(predictTrajectory(curved,adaptive).samples.size()==1);
+    adaptive.curveTolerance=-1;
+    assert(!predictTrajectory(curved,adaptive).error.empty());
     LinearSimulation linear;
     PredictionRequest linearRequest;
     linearRequest.entity = Entity(0,0);
@@ -90,6 +125,46 @@ int main() {
     const auto prediction = predictTrajectory(snapshot, request);
     assert(prediction.error.empty() && prediction.complete);
     assert(prediction.events.size() == 2);
+    auto adaptiveEncounter=request;
+    adaptiveEncounter.curveTolerance=0.01; adaptiveEncounter.maxAdvanceCalls=1024;
+    const auto refinedEncounter=predictTrajectory(snapshot,adaptiveEncounter);
+    assert(refinedEncounter.complete && refinedEncounter.error.empty() && refinedEncounter.events.size()==2);
+    for(size_t i=0;i<2;++i) {
+        assert(std::abs(refinedEncounter.events[i].epoch-prediction.events[i].epoch)<1e-5);
+        assert((refinedEncounter.events[i].position-prediction.events[i].position).magnitude()<1e-4);
+    }
+    const auto geometry = buildTrajectoryGeometry(prediction, predictionFixture.ship);
+    assert(geometry.markers.size()==2);
+    for(size_t i=0;i<2;++i) {
+        assert((geometry.markers[i].position-prediction.events[i].position).magnitude()==0);
+        assert(geometry.markers[i].from==prediction.events[i].from);
+        assert(geometry.markers[i].to==prediction.events[i].to);
+        auto checkpoint=snapshot.clone();
+        for(int step=0; checkpoint->epoch()<prediction.events[i].epoch && step<256; ++step) {
+            const auto progress=checkpoint->advance(prediction.events[i].epoch-checkpoint->epoch());
+            assert(progress.error.empty() && progress.advanced>0);
+        }
+        PhysicsBodyState atEvent;
+        assert(checkpoint->bodyState(predictionFixture.ship,atEvent));
+        assert((atEvent.position-prediction.events[i].position).magnitude()<1e-5);
+    }
+    // Two transitions between samples must yield three continuous colored edges.
+    TrajectoryPrediction sparse;
+    sparse.samples={{0,{0,0,0},{}},{3,{3,0,0},{}}};
+    sparse.events={
+        {PhysicsEvent::Kind::AttractorChanged,predictionFixture.ship,{}, {},1,{1,1,0}},
+        {PhysicsEvent::Kind::AttractorChanged,predictionFixture.planet,{}, {},1.5,{100,100,0}},
+        {PhysicsEvent::Kind::AttractorChanged,predictionFixture.ship,{}, {},2,{2,1,0}}};
+    const auto split=buildTrajectoryGeometry(sparse,predictionFixture.ship);
+    assert(split.edges.size()==3 && split.markers.size()==2);
+    for(size_t i=0;i<3;++i) assert(split.edges[i].segment==i);
+    assert((split.edges[0].to-split.edges[1].from).magnitude()==0);
+    assert((split.edges[1].to-split.edges[2].from).magnitude()==0);
+    sparse.samples={{1,{1,1,0},{}},{2,{2,1,0},{}}};
+    const auto endpoints=buildTrajectoryGeometry(sparse,predictionFixture.ship);
+    assert(endpoints.edges.size()==1 && endpoints.edges[0].segment==1 && endpoints.markers.size()==2);
+    sparse.samples.clear();
+    assert(buildTrajectoryGeometry(sparse,predictionFixture.ship).edges.empty());
     assert(snapshot.epoch() == 0);
     assert(predictionFixture.orbits.saveToJson() == original);
     assert(predictionFixture.physics.recentTransitions.empty());

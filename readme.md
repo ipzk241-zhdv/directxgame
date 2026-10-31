@@ -21,7 +21,14 @@ completed simulation time. Reverse time is no longer supported. The `PhysicsMode
 session interface exposes world-space states rather than orbital elements, leaving
 room for a future N-body solver, which is not implemented yet. An isolated
 prediction backend uses the same patched-conic kernel as live simulation and is
-regression-tested against it; prediction rendering is still pending.
+regression-tested against it. While paused, select a traveller and use **Predict
+selected trajectory** in SOI Debug to draw its segmented world-space path and list
+upcoming attractor changes. Partial results are labeled; resuming or changing
+physics inputs clears the preview. Cyan/orange/violet segments meet at exact
+transition positions, marked by white crosses. **Curve tolerance** controls
+adaptive sampling detail (zero selects fixed-time sampling); solver-call and
+sample budgets keep predictions bounded. Numbered encounter labels show the
+destination and time from prediction start; marker size and labels are adjustable.
 
 F8 loads a separate paused encounter demo (save current work first); SOI Debug
 shows transitions and failures. F7 restores `default_scene.json`, F6 loads

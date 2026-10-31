@@ -20,6 +20,8 @@ namespace Simulator {
         Kind kind = Kind::AttractorChanged;
         dx3d::Entity entity, from, to;
         double epoch = 0.0;
+        // Exact inertial event location, captured by the solver at transition time.
+        dx3d::Vec3d position{};
     };
     struct PhysicsStepResult {
         double advanced = 0.0;

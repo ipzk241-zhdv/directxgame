@@ -41,6 +41,16 @@ namespace Simulator
             // These points are generated in Physics-Relative Space (Offsets from the Attractor)
             Kepler::GetOrbitPoints(orbitData, rawPoints, numPoints, dx3d::Vec3d(0.0, 0.0, 0.0), 1500.0);
 
+            updatePolyline(device, rawPoints, orbitData.orbitColor);
+            orbitData.visualDirty = false;
+        }
+
+        // Local-space debug polyline, also used for sampled world trajectories.
+        void updatePolyline(dx3d::GraphicsDevice& device, const std::vector<dx3d::Vec3d>& rawPoints,
+            const DirectX::XMFLOAT4& color, bool lineList = false,
+            const std::vector<DirectX::XMFLOAT4>* colors = nullptr)
+        {
+            m_lineList = lineList;
             m_vertexCount = static_cast<uint32_t>(rawPoints.size());
             if (m_vertexCount == 0) return;
 
@@ -52,12 +62,11 @@ namespace Simulator
                     static_cast<float>(rawPoints[i].y),
                     static_cast<float>(rawPoints[i].z)
                 );
-                vertices[i].color = orbitData.orbitColor;
+                vertices[i].color = colors && i < colors->size() ? (*colors)[i] : color;
             }
 
             m_vertexBuffer = device.createVertexBuffer({ vertices.data(), sizeof(dx3d::Vertex), m_vertexCount });
 
-            orbitData.visualDirty = false;
         }
 
         void draw(dx3d::DeviceContext& context, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj, const OrbitData& orbitData, const dx3d::Vec3d& cameraAbsolutePos)
@@ -87,7 +96,7 @@ namespace Simulator
             context.setVSConstantBuffer(*m_constantBuffer, 0);
 
             auto d3dContext = context.getD3D11Context();
-            d3dContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINESTRIP);
+            d3dContext->IASetPrimitiveTopology(m_lineList ? D3D11_PRIMITIVE_TOPOLOGY_LINELIST : D3D11_PRIMITIVE_TOPOLOGY_LINESTRIP);
 
             UINT stride = sizeof(dx3d::Vertex);
             UINT offset = 0;
@@ -103,5 +112,6 @@ namespace Simulator
         std::shared_ptr<dx3d::VertexBuffer> m_vertexBuffer;
         std::shared_ptr<dx3d::ConstantBuffer> m_constantBuffer;
         uint32_t m_vertexCount = 0;
+        bool m_lineList = false;
     };
 }

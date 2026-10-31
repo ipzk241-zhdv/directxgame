@@ -36,7 +36,8 @@ retain transform-only roots at their captured positions. Capture between updates
 after world transforms are resolved; concurrent mutation is not supported.
 
 Prediction is synchronous and returns timestamped world positions/velocities and
-attractor-change events. It is not yet drawn in the viewport. Advance-call and
+attractor-change events. The paused dev UI draws a cyan sampled world-space path.
+Advance-call and
 sample budgets bound each request; the underlying solver also has an interval
 budget. These are operation-count limits, not wall-clock deadlines. Samples can
 be closer than the requested interval when the solver returns partial advancement.
@@ -53,6 +54,45 @@ in the hierarchy and use the existing camera controls to frame the encounter.
 Resume: the yellow traveller enters the planet's blue sphere and then exits.
 SOI Debug records both attractor changes. F8 resets the scenario; F7 loads
 `default_scene.json`. Neither key overwrites a scene file. F5 still writes quicksave.
+
+While paused, select Test Traveller, leave Prediction horizon at 2, and click
+Predict selected trajectory in SOI Debug. A cyan world-space path should appear;
+the panel lists the upcoming Sun -> planet -> Sun transitions and elapsed times.
+The path cycles cyan -> orange -> violet at each transition. White 3-axis crosses
+mark the exact predicted world positions at the event times, scaling with camera
+distance for readability. Segment colors indicate chronological segments, not
+body identity. Markers now default to twice their original size; Encounter marker
+size adjusts them from 1x to 5x without regenerating the prediction. Encounter
+labels show the matching list number, time from prediction start (T+), and new
+attractor. Labels hide behind the camera/outside the viewport and stay behind
+editor windows. They are screen annotations, not depth-tested against planets;
+crowded labels may be omitted, while the complete event list remains available.
+Use the Encounter labels checkbox to hide them. Marker locations use the solver's event state, not interpolation
+between samples; they need not lie on a sphere drawn at the current epoch, since
+the source will have moved by the predicted encounter time.
+This is distinct from the current parent-relative conic line. A partial result
+is explicitly labeled and reports its covered duration. The preview is on demand,
+not continuously regenerated; resuming, selection changes, scene loading or edits
+to physics inputs clear it. Curve tolerance (world units) enables adaptive
+sampling; the default is 0.01 and zero restores fixed-time sampling. Regenerate
+after changing this setting. Smaller tolerance requests more detail. The panel
+reports solver calls against its 1024-call budget, including rejected trials.
+Adaptive trials compare their actual midpoint, velocity change and event positions
+against the endpoint chord, then subdivide when necessary. Accepted intervals
+include their midpoint. Unaccepted trial states/events are discarded on budget
+exhaustion, so a partial preview ends at its last accepted interval.
+This is a local geometric heuristic, not a guaranteed global error bound:
+rapid repeated loops can alias samples. The time-interval cap is still necessary;
+very long horizons may need shorter windows.
+The initial dev implementation compares captured physics inputs while a paused
+preview is visible; replace this with revision tracking when profiling warrants it.
+
+Geometry regression checks cover multiple transitions within one sample interval,
+events exactly at interval endpoints, unrelated-body events, empty paths, segment
+continuity, and event positions against independently advanced simulation copies.
+Adaptive tests cover straight and curved analytic paths, tolerance refinement,
+mid-trial budget exhaustion, sample limits, invalid tolerance, and agreement with
+the existing moving-SOI prediction. Prediction never advances the live world.
 
 ## Model limits
 
@@ -77,9 +117,11 @@ conic equation; radial lines are hidden because they have no unique orbital plan
 Degenerate trajectories do not provide a derived SOI.
 
 Point-mass centre impacts remain singular: radial intervals are conservatively
-limited to prevent crossing the centre. Automatic encounter stepping subdivides
-these intervals; a Manual-only scene currently pauses on an oversized radial step
-(reduce warp to continue). This is not collision detection or impact handling.
+limited to prevent crossing the centre. Both Manual-only and Automatic scenes
+subdivide these intervals with the same work budget. Manual-only scenes do not
+need a designated system root. Budget exhaustion returns partial completed time;
+approaching the singularity can eventually produce a numerical-limit pause.
+This is not collision detection or impact handling.
 Invalid/nonconvergent propagation retains the previous valid state and pauses.
 Reverse time is removed. Transition history is diagnostic only
 and is cleared on scene load; it is not a replay system.

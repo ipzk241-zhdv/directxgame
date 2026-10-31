@@ -425,6 +425,9 @@
     <ClInclude Include="Game\Kepler\PhysicsModel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Kepler\TrajectoryGeometry.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Kepler\UniversalKepler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
