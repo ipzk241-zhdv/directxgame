@@ -25,6 +25,8 @@ namespace dx3d {
     struct CelestialBodyComponent {
         double mass = 1.0;
         double radius = 1.0;
+        bool providesGravity = true;
+        bool systemRoot = false;
     };
 
 

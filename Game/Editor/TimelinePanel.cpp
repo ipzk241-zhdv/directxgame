@@ -29,23 +29,6 @@ namespace dx3d
         ImGui::Separator();
 
         bool isPaused = m_timeController.IsPaused();
-        bool isReversed = m_timeController.IsReversed();
-
-        if (isReversed) {
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.4f, 0.2f, 1.0f)); // Orange tint for reverse
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.5f, 0.3f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.7f, 0.3f, 0.1f, 1.0f));
-        }
-
-        if (ImGui::Button(" < Rev ")) {
-            m_timeController.Reverse();
-            m_timeController.SetPaused(false);
-        }
-
-        if (isReversed) {
-            ImGui::PopStyleColor(3);
-        }
-        ImGui::SameLine();
 
         if (ImGui::Button(isPaused ? " > Resume " : " || Pause ")) {
             m_timeController.SetPaused(!isPaused);
@@ -83,7 +66,6 @@ namespace dx3d
 
         if (ImGui::Button(" << Slower ")) {
             m_timeController.DecreaseWarp();
-            m_timeController.SetPaused(false);
         }
         ImGui::SameLine();
 
@@ -106,10 +88,6 @@ namespace dx3d
             ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.2f, 1.0f), "Status: PAUSED");
         }
         else {
-            if (isReversed) {
-                ImGui::TextColored(ImVec4(0.8f, 0.4f, 0.2f, 1.0f), "REVERSING ");
-                ImGui::SameLine();
-            }
             ImGui::TextDisabled("Warp Level %d:", m_timeController.GetTimeWarpIndex());
             ImGui::SameLine();
             ImGui::Text("%.1fx Realtime", std::abs(m_timeController.TimeScale));

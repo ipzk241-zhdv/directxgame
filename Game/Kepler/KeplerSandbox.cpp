@@ -58,7 +58,14 @@ namespace dx3d
 		m_timeController.Update(dt);
 		double scaledDt = m_timeController.GetScaledDeltaTime(dt);
 
-		m_world.orbitSystem.UpdateAll(scaledDt);
+		if (scaledDt > 0.0) {
+			m_lastPhysicsStep = m_physicsModel.advance(m_world.orbitSystem, m_world.transforms,
+				m_world.celestialBodies, scaledDt, m_timeController.Epoch);
+			m_timeController.Epoch += m_lastPhysicsStep.advanced;
+			if (!m_lastPhysicsStep.error.empty()) m_timeController.SetPaused(true);
+		} else {
+			m_world.orbitSystem.UpdateAll(0.0, &m_world.transforms);
+		}
 
 		m_world.orbitSystem.forEach([this](Entity e, Simulator::OrbitData& orbit) {
 			if (m_world.transforms.hasTransform(e)) {
@@ -106,6 +113,21 @@ namespace dx3d
 		}
 
 		m_editor->onGUI();
+		ImGui::SetNextWindowSize(ImVec2(430, 240), ImGuiCond_FirstUseEver);
+		if (ImGui::Begin("SOI Debug")) {
+			ImGui::Checkbox("Show SOI spheres", &m_showSoi);
+			ImGui::TextWrapped("F8 loads the paused encounter demo (save current work first). F7 restores default_scene.");
+			ImGui::TextWrapped("Select a parentless gravity source as system root. For a traveller, disable Eligible gravity source and choose Automatic.");
+			if (m_lastPhysicsStep.limited) ImGui::TextWrapped("Warp limited by encounter work budget; epoch tracks completed time only.");
+			if (!m_lastPhysicsStep.error.empty()) ImGui::TextWrapped("%s", m_lastPhysicsStep.error.c_str());
+			if (ImGui::Button("Clear transition history")) m_physicsModel.recentTransitions.clear();
+			for (auto it = m_physicsModel.recentTransitions.rbegin(); it != m_physicsModel.recentTransitions.rend(); ++it) {
+				auto name = [this](Entity e) { return m_world.names.has(e) ? m_world.names.get(e).name : std::string("None/deleted"); };
+				ImGui::TextWrapped("%.6f: %s [%u]: %s -> %s", it->epoch, name(it->entity).c_str(), it->entity.id,
+					name(it->from).c_str(), name(it->to).c_str());
+			}
+		}
+		ImGui::End();
 	}
 
 	void KeplerSandbox::onDrawDebug(DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj)
@@ -128,7 +150,8 @@ namespace dx3d
 
 		m_graphicsEngine->beginSphereOfInfluenceDebugPass(ctx);
 		m_world.orbitSystem.forEach([this, &ctx, &view, &proj](Entity e, Simulator::OrbitData& orbit) {
-			if (orbit.SphereOfInfluenceRadius > 0.0) {
+			if (m_showSoi && m_world.celestialBodies.has(e) && m_world.celestialBodies.get(e).providesGravity
+				&& orbit.SphereOfInfluenceRadius > 0.0) {
 				m_sphereOfInfluenceVisualizer.draw(
 					ctx,
 					view,
@@ -247,11 +270,14 @@ namespace dx3d
 			}
 		}
 
-		if (key == VK_F6 || key == VK_F7)
+		if (key == VK_F6 || key == VK_F7 || key == VK_F8)
 		{
 			SceneSerializer serializer(m_world.registry, m_world.transforms, m_world.renderables, m_world.names, m_world.tags, m_world.models, m_world.celestialBodies, m_world.orbitSystem, m_timeController, *m_assets);
-			const char* saveFilePath = key == VK_F6 ? "quicksave.json" : "default_scene.json";
+			const char* saveFilePath = key == VK_F8 ? "Tests/Scenes/soi_encounter.json"
+				: (key == VK_F6 ? "quicksave.json" : "default_scene.json");
 			if (serializer.Deserialize(saveFilePath)) {
+				m_physicsModel.recentTransitions.clear();
+				m_lastPhysicsStep = {};
 				DX3D_LOG_INFO("Scene loaded from {}", saveFilePath);
 
 				m_orbitVisualizers.clear();

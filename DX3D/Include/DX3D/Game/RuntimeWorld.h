@@ -55,9 +55,7 @@ namespace dx3d {
                     && destructionIds.contains(orbit.ParentEntity.id)
                     && !destructionIds.contains(orbitEntity.id)) {
                     // SOI/free-flight will decide the replacement attractor later.
-                    orbit.ParentEntity = Entity::Null;
-                    orbit.positionRelativeToAttractor = orbit.absoluteWorldPosition;
-                    orbit.visualDirty = true;
+                    orbitSystem.changeAttractor(orbitEntity, Entity::Null, 0.0, transforms);
                 }
             });
             orbitSystem.markHierarchyDirty();

@@ -9,7 +9,6 @@ namespace Simulator
 	private:
 		int m_timeWarpIndex = 0;
 		bool m_paused = false;
-		bool m_reverse = false;
 
 	public:
 		double Epoch = 0.0;
@@ -32,13 +31,12 @@ namespace Simulator
 		int GetTimeWarpIndex() const { return m_timeWarpIndex; }
 		double GetCurrentWarpScale() const { return WarpLevels[m_timeWarpIndex]; }
 		bool IsPaused() const { return m_paused; }
-		bool IsReversed() const { return m_reverse; }
 
 		void SetTimeWarpByIndex(int index)
 		{
 			SetPaused(false);
 			m_timeWarpIndex = std::clamp(index, 0, static_cast<int>(WarpLevels.size() - 1));
-			TargetTimeScale = m_reverse ? -WarpLevels[m_timeWarpIndex] : WarpLevels[m_timeWarpIndex];
+			TargetTimeScale = WarpLevels[m_timeWarpIndex];
 		}
 
 		void SetPaused(bool paused)
@@ -49,7 +47,7 @@ namespace Simulator
 				TimeScale = 0.0;
 			}
 			else {
-				TargetTimeScale = m_reverse ? -WarpLevels[m_timeWarpIndex] : WarpLevels[m_timeWarpIndex];
+				TargetTimeScale = WarpLevels[m_timeWarpIndex];
 				TimeScale = TargetTimeScale;
 			}
 		}
@@ -58,10 +56,9 @@ namespace Simulator
 		{
 			if (TimeScale != TargetTimeScale)
 			{
-				TimeScale += (TargetTimeScale - TimeScale) * 5.0 * realDeltaTime;
+				TimeScale += (TargetTimeScale - TimeScale) * std::clamp(5.0 * realDeltaTime, 0.0, 1.0);
 				if (std::abs(TargetTimeScale - TimeScale) < 0.001) TimeScale = TargetTimeScale;
 			}
-			Epoch += realDeltaTime * TimeScale;
 		}
 
 		double GetScaledDeltaTime(double realDeltaTime) const
@@ -93,14 +90,7 @@ namespace Simulator
 
 		void StopTimeWarp()
 		{
-			SetTimeWarpByIndex(0);
-		}
-
-		void Reverse()
-		{
-			m_reverse = !m_reverse;
-			TimeScale = -TimeScale;
-			TargetTimeScale = -TargetTimeScale;
+			SetTimeWarpByIndex(2);
 		}
 	};
 }

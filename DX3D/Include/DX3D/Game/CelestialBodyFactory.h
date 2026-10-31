@@ -44,6 +44,7 @@ namespace dx3d {
         std::optional<Simulator::OrbitData> buildCircularOrbit(const CelestialBodyDesc& desc) const {
             if (desc.orbitParent.isNull()
                 || !m_celestialBodies.has(desc.orbitParent)
+                || !m_celestialBodies.get(desc.orbitParent).providesGravity
                 || desc.mass <= 0.0
                 || desc.circularOrbitRadius <= 0.0
                 || desc.gravitationalConstant <= 0.0) {

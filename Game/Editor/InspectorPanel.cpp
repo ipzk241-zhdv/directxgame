@@ -117,6 +117,21 @@ namespace dx3d
                     const double minRadius = 0.001;
                     const bool massChanged = ImGui::DragScalar("Mass", ImGuiDataType_Double, &body.mass, 10.0f, &minMass);
                     ImGui::DragScalar("Radius", ImGuiDataType_Double, &body.radius, 0.1f, &minRadius);
+                    if (ImGui::Checkbox("Eligible gravity source", &body.providesGravity)) {
+                        if (!body.providesGravity) body.systemRoot = false;
+                        if (body.providesGravity && m_orbitSystem && m_orbitSystem->hasOrbit(m_selectedEntity))
+                            m_orbitSystem->getOrbit(m_selectedEntity).attractorPolicy = Simulator::AttractorPolicy::Manual;
+                    }
+                    ImGui::TextDisabled("Disabling does not detach existing satellites.");
+                    const bool parentless = !m_orbitSystem || !m_orbitSystem->hasOrbit(m_selectedEntity)
+                        || m_orbitSystem->getOrbit(m_selectedEntity).ParentEntity.isNull();
+                    ImGui::BeginDisabled(!parentless || !body.providesGravity);
+                    bool root = body.systemRoot;
+                    if (ImGui::Checkbox("System root (fallback attractor)", &root)) {
+                        for (Entity e : m_celestialBodies.getRawEntities()) m_celestialBodies.get(e).systemRoot = false;
+                        body.systemRoot = root;
+                    }
+                    ImGui::EndDisabled();
 
                     // OrbitData remains the patched-conic solver's current input.
                     // Keep it synchronized until SOI moves attractor mass lookup here.
@@ -140,6 +155,39 @@ namespace dx3d
                     auto& orbit = m_orbitSystem->getOrbit(m_selectedEntity);
                     bool physicsChanged = false;
 
+                    const char* parentName = orbit.ParentEntity.isNull() ? "None (free flight)"
+                        : (m_names.has(orbit.ParentEntity) ? m_names.get(orbit.ParentEntity).name.c_str() : "Unnamed");
+                    static bool conversionFailed = false;
+                    ImGui::BeginDisabled(m_celestialBodies.has(m_selectedEntity) && m_celestialBodies.get(m_selectedEntity).systemRoot);
+                    if (ImGui::BeginCombo("Attractor", parentName)) {
+                        if (ImGui::Selectable("None (free flight)", orbit.ParentEntity.isNull())) {
+                            conversionFailed = !m_orbitSystem->changeAttractor(m_selectedEntity, Entity::Null, 0.0, m_transforms);
+                        }
+                        for (Entity candidate : m_celestialBodies.getRawEntities()) {
+                            if (!m_celestialBodies.get(candidate).providesGravity
+                                || !m_orbitSystem->canUseAttractor(m_selectedEntity, candidate)) continue;
+                            ImGui::PushID(static_cast<int>(candidate.id));
+                            const char* label = m_names.has(candidate) ? m_names.get(candidate).name.c_str() : "Unnamed";
+                            const std::string displayLabel = std::string(label) + " [" + std::to_string(candidate.id) + "]";
+                            if (ImGui::Selectable(displayLabel.c_str(), orbit.ParentEntity == candidate)) {
+                                conversionFailed = !m_orbitSystem->changeAttractor(m_selectedEntity, candidate,
+                                    m_celestialBodies.get(candidate).mass, m_transforms);
+                            }
+                            ImGui::PopID();
+                        }
+                        ImGui::EndCombo();
+                    }
+                    ImGui::EndDisabled();
+                    ImGui::TextDisabled("Changing attractor preserves world position and velocity.");
+                    const bool source = m_celestialBodies.has(m_selectedEntity) && m_celestialBodies.get(m_selectedEntity).providesGravity;
+                    ImGui::BeginDisabled(source);
+                    int policy = orbit.attractorPolicy == Simulator::AttractorPolicy::Automatic ? 1 : 0;
+                    if (ImGui::Combo("Attractor selection", &policy, "Manual\0Automatic\0"))
+                        orbit.attractorPolicy = policy == 1 ? Simulator::AttractorPolicy::Automatic : Simulator::AttractorPolicy::Manual;
+                    ImGui::EndDisabled();
+                    if (source) ImGui::TextWrapped("Gravity sources use Manual mode. Disable Eligible gravity source to use this body as an automatic traveller.");
+                    if (conversionFailed) ImGui::TextWrapped("Cannot convert: cyclic hierarchy, invalid state, mass, or position at the attractor centre.");
+
                     ImGui::TextDisabled("Relative State Vectors");
                     physicsChanged |= ImGui::DragScalarN("Rel Position", ImGuiDataType_Double, &orbit.positionRelativeToAttractor.x, 3, 0.5f);
                     physicsChanged |= ImGui::DragScalarN("Rel Velocity", ImGuiDataType_Double, &orbit.velocityRelativeToAttractor.x, 3, 0.05f);
@@ -159,7 +207,9 @@ namespace dx3d
                     ImGui::Separator();
                     ImGui::TextDisabled("Orbital Elements (Read-Only)");
                     ImGui::Text("Eccentricity: %.4f", orbit.Eccentricity);
-                    ImGui::Text("Semi-Major Axis: %.2f", orbit.SemiMajorAxis);
+                    if (orbit.vectorPropagation)
+                        ImGui::TextWrapped("State-vector propagation (radial/near-parabolic). Conventional axis/period values are unavailable; radial paths have no conic line.");
+                    else ImGui::Text("Semi-Major Axis: %.2f", orbit.SemiMajorAxis);
                     ImGui::Text("Period: %.2f Days", orbit.Period);
                     ImGui::Text("SOI Radius: %.2f", orbit.SphereOfInfluenceRadius);
 

@@ -279,9 +279,21 @@
     <ClInclude Include="Game\Kepler\KeplerPhysics.h" />
     <ClInclude Include="Game\Kepler\OrbitData.h" />
     <ClInclude Include="Game\Kepler\OrbitVisualizer.h" />
+    <ClInclude Include="Game\Kepler\SphereOfInfluenceVisualizer.h" />
     <ClInclude Include="Game\Kepler\TimeController.h" />
     <ClInclude Include="DX3D\Include\DX3D\Math\Vec3d.h" />
     <ClInclude Include="Game\Kepler\OrbitSystem.h" />
+    <ClInclude Include="Game\Kepler\PhysicsModel.h" />
+    <ClInclude Include="Game\Kepler\UniversalKepler.h" />
+    <ClInclude Include="Game\Kepler\PatchedConicsSimulation.h" />
+    <ClInclude Include="Game\Kepler\TrajectoryPredictor.h" />
+    <ClInclude Include="Game\Kepler\PatchedConicsPhysicsModel.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tests\Scenes\soi_encounter.json" />
+    <None Include="Tests\UniversalKeplerTests.cpp" />
+    <None Include="Tests\AttractorTransitionTests.cpp" />
+    <None Include="Tests\SoiEncounterTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

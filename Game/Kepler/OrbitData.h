@@ -6,6 +6,7 @@
 
 namespace Simulator
 {
+    enum class AttractorPolicy { Manual, Automatic };
     struct OrbitData
     {
         // Masses and Constants
@@ -53,12 +54,16 @@ namespace Simulator
 
         // Rendering state
         bool elementsDirty = true;
+        // Derived: singular/near-parabolic elements use Cartesian propagation.
+        bool vectorPropagation = false;
+        bool radialTrajectory = false;
         bool visualDirty = true;
         bool hierarchyDirty = true;
         bool freezeColor = false;
         DirectX::XMFLOAT4 orbitColor = { 1.f,1.f,1.f,1.f };
         dx3d::Entity ParentEntity = dx3d::Entity::Null;
         bool isFrozen = false;
+        AttractorPolicy attractorPolicy = AttractorPolicy::Manual;
     };
 
     inline void to_json(nlohmann::json& j, const OrbitData& o) {
@@ -69,6 +74,7 @@ namespace Simulator
                 {"positionRelativeToAttractor", o.positionRelativeToAttractor},
                 {"velocityRelativeToAttractor", o.velocityRelativeToAttractor},
                 {"isFrozen", o.isFrozen},
+                {"automaticAttractor", o.attractorPolicy == AttractorPolicy::Automatic},
                 {"ParentEntityId", o.ParentEntity.id},
                 {"freezeColor", o.freezeColor},
                 {"orbitColor", nlohmann::json::array({o.orbitColor.x, o.orbitColor.y, o.orbitColor.z, o.orbitColor.w})}
@@ -82,6 +88,7 @@ namespace Simulator
             if (j.contains("positionRelativeToAttractor")) o.positionRelativeToAttractor = j.at("positionRelativeToAttractor").get<dx3d::Vec3d>();
             if (j.contains("velocityRelativeToAttractor")) o.velocityRelativeToAttractor = j.at("velocityRelativeToAttractor").get<dx3d::Vec3d>();
             if (j.contains("isFrozen")) o.isFrozen = j.at("isFrozen").get<bool>();
+            o.attractorPolicy = j.value("automaticAttractor", false) ? AttractorPolicy::Automatic : AttractorPolicy::Manual;
             if (j.contains("ParentEntityId")) o.ParentEntity = dx3d::Entity(j.at("ParentEntityId").get<uint32_t>());
             if (j.contains("freezeColor")) o.freezeColor = j.at("freezeColor").get<bool>();
             if (j.contains("orbitColor") && j.at("orbitColor").is_array()) {

@@ -1,5 +1,6 @@
 #pragma once
 #include <Game/Kepler/OrbitData.h>
+#include <Game/Kepler/UniversalKepler.h>
 #include <cmath>
 #include <numbers>
 #include <vector>
@@ -23,14 +24,21 @@ namespace Simulator::Kepler
 
 	inline double SolveKeplersEquationHyperbolic(double M, double e)
 	{
-		double H = M; // Initial guess
-		for (int i = 0; i < 15; ++i)
-		{
-			double dH = (e * std::sinh(H) - H - M) / (e * std::cosh(H) - 1.0);
-			H -= dH;
-			if (std::abs(dH) < 1e-7) break;
+		if (!std::isfinite(M) || !std::isfinite(e) || e <= 1.0)
+			return std::numeric_limits<double>::quiet_NaN();
+		if (M == 0.0) return 0.0;
+		// H grows logarithmically with M. Starting Newton at H=M can
+		// overflow sinh for perfectly valid distant escape trajectories.
+		const double target = std::abs(M);
+		double low = 0.0;
+		double high = std::max(1.0, std::asinh(target / e) + 1.0);
+		while (e * std::sinh(high) - high < target) high *= 2.0;
+		for (int i = 0; i < 100; ++i) {
+			const double mid = low + (high - low) * 0.5;
+			if (e * std::sinh(mid) - mid < target) low = mid;
+			else high = mid;
 		}
-		return H;
+		return std::copysign(low + (high - low) * 0.5, M);
 	}
 
 	inline dx3d::Vec3d GetCentralPositionAtEccentricAnomaly(const OrbitData& d, double eccentricAnomaly)
@@ -117,7 +125,11 @@ namespace Simulator::Kepler
 
 	inline void ComputeSphereOfInfluence(OrbitData& d)
 	{
-		if (d.AttractorMass > 0.0 && d.BodyMass > 0.0)
+		d.SphereOfInfluenceRadius = 0.0;
+		if (!d.ParentEntity.isNull() && d.AttractorMass > 0.0 && d.BodyMass > 0.0
+			&& d.Eccentricity >= 0.0 && d.Eccentricity < 1.0
+			&& d.SemiMajorAxis > 0.0 && std::isfinite(d.SemiMajorAxis)
+			&& std::isfinite(d.BodyMass) && std::isfinite(d.AttractorMass))
 		{
 			d.SphereOfInfluenceRadius = d.SemiMajorAxis * std::pow(d.BodyMass / d.AttractorMass, 2.0 / 5.0);
 		}
@@ -225,6 +237,26 @@ namespace Simulator::Kepler
 		d.AttractorDistance = d.positionRelativeToAttractor.magnitude();
 
 		dx3d::Vec3d h = dx3d::Vec3d::Cross(d.positionRelativeToAttractor, d.velocityRelativeToAttractor);
+		const auto eccentricityVector = dx3d::Vec3d::Cross(d.velocityRelativeToAttractor, h) / d.MG
+			- d.positionRelativeToAttractor / d.AttractorDistance;
+		const bool radialState = h.sqrMagnitude() <= 1e-12 * d.AttractorDistance * d.AttractorDistance
+			* d.velocityRelativeToAttractor.sqrMagnitude();
+		d.radialTrajectory = radialState;
+		d.vectorPropagation = radialState || std::abs(eccentricityVector.magnitude() - 1.0) < 1e-7;
+		if (d.vectorPropagation) {
+			d.Eccentricity = eccentricityVector.magnitude();
+			d.FocalParameter = h.sqrMagnitude() / d.MG;
+			d.OrbitNormal = h.normalized();
+			d.SemiMajorAxisBasis = eccentricityVector.normalized();
+			d.SemiMinorAxisBasis = -dx3d::Vec3d::Cross(d.OrbitNormal, d.SemiMajorAxisBasis);
+			d.PeriapsisDistance = d.FocalParameter / (1 + d.Eccentricity);
+			d.Periapsis = d.SemiMajorAxisBasis * d.PeriapsisDistance;
+			d.SemiMajorAxis = d.SemiMinorAxis = d.MeanMotion = 0;
+			d.Period = d.ApoapsisDistance = std::numeric_limits<double>::infinity();
+			d.SphereOfInfluenceRadius = 0;
+			d.visualDirty = true;
+			return;
+		}
 		d.OrbitNormal = h.normalized();
 
 		dx3d::Vec3d ecc;
@@ -387,6 +419,19 @@ namespace Simulator::Kepler
 
     inline void GetOrbitPoints(const OrbitData& d, std::vector<dx3d::Vec3d>& orbitPoints, int orbitPointsCount, const dx3d::Vec3d& gravitySourceOrigin, double maxDistance = 500.0)
     {
+        if (d.vectorPropagation) {
+            orbitPoints.clear();
+            // A radial path has no conic plane; do not draw a fabricated ellipse.
+            if (orbitPointsCount < 2 || d.radialTrajectory || d.FocalParameter <= 0 || maxDistance <= d.PeriapsisDistance) return;
+            const double limit = CalcTrueAnomalyForDistance(d, maxDistance);
+            for (int i = 0; i < orbitPointsCount; ++i) {
+                const double angle = -limit + 2*limit*i/(orbitPointsCount-1);
+                const double radius = d.FocalParameter/(1+d.Eccentricity*std::cos(angle));
+                orbitPoints.push_back(gravitySourceOrigin +
+                    (d.SemiMajorAxisBasis*std::cos(angle)-d.SemiMinorAxisBasis*std::sin(angle))*radius);
+            }
+            return;
+        }
         if (orbitPointsCount < 2)
         {
             orbitPoints.clear();

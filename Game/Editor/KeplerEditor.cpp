@@ -113,6 +113,7 @@ namespace dx3d
             }
 
             for (Entity entity : m_celestialBodies.getRawEntities()) {
+                if (!m_celestialBodies.get(entity).providesGravity) continue;
                 const std::string name = m_names.has(entity)
                     ? m_names.get(entity).name
                     : "Unnamed body";

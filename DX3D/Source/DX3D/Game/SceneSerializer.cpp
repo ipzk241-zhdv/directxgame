@@ -35,8 +35,7 @@ namespace dx3d {
 		sceneRoot["simulation"] = {
 			{"epoch", m_timeController.Epoch},
 			{"timeWarpIndex", m_timeController.GetTimeWarpIndex()},
-			{"paused", m_timeController.IsPaused()},
-			{"reversed", m_timeController.IsReversed()}
+			{"paused", m_timeController.IsPaused()}
 		};
 
 		sceneRoot["runtime"] = nlohmann::json::object();
@@ -83,7 +82,9 @@ namespace dx3d {
 				const auto& body = m_celestialBodySystem.get(e);
 				node.jsonPayload["celestialBody"] = {
 					{"mass", body.mass},
-					{"radius", body.radius}
+                    {"radius", body.radius},
+                    {"providesGravity", body.providesGravity},
+                    {"systemRoot", body.systemRoot}
 				};
 			}
 
@@ -120,6 +121,7 @@ namespace dx3d {
 					{"orbitCompressionRatio", orbit.OrbitCompressionRatio},
 					{"orbitNormalDotEclipticNormal", orbit.OrbitNormalDotEclipticNormal},
 					{"isFrozen", orbit.isFrozen},
+					{"automaticAttractor", orbit.attractorPolicy == Simulator::AttractorPolicy::Automatic},
 					{"freezeColor", orbit.freezeColor},
 					{"orbitColor", {orbit.orbitColor.x, orbit.orbitColor.y, orbit.orbitColor.z, orbit.orbitColor.w}}
 				};
@@ -184,10 +186,6 @@ namespace dx3d {
 			m_timeController.Epoch = simulation.value("epoch", 0.0);
 			m_timeController.SetTimeWarpByIndex(simulation.value("timeWarpIndex", 0));
 
-			const bool shouldReverse = simulation.value("reversed", false);
-			if (m_timeController.IsReversed() != shouldReverse) {
-				m_timeController.Reverse();
-			}
 			m_timeController.SetPaused(simulation.value("paused", false));
 		}
 
@@ -234,7 +232,9 @@ namespace dx3d {
 				const auto& jBody = jEnt["celestialBody"];
 				m_celestialBodySystem.add(liveEntity, CelestialBodyComponent{
 					jBody.value("mass", 1.0),
-					jBody.value("radius", 1.0)
+					jBody.value("radius", 1.0),
+					jBody.value("providesGravity", true),
+					jBody.value("systemRoot", false)
 				});
 			}
 		}
@@ -303,6 +303,8 @@ namespace dx3d {
 			loadedOrbit.OrbitNormalDotEclipticNormal = getDouble(jOrb, "orbitNormalDotEclipticNormal");
 
 			loadedOrbit.isFrozen = jOrb.value("isFrozen", false);
+			loadedOrbit.attractorPolicy = jOrb.value("automaticAttractor", false)
+				? Simulator::AttractorPolicy::Automatic : Simulator::AttractorPolicy::Manual;
 			loadedOrbit.freezeColor = jOrb.value("freezeColor", false);
 
 			if (jOrb.contains("orbitColor") && jOrb["orbitColor"].is_array()) {

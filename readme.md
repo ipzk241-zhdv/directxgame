@@ -2,10 +2,31 @@
 
 ## 🚀 Simulator Goals
 
-- [⏳] **Sphere of Influence System** — choose the active gravitational attractor and handle transitions between bodies.
+- [✅] **Initial Sphere of Influence System** — derived radii, translucent debug spheres, and forward-time automatic attractor switching with state-vector conversion. Numerical edge cases and large-scene optimization remain follow-up work.
 - [⏳] **Physics & Collisions** — add collision detection and define gameplay/simulation responses for impacts.
 - [⏳] **Maneuver Nodes & Trajectory Prediction** — calculate the resulting orbit when thrust is applied at a chosen position and time, in the style of Kerbal Space Program.
 - [⏳] **Visual Presentation** — improve planet models, shaders, lighting, the Sun, visual effects, and the overall appearance of the simulation.
+
+## Orbital simulation milestone
+
+The simulation uses two-body patched conics. Manual bodies keep their assigned
+attractor while continuing to orbit; Automatic travellers switch at moving SOI
+boundaries. Gravity sources remain Manual. To enable automatic travel, designate
+one parentless gravity source as the system root, then disable **Eligible gravity
+source** on the traveller and select **Automatic** in its Inspector.
+
+Transitions preserve world position and velocity. Adaptive stepping limits
+achieved time warp when its work budget is exhausted; the epoch advances only by
+completed simulation time. Reverse time is no longer supported. The `PhysicsModel`
+session interface exposes world-space states rather than orbital elements, leaving
+room for a future N-body solver, which is not implemented yet. An isolated
+prediction backend uses the same patched-conic kernel as live simulation and is
+regression-tested against it; prediction rendering is still pending.
+
+F8 loads a separate paused encounter demo (save current work first); SOI Debug
+shows transitions and failures. F7 restores `default_scene.json`, F6 loads
+quicksave, and F5 saves quicksave. Startup still uses the default scene.
+See [orbital regression checks and known limits](Tests/README.md).
 
 ## 🧱 Core Systems
 

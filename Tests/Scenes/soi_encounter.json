@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "simulation": {"epoch": 0, "timeWarpIndex": 0, "paused": true},
+  "runtime": {"entities": [
+    {"fileId": 0, "hasOrbit": true,
+     "transform": {"position": [0,0,0], "scale": [3,3,3]},
+     "celestialBody": {"mass": 10000, "radius": 3, "providesGravity": true, "systemRoot": true},
+     "orbit": {"gravConst": 1, "bodyMass": 10000, "parentFileId": 4294967295,
+       "positionRelativeToAttractor": [0,0,0], "absoluteWorldPosition": [0,0,0], "orbitalVelocity": [0,0,0], "isFrozen": true}},
+    {"fileId": 1, "hasOrbit": true,
+     "transform": {"position": [100,0,0], "scale": [1,1,1]},
+     "celestialBody": {"mass": 10, "radius": 1, "providesGravity": true},
+     "orbit": {"gravConst": 1, "bodyMass": 10, "attractorMass": 10000, "parentFileId": 0,
+       "positionRelativeToAttractor": [100,0,0], "absoluteWorldPosition": [100,0,0], "orbitalVelocity": [0,0,10]}},
+    {"fileId": 2, "hasOrbit": true,
+     "transform": {"position": [80,0,3], "scale": [0.4,0.4,0.4]},
+     "celestialBody": {"mass": 0.001, "radius": 0.4, "providesGravity": false},
+     "orbit": {"gravConst": 1, "bodyMass": 0.001, "attractorMass": 10000, "parentFileId": 0,
+       "positionRelativeToAttractor": [80,0,3], "absoluteWorldPosition": [80,0,3], "orbitalVelocity": [40,0,10],
+       "automaticAttractor": true, "freezeColor": true, "orbitColor": [1,0.85,0.1,1]}}
+  ]},
+  "editor": {"objects": [
+    {"fileId": 0, "name": "Encounter Sun", "modelName": "sphere.obj"},
+    {"fileId": 1, "name": "Encounter Planet", "modelName": "sphere.obj"},
+    {"fileId": 2, "name": "Test Traveller", "modelName": "sphere.obj"}
+  ]}
+}

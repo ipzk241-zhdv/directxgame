@@ -2,6 +2,7 @@
 #include <DX3D/Game/Entity.h>
 #include <Game/Kepler/OrbitData.h>
 #include <Game/Kepler/KeplerPhysics.h>
+#include <DX3D/Game/TransformSystem.h>
 #include <vector>
 #include <cassert>
 #include <cmath>
@@ -69,7 +70,80 @@ namespace dx3d {
 
         bool hasOrbit(Entity e) const {
             uint32_t entityIndex = e.getIndex();
-            return entityIndex < m_sparse.size() && m_sparse[entityIndex] != INVALID_INDEX;
+            return !e.isNull() && entityIndex < m_sparse.size() && m_sparse[entityIndex] != INVALID_INDEX
+                && m_denseEntities[m_sparse[entityIndex]] == e;
+        }
+
+        struct WorldState {
+            Vec3d position{};
+            Vec3d velocity{};
+        };
+
+        // All orbital frames share world axes. Walk the entire parent chain,
+        // including its velocities, without relying on potentially stale caches.
+        bool getWorldState(Entity entity, WorldState& state, const TransformSystem& transforms) const {
+            state = {};
+            for (size_t depth = 0; !entity.isNull(); ++depth) {
+                if (depth > m_denseData.size()) return false;
+                if (!hasOrbit(entity)) {
+                    if (!transforms.hasTransform(entity)) return false;
+                    state.position = state.position + transforms.getWorld(entity).position;
+                    return true; // Non-orbit roots are stationary in this model.
+                }
+                const auto& orbit = getOrbit(entity);
+                state.position = state.position + orbit.positionRelativeToAttractor;
+                state.velocity = state.velocity + orbit.velocityRelativeToAttractor;
+                entity = orbit.ParentEntity;
+            }
+            return true;
+        }
+
+        bool canUseAttractor(Entity entity, Entity parent) const {
+            Entity ancestor = parent;
+            for (size_t depth = 0; !ancestor.isNull(); ++depth) {
+                if (ancestor == entity || depth > m_denseData.size()) return false;
+                if (!hasOrbit(ancestor)) break;
+                ancestor = getOrbit(ancestor).ParentEntity;
+            }
+            return true;
+        }
+
+        // Commit only after validation; failed conversions leave the old orbit intact.
+        bool changeAttractor(Entity entity, Entity parent, double parentMass,
+            const TransformSystem& transforms) {
+            if (!hasOrbit(entity) || !canUseAttractor(entity, parent)) return false;
+            WorldState body, attractor;
+            if (!getWorldState(entity, body, transforms)
+                || !getWorldState(parent, attractor, transforms)) return false;
+            auto candidate = getOrbit(entity);
+            candidate.ParentEntity = parent;
+            candidate.positionRelativeToAttractor = body.position - attractor.position;
+            candidate.velocityRelativeToAttractor = body.velocity - attractor.velocity;
+            candidate.absoluteWorldPosition = body.position;
+            candidate.AttractorMass = parent.isNull() ? 0.0 : parentMass;
+            const auto finite = [](const Vec3d& v) {
+                return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+            };
+            if (!finite(candidate.positionRelativeToAttractor) || !finite(candidate.velocityRelativeToAttractor)) return false;
+            if (!parent.isNull()) {
+                if (!(parentMass > 0.0) || !std::isfinite(parentMass)
+                    || !(candidate.GravConst > 0.0) || !std::isfinite(candidate.GravConst)) return false;
+                const double r = candidate.positionRelativeToAttractor.magnitude();
+                if (!(r > 0.0)) return false;
+                Simulator::Kepler::CalculateOrbitStateFromOrbitalVectors(candidate);
+                // Radial/parabolic states are propagated directly from vectors.
+                if (!std::isfinite(candidate.Eccentricity)
+                    || !std::isfinite(candidate.MeanMotion) || !finite(candidate.SemiMajorAxisBasis)) return false;
+            } else {
+                candidate.MG = 0.0;
+                candidate.SphereOfInfluenceRadius = 0.0;
+            }
+            candidate.elementsDirty = false;
+            candidate.visualDirty = true;
+            candidate.hierarchyDirty = true;
+            getOrbit(entity) = candidate;
+            m_hierarchyDirty = true;
+            return true;
         }
 
         void markHierarchyDirty() { m_hierarchyDirty = true; }
@@ -83,11 +157,11 @@ namespace dx3d {
             }
         }
 
-        void UpdateAll(double scaledDt) {
+        void UpdateAll(double scaledDt, const TransformSystem* transforms = nullptr) {
             ResolveHierarchyIfNeeded();
             RebuildDirtyOrbits();
             AdvanceSimulation(scaledDt);
-            ResolveAbsolutePositions();
+            ResolveAbsolutePositions(transforms);
             UpdateVisualState();
         }
 
@@ -213,7 +287,7 @@ namespace dx3d {
                 return;
             }
 
-            m_parentDense.resize(m_denseData.size(), INVALID_INDEX);
+            m_parentDense.assign(m_denseData.size(), INVALID_INDEX);
 
             for (size_t i = 0; i < m_denseData.size(); ++i)
             {
@@ -285,6 +359,11 @@ namespace dx3d {
             for (size_t denseIndex : m_updateOrder)
             {
                 auto& orbit = m_denseData[denseIndex];
+                if (orbit.ParentEntity.isNull()) {
+                    orbit.SphereOfInfluenceRadius = 0.0;
+                    orbit.elementsDirty = false;
+                    continue;
+                }
                 if (!orbit.elementsDirty)
                 {
                     continue;
@@ -306,17 +385,32 @@ namespace dx3d {
                     continue;
                 }
 
+                if (orbit.ParentEntity.isNull()) {
+                    orbit.positionRelativeToAttractor = orbit.positionRelativeToAttractor
+                        + orbit.velocityRelativeToAttractor * dt;
+                    continue;
+                }
+                const auto previous = orbit;
+                if (orbit.vectorPropagation) {
+                    if (!Simulator::Kepler::propagateUniversal(orbit.positionRelativeToAttractor,
+                        orbit.velocityRelativeToAttractor, orbit.MG, dt)) orbit.isFrozen = true;
+                    orbit.AttractorDistance = orbit.positionRelativeToAttractor.magnitude();
+                    continue;
+                }
                 Simulator::Kepler::UpdateOrbitAnomaliesByTime(orbit, dt);
 
-                if (std::isnan(orbit.positionRelativeToAttractor.x))
+                const auto finite = [](const Vec3d& v) {
+                    return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+                };
+                if (!finite(orbit.positionRelativeToAttractor) || !finite(orbit.velocityRelativeToAttractor))
                 {
+                    orbit = previous;
                     orbit.isFrozen = true;
-                    orbit.positionRelativeToAttractor = Vec3d(0.0, 0.0, 0.0);
                 }
             }
         }
 
-        void ResolveAbsolutePositions()
+        void ResolveAbsolutePositions(const TransformSystem* transforms)
         {
             for (size_t denseIndex : m_updateOrder)
             {
@@ -326,6 +420,10 @@ namespace dx3d {
                 if (parentDense == INVALID_INDEX)
                 {
                     orbit.absoluteWorldPosition = orbit.positionRelativeToAttractor;
+                    if (transforms && !orbit.ParentEntity.isNull() && transforms->hasTransform(orbit.ParentEntity)) {
+                        orbit.absoluteWorldPosition = transforms->getWorld(orbit.ParentEntity).position
+                            + orbit.positionRelativeToAttractor;
+                    }
                 }
                 else
                 {
@@ -343,10 +441,11 @@ namespace dx3d {
                     continue;
                 }
 
-                if (!orbit.freezeColor)
+                if (!orbit.freezeColor && !orbit.ParentEntity.isNull())
                 {
                     double currentSpeed = orbit.velocityRelativeToAttractor.magnitude();
-                    double referenceSpeed = std::sqrt(orbit.GravConst * orbit.AttractorMass / orbit.SemiMajorAxis);
+                    double referenceSpeed = std::sqrt(orbit.GravConst * orbit.AttractorMass /
+                        (orbit.vectorPropagation ? orbit.AttractorDistance : orbit.SemiMajorAxis));
                     float speedRatio = static_cast<float>(currentSpeed / referenceSpeed);
 
                     orbit.orbitColor.x = speedRatio - 0.5f;

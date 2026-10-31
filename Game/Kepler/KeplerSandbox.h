@@ -7,6 +7,7 @@
 #include <Game/Editor/UIManager.h>
 #include <Game/Kepler/TimeController.h>
 #include <Game/Kepler/OrbitSystem.h>
+#include <Game/Kepler/PatchedConicsPhysicsModel.h>
 #include <Game/Editor/KeplerEditor.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Game/SceneEntityFactory.h>
@@ -36,6 +37,9 @@ namespace dx3d
 
     private:
         Simulator::TimeController m_timeController;
+        Simulator::PatchedConicsPhysicsModel m_physicsModel;
+        Simulator::PhysicsStepResult m_lastPhysicsStep;
+        bool m_showSoi = true;
         std::unordered_map<uint32_t, Simulator::OrbitVisualizer> m_orbitVisualizers;
         Simulator::SphereOfInfluenceVisualizer m_sphereOfInfluenceVisualizer;
         std::unique_ptr<SceneEntityFactory> m_entityFactory;
