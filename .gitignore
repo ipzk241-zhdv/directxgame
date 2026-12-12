@@ -69,3 +69,6 @@ ui_*.h
 *.tlb
 *.tli
 *.tlh
+
+tmp/
+/tmp

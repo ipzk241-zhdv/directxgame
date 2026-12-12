@@ -38,7 +38,8 @@ namespace dx3d
 	enum class ShaderType
 	{
 		VertexShader = 0,
-		PixelShader
+		PixelShader,
+		GeometryShader
 	};
 
 	// Pipeline-level states deliberately stay small for now. New rendering
@@ -71,6 +72,7 @@ namespace dx3d
 		BlendMode blendMode = BlendMode::Opaque;
 		bool depthWriteEnabled = true;
 		RasterizerCullMode cullMode = RasterizerCullMode::Back;
+		const ShaderBinary* geometryShader = nullptr;
 	};
 
 	struct BinaryData

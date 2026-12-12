@@ -22,6 +22,7 @@ namespace dx3d
 		void setViewportSize(const Rect& size);
 		void drawTriangleList(unsigned int vertexCount, unsigned int startVertexLocation);
 		void setVSConstantBuffer(const ConstantBuffer& buffer, unsigned int slot);
+		void setGSConstantBuffer(const ConstantBuffer& buffer, unsigned int slot);
 		void setPSConstantBuffer(const ConstantBuffer& buffer, unsigned int slot);
 		void updateConstantBuffer(const ConstantBuffer& buffer, const void* data, size_t dataSize);
 		void setPSTexture(ID3D11ShaderResourceView* srv, unsigned int slot = 0);

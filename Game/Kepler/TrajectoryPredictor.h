@@ -7,16 +7,22 @@ namespace Simulator {
     struct TrajectorySample {
         double epoch;
         dx3d::Vec3d position, velocity;
+        dx3d::Entity referenceBody;
+        dx3d::Vec3d referencePosition{};
     };
     struct PredictionRequest {
         dx3d::Entity entity;
+        // Fixed horizon for synchronous predictors and manual jobs.
+        // Automatic jobs choose both times from the active orbit instead.
         double duration = 1.0;
         double sampleInterval = 0.1;
         size_t maxAdvanceCalls = 256;
         size_t maxSamples = 1024;
         // World-length tolerance for midpoint/chord and event deviation.
-        // Zero retains fixed-time sampling; sampleInterval remains a hard cap.
+        // Zero disables adaptive subdivision, not the mode's interval cap.
         double curveTolerance = 0.0;
+
+        bool operator==(const PredictionRequest&) const = default;
     };
     struct TrajectoryPrediction {
         std::vector<TrajectorySample> samples;
@@ -34,7 +40,7 @@ namespace Simulator {
         if (!simulation->bodyState(request.entity,initial)) {
             output.error="Prediction target has no valid world state."; return output;
         }
-        output.samples.push_back({simulation->epoch(),initial.position,initial.velocity});
+        output.samples.push_back({simulation->epoch(),initial.position,initial.velocity,initial.referenceBody,initial.referencePosition});
         double interval=request.sampleInterval;
         while (simulation->epoch()<end && output.samples.size()+2<=request.maxSamples
             && output.advanceCalls<request.maxAdvanceCalls) {
@@ -72,6 +78,12 @@ namespace Simulator {
                 output.error="Prediction target has no valid endpoint state."; return output;
             }
             double deviation=(mid.position-(first.position+last.position)*0.5).magnitude();
+            if(first.referenceBody==mid.referenceBody && mid.referenceBody==last.referenceBody) {
+                const auto a=first.position-first.referencePosition;
+                const auto b=mid.position-mid.referencePosition;
+                const auto c=last.position-last.referencePosition;
+                deviation=std::max(deviation,(b-(a+c)*0.5).magnitude());
+            }
             // Tangent change catches some inflections missed by midpoint position.
             deviation=std::max(deviation,(last.velocity-first.velocity).magnitude()*dt/8);
             for(const auto& event:events) if(event.entity==request.entity) {
@@ -81,8 +93,8 @@ namespace Simulator {
             if(!std::isfinite(deviation)) { output.error="Non-finite prediction geometry."; return output; }
             if(deviation>request.curveTolerance) { interval=dt*0.5; continue; }
             simulation=std::move(trial);
-            output.samples.push_back({middle,mid.position,mid.velocity});
-            output.samples.push_back({finish,last.position,last.velocity});
+            output.samples.push_back({middle,mid.position,mid.velocity,mid.referenceBody,mid.referencePosition});
+            output.samples.push_back({finish,last.position,last.velocity,last.referenceBody,last.referencePosition});
             output.events.insert(output.events.end(),events.begin(),events.end());
             // Grow cautiously in smooth sections, never above the temporal cap.
             interval=std::min(request.sampleInterval,dt*(deviation<request.curveTolerance*0.25 ? 2.0 : 1.0));
@@ -112,7 +124,7 @@ namespace Simulator {
                 output.error = "Prediction target has no valid world state.";
                 return false;
             }
-            output.samples.push_back({simulation->epoch(), state.position, state.velocity});
+            output.samples.push_back({simulation->epoch(), state.position, state.velocity,state.referenceBody,state.referencePosition});
             return true;
         };
         if (!sample()) return output;

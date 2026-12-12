@@ -37,6 +37,8 @@ namespace dx3d
 				DispatchMessage(&msg);
 			}
 
+			// Do not dispatch input or render one last frame after WM_QUIT.
+			if (!m_isRunning) break;
 			dx3d::InputSystem::get()->update();
 
 			// Compute delta time

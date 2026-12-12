@@ -167,6 +167,7 @@ namespace dx3d {
 			sceneRoot["editor"]["objects"].push_back(jObj);
 		}
 
+		if(m_plan) sceneRoot["maneuvers"]=Simulator::saveManeuvers(m_plan->nodes,sceneIds);
 		std::ofstream outFile(filepath);
 		if (!outFile.is_open()) return false;
 		outFile << sceneRoot.dump(4);
@@ -181,6 +182,14 @@ namespace dx3d {
 		inFile >> sceneRoot;
 
 		int version = sceneRoot.value("version", 1);
+		// Validate plan references before destroying the currently loaded scene.
+		if(sceneRoot.contains("maneuvers")) {
+			std::unordered_map<uint32_t,Entity> validTargets;
+			for(const auto& entity:sceneRoot["runtime"]["entities"])
+				if(entity.value("hasOrbit",false)) { const auto id=entity.at("fileId").get<uint32_t>(); validTargets.emplace(id,Entity(id)); }
+			std::vector<Simulator::ManeuverNode> validated;
+			if(!Simulator::loadManeuvers(sceneRoot["maneuvers"],validTargets,validated)) return false;
+		}
 		if (version >= 3 && sceneRoot.contains("simulation")) {
 			const auto& simulation = sceneRoot["simulation"];
 			m_timeController.Epoch = simulation.value("epoch", 0.0);
@@ -403,6 +412,11 @@ namespace dx3d {
 			}
 		}
 
+		if(m_plan) {
+			*m_plan={};
+			if(sceneRoot.contains("maneuvers")) Simulator::loadManeuvers(sceneRoot["maneuvers"],fileToRuntimeMap,m_plan->nodes);
+			if(!m_plan->nodes.empty()) { m_timeController.SetPaused(true); m_plan->message="Loaded disarmed. Review and arm explicitly."; }
+		}
 		return true;
 	}
 

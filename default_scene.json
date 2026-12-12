@@ -460,6 +460,12 @@
                 }
             },
             {
+                "celestialBody": {
+                    "mass": 1000000.0,
+                    "providesGravity": true,
+                    "radius": 1.0,
+                    "systemRoot": true
+                },
                 "fileId": 1,
                 "hasOrbit": true,
                 "orbit": {

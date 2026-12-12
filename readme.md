@@ -4,16 +4,18 @@
 
 - [✅] **Initial Sphere of Influence System** — derived radii, translucent debug spheres, and forward-time automatic attractor switching with state-vector conversion. Numerical edge cases and large-scene optimization remain follow-up work.
 - [⏳] **Physics & Collisions** — add collision detection and define gameplay/simulation responses for impacts.
-- [⏳] **Maneuver Nodes & Trajectory Prediction** — calculate the resulting orbit when thrust is applied at a chosen position and time, in the style of Kerbal Space Program.
+- [✅] **Maneuver Nodes & Trajectory Prediction** — preview, store and execute multi-node plans with instantaneous burns and automatic prediction horizons. Continuous thrust and fuel use are future work.
 - [⏳] **Visual Presentation** — improve planet models, shaders, lighting, the Sun, visual effects, and the overall appearance of the simulation.
 
 ## Orbital simulation milestone
 
 The simulation uses two-body patched conics. Manual bodies keep their assigned
 attractor while continuing to orbit; Automatic travellers switch at moving SOI
-boundaries. Gravity sources remain Manual. To enable automatic travel, designate
-one parentless gravity source as the system root, then disable **Eligible gravity
-source** on the traveller and select **Automatic** in its Inspector.
+boundaries. Gravity sources remain Manual. In the default scene the Sun is the
+system root: outside all local spheres, it is the fallback attractor. It has no
+parent orbit and therefore no finite SOI sphere to draw. To enable automatic travel,
+disable **Eligible gravity source** on the traveller and select **Automatic** in its Inspector.
+Other scenes need exactly one parentless gravity source designated as root.
 
 Transitions preserve world position and velocity. Adaptive stepping limits
 achieved time warp when its work budget is exhausted; the epoch advances only by
@@ -22,13 +24,59 @@ session interface exposes world-space states rather than orbital elements, leavi
 room for a future N-body solver, which is not implemented yet. An isolated
 prediction backend uses the same patched-conic kernel as live simulation and is
 regression-tested against it. While paused, select a traveller and use **Predict
-selected trajectory** in SOI Debug to draw its segmented world-space path and list
+selected trajectory** in SOI Debug to draw its body-relative orbital patches and list
 upcoming attractor changes. Partial results are labeled; resuming or changing
-physics inputs clears the preview. Cyan/orange/violet segments meet at exact
-transition positions, marked by white crosses. **Curve tolerance** controls
+physics inputs clears the preview. Cyan/orange/violet segments are anchored around
+their attracting bodies at the current scene positions. Paired white transition
+markers share an event time, but patches in different frames need not connect.
+
+**Automatic prediction horizon** is on by default. The predictor checks for two
+returns to the same position and velocity relative to the same body, drawing just
+one clickable lap. An encounter or burn restarts the check. The maneuver preview
+looks ahead to later stored burns for this traveller before declaring a repeat.
+Open paths get a finite preview. Two returns cannot rule out a later encounter:
+turn off automatic horizon to set a specific duration or inspect more revolutions.
+
+**Curve tolerance** controls
 adaptive sampling detail (zero selects fixed-time sampling); solver-call and
 sample budgets keep predictions bounded. Numbered encounter labels show the
 destination and time from prediction start; marker size and labels are adjustable.
+
+**Preview maneuver draft** adds an absolute future node epoch and prograde/normal/
+radial-out velocity changes. The original path remains visible; a yellow node and
+magenta post-burn path show the alternative. Bound orbits also get a dashed full
+ellipse outline (not a promise of remaining inside the SOI). Directions use the attractor-relative
+frame at node time. After a successful preview, **Arm maneuver** explicitly
+schedules one instantaneous live burn on resume. Time-warp steps split at the node
+epoch; **Cancel armed maneuver** prevents execution. Scene loading clears the
+single-burn schedule. Continuous thrust and fuel consumption are not implemented yet.
+
+**Store / update draft in plan** commits the draft to a multi-node list for F5/F6
+save/load. Select a stored node to edit it, or use **New draft** to add another.
+Later-node previews include earlier stored burns; the magenta path also includes
+later stored burns for that traveller. The colored baseline remains no-burn.
+Use **Arm stored plan (all bodies)** to execute the stored sequence in epoch order,
+or select a reached stored node using its **M-numbered viewport ring** while editing.
+Only the active draft has direction handles. Ring selection reloads stored values,
+so store draft edits before switching nodes. Use **Disarm plan**
+to retain its remaining nodes without executing them. Executed
+nodes are removed so saving midway cannot replay them. Loading remaps scene-local
+target IDs, disarms the plan and pauses scenes containing nodes. Unsaved draft edits
+are not part of the plan: store them before saving or arming. F7/startup still use
+the protected default scene, not quicksave.
+
+Enable **Edit node in viewport** after prediction to click an arc and place/move
+the node, then drag its P/N/R direction handles. The preview updates during dragging
+and numeric maneuver edits (up to 60 requests/sec), with a final refresh on release;
+numeric controls remain available. Cancel an armed node before viewport editing.
+Prediction work is spread across frames with an adjustable soft solver budget
+(default 0.5 ms/frame), reusing the
+pre-burn state for delta-v edits. Individual solver calls can exceed this target;
+it is not a guaranteed frame rate. Zoom-aware drawing tolerance adapts sampling to
+scene scale, and manual mode offers a one-orbit preset for bound orbits. The panel
+shows solver timing, ongoing work and exhausted budgets. A validated node can be
+armed before its entire forecast finishes; partial forecasts explicitly warn that
+later encounters may be unknown. Physics/settings errors still block arming.
 
 F8 loads a separate paused encounter demo (save current work first); SOI Debug
 shows transitions and failures. F7 restores `default_scene.json`, F6 loads

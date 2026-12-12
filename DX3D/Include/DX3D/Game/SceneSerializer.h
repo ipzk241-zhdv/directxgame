@@ -8,6 +8,7 @@
 #include <DX3D/Game/CoreComponents.h>
 #include <DX3D/Graphics/Importers/AssetManager.h>
 #include <unordered_map>
+#include <Game/Kepler/ManeuverPlan.h>
 
 namespace Simulator {
     class TimeController;
@@ -21,6 +22,7 @@ namespace dx3d {
 
         bool Serialize(const std::string& filepath);
         bool Deserialize(const std::string& filepath);
+        void setManeuverPlan(Simulator::ManeuverPlan& plan) { m_plan=&plan; }
 
     private:
         int CalculateSimDepth(Entity entity) const;
@@ -36,6 +38,7 @@ namespace dx3d {
         ComponentStorage<CelestialBodyComponent>& m_celestialBodySystem;
         Simulator::TimeController& m_timeController;
         AssetManager& m_assetManager;
+        Simulator::ManeuverPlan* m_plan=nullptr;
     };
 
 }

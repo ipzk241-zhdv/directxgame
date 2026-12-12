@@ -1,5 +1,6 @@
 #pragma once
 #include <Game/Kepler/PatchedConicsPhysicsModel.h>
+#include <Game/Kepler/Maneuver.h>
 
 namespace Simulator {
     // Capture is deliberately read-only. Value-owned stores have no pointers back
@@ -37,6 +38,22 @@ namespace Simulator {
             if (m_orbits.hasOrbit(entity)) {
                 const auto& orbit = m_orbits.getOrbit(entity);
                 state.respondsToGravity = !orbit.isFrozen && !orbit.ParentEntity.isNull();
+                state.referenceBody=orbit.ParentEntity;
+                dx3d::OrbitSystem::WorldState parent;
+                if(!m_orbits.getWorldState(orbit.ParentEntity,parent,m_transforms)) return false;
+                state.referencePosition=parent.position;
+                state.referenceVelocity=parent.velocity;
+                if (state.respondsToGravity) {
+                    // An inspector edit may have invalidated the cached elements
+                    // since the last live update. Never use the old period then.
+                    if (orbit.elementsDirty) {
+                        auto updated = orbit;
+                        Kepler::CalculateOrbitStateFromOrbitalVectors(updated);
+                        state.orbitalPeriod = repeatPeriod(updated);
+                    } else {
+                        state.orbitalPeriod = repeatPeriod(orbit);
+                    }
+                }
             }
             const auto& bodyEntities = m_bodies.getRawEntities();
             if (std::find(bodyEntities.begin(), bodyEntities.end(), entity) != bodyEntities.end()) {
@@ -57,7 +74,23 @@ namespace Simulator {
             m_epoch += result.advanced;
             return result;
         }
+        bool relativeState(dx3d::Entity entity, dx3d::OrbitSystem::WorldState& state) const {
+            if (!m_orbits.hasOrbit(entity) || m_orbits.getOrbit(entity).ParentEntity.isNull()) return false;
+            const auto& orbit=m_orbits.getOrbit(entity);
+            state={orbit.positionRelativeToAttractor,orbit.velocityRelativeToAttractor};
+            return true;
+        }
+        const OrbitData& orbitState(dx3d::Entity entity) const { return m_orbits.getOrbit(entity); }
+        std::string applyImpulse(dx3d::Entity entity, const dx3d::Vec3d& deltaVelocity) override {
+            return applyWorldImpulse(m_orbits,m_transforms,m_bodies,entity,deltaVelocity);
+        }
     private:
+        static double repeatPeriod(const OrbitData& orbit) {
+            if (orbit.vectorPropagation || orbit.radialTrajectory || !(orbit.Eccentricity < 1.0)
+                || !std::isfinite(orbit.Period) || orbit.Period <= 0.0) return 0.0;
+            return orbit.Period;
+        }
+
         dx3d::OrbitSystem m_orbits;
         dx3d::TransformSystem m_transforms;
         dx3d::ComponentStorage<dx3d::CelestialBodyComponent> m_bodies;

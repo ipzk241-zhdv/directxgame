@@ -144,6 +144,12 @@
     <ClCompile Include="Game\Editor\KeplerEditor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Editor\ManeuverEditor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Editor\TrajectoryViewport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="DX3D\Source\DX3D\Game\SceneSerializer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -377,6 +383,15 @@
     <ClInclude Include="Game\Editor\KeplerEditor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Editor\ManeuverDraft.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Editor\ManeuverEditor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Editor\TrajectoryViewport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="DX3D\Include\DX3D\Game\TransformSystem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -428,6 +443,15 @@
     <ClInclude Include="Game\Kepler\TrajectoryGeometry.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Kepler\ManeuverPreview.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\Maneuver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\ManeuverExecution.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Kepler\UniversalKepler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -435,6 +459,18 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Kepler\TrajectoryPredictor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\PredictionJob.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\PredictionSession.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\PredictionHorizon.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\ManeuverPlan.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Kepler\PatchedConicsPhysicsModel.h">

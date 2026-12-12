@@ -99,7 +99,7 @@ namespace dx3d
 		// transparent debug volumes blend over distant objects while the depth
 		// buffer still hides portions behind nearer opaque surfaces.
 		if (onDrawDebug) {
-			m_deviceContext->setGraphicsPipelineState(*m_linePipeline);
+			beginLineDebugPass(*m_deviceContext);
 			onDrawDebug(*m_deviceContext, view, proj);
 		}
 
@@ -196,9 +196,14 @@ namespace dx3d
 		context.setGraphicsPipelineState(*m_sphereOfInfluencePipeline);
 	}
 
-	void GraphicsEngine::beginLineDebugPass(DeviceContext& context) const
+	void GraphicsEngine::beginLineDebugPass(DeviceContext& context, float pixelWidth) const
 	{
 		context.setGraphicsPipelineState(*m_linePipeline);
+		D3D11_VIEWPORT viewport{}; UINT count=1;
+		context.getD3D11Context()->RSGetViewports(&count,&viewport);
+		const DirectX::XMFLOAT4 style(viewport.Width>0 ? viewport.Width : 1,viewport.Height>0 ? viewport.Height : 1,pixelWidth,0);
+		context.updateConstantBuffer(*m_lineStyle,&style,sizeof(style));
+		context.setGSConstantBuffer(*m_lineStyle,1);
 	}
 
 	void GraphicsEngine::compileShaders()
@@ -227,7 +232,13 @@ namespace dx3d
 		auto lineVs = device.compileShader({ "Line.hlsl", lineShaderSourceCode, lineShaderSize, "VSMain", ShaderType::VertexShader });
 		auto linePs = device.compileShader({ "Line.hlsl", lineShaderSourceCode, lineShaderSize, "PSMain", ShaderType::PixelShader });
 		auto lineVsSig = device.createVertexShaderSignature({ lineVs });
-		m_linePipeline = device.createGraphicsPipelineState({ *lineVsSig, *linePs });
+		auto lineGs=device.compileShader({"Line.hlsl",lineShaderSourceCode,lineShaderSize,"GSMain",ShaderType::GeometryShader});
+		GraphicsPipelineStateDesc lineDesc{*lineVsSig,*linePs};
+		lineDesc.geometryShader=lineGs.get();
+		lineDesc.depthWriteEnabled=false; // Debug lines layer by draw order, but opaque bodies still occlude them.
+		lineDesc.cullMode=RasterizerCullMode::None;
+		m_linePipeline = device.createGraphicsPipelineState(lineDesc);
+		m_lineStyle=device.createConstantBuffer({nullptr,sizeof(DirectX::XMFLOAT4)});
 
 		const std::string soiShaderFileData = loadFileText("DX3D/Assets/Shaders/SphereOfInfluence.hlsl");
 		auto soiVs = device.compileShader({ "SphereOfInfluence.hlsl", soiShaderFileData.c_str(), soiShaderFileData.size(), "VSMain", ShaderType::VertexShader });

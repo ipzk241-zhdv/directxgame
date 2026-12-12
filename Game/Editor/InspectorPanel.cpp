@@ -211,7 +211,10 @@ namespace dx3d
                         ImGui::TextWrapped("State-vector propagation (radial/near-parabolic). Conventional axis/period values are unavailable; radial paths have no conic line.");
                     else ImGui::Text("Semi-Major Axis: %.2f", orbit.SemiMajorAxis);
                     ImGui::Text("Period: %.2f Days", orbit.Period);
-                    ImGui::Text("SOI Radius: %.2f", orbit.SphereOfInfluenceRadius);
+                    if (m_celestialBodies.has(m_selectedEntity) && m_celestialBodies.get(m_selectedEntity).systemRoot)
+                        ImGui::TextWrapped("SOI: system root. Outside local spheres, automatic travellers use this body. No outer sphere is drawn.");
+                    else
+                        ImGui::Text("SOI Radius: %.2f", orbit.SphereOfInfluenceRadius);
 
                     ImGui::Separator();
                     ImGui::TextDisabled("Rendering");

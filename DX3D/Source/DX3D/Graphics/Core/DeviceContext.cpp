@@ -47,6 +47,7 @@ namespace dx3d
 		m_context->IASetInputLayout(pipeline.m_layout.Get());
 		m_context->VSSetShader(pipeline.m_vs.Get(), nullptr, 0);
 		m_context->PSSetShader(pipeline.m_ps.Get(), nullptr, 0);
+		m_context->GSSetShader(pipeline.m_gs.Get(), nullptr, 0);
 		const float blendFactor[4] = { 0.f, 0.f, 0.f, 0.f };
 		m_context->OMSetBlendState(pipeline.m_blendState.Get(), blendFactor, 0xffffffff);
 		m_context->OMSetDepthStencilState(pipeline.m_depthStencilState.Get(), 0);
@@ -99,6 +100,10 @@ namespace dx3d
 	{
 		ID3D11Buffer* b = buffer.m_buffer.Get();
 		m_context->VSSetConstantBuffers(slot, 1, &b);
+	}
+	void DeviceContext::setGSConstantBuffer(const ConstantBuffer& buffer, unsigned int slot) {
+		ID3D11Buffer* b=buffer.m_buffer.Get();
+		m_context->GSSetConstantBuffers(slot,1,&b);
 	}
 
 	void DeviceContext::setPSConstantBuffer(const ConstantBuffer& buffer, unsigned int slot)

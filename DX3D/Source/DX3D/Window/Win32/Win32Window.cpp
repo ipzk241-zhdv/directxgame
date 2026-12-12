@@ -152,5 +152,8 @@ void dx3d::Window::onResize(int width, int height)
 
 dx3d::Window::~Window()
 {
+	// The derived Display has already been destroyed. Native teardown messages
+	// must not dispatch virtual callbacks through its former object pointer.
+	SetWindowLongPtr(static_cast<HWND>(m_handle), GWLP_USERDATA, 0);
 	DestroyWindow(static_cast<HWND>(m_handle));
 }

@@ -20,11 +20,8 @@ namespace dx3d
 
 	InputSystem::~InputSystem()
 	{
-		if (m_system)
-		{
-			delete m_system;
-			m_system = nullptr;
-		}
+		// Never delete the singleton from its own destructor (recursive delete).
+		if (m_system == this) m_system = nullptr;
 	}
 
 	void InputSystem::addListener(InputListener* listener)

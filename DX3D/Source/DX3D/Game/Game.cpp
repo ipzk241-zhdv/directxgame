@@ -54,6 +54,10 @@ namespace dx3d
 	{
 		JobSystem::Shutdown();
 		InputSystem::get()->removeListener(this);
+		InputSystem::get()->removeListener(m_camera.get());
+		// Window destruction may dispatch messages: detach callbacks before any
+		// camera/editor members they refer to are destroyed.
+		if (m_display) m_display->onWindowResized = {};
 		DX3D_LOG_INFO("Game is shutting down.");
 	}
 

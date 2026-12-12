@@ -148,6 +148,8 @@
     <ClCompile Include="DX3D\Source\DX3D\Core\JobSystem.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Game\SceneSerializer.cpp" />
     <ClCompile Include="Game\Editor\KeplerEditor.cpp" />
+    <ClCompile Include="Game\Editor\ManeuverEditor.cpp" />
+    <ClCompile Include="Game\Editor\TrajectoryViewport.cpp" />
     <ClCompile Include="Game\Editor\AssetBrowserPanel.cpp" />
     <ClCompile Include="Game\Editor\HierarchyPanel.cpp" />
     <ClCompile Include="Game\Editor\InspectorPanel.cpp" />
@@ -209,6 +211,9 @@
     <ClInclude Include="DX3D\Source\ThirdParty\json\json.hpp" />
     <ClInclude Include="DX3D\Include\DX3D\Game\ComponentStorage.h" />
     <ClInclude Include="Game\Editor\KeplerEditor.h" />
+    <ClInclude Include="Game\Editor\ManeuverDraft.h" />
+    <ClInclude Include="Game\Editor\ManeuverEditor.h" />
+    <ClInclude Include="Game\Editor\TrajectoryViewport.h" />
     <ClInclude Include="Game\Editor\AssetBrowserPanel.h" />
     <ClInclude Include="Game\Editor\HierarchyPanel.h" />
     <ClInclude Include="Game\Editor\InspectorPanel.h" />
@@ -287,7 +292,14 @@
     <ClInclude Include="Game\Kepler\UniversalKepler.h" />
     <ClInclude Include="Game\Kepler\PatchedConicsSimulation.h" />
     <ClInclude Include="Game\Kepler\TrajectoryPredictor.h" />
+    <ClInclude Include="Game\Kepler\PredictionJob.h" />
+    <ClInclude Include="Game\Kepler\PredictionSession.h" />
+    <ClInclude Include="Game\Kepler\PredictionHorizon.h" />
+    <ClInclude Include="Game\Kepler\ManeuverPlan.h" />
     <ClInclude Include="Game\Kepler\TrajectoryGeometry.h" />
+    <ClInclude Include="Game\Kepler\ManeuverPreview.h" />
+    <ClInclude Include="Game\Kepler\Maneuver.h" />
+    <ClInclude Include="Game\Kepler\ManeuverExecution.h" />
     <ClInclude Include="Game\Kepler\PatchedConicsPhysicsModel.h" />
   </ItemGroup>
   <ItemGroup>

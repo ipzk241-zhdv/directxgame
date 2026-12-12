@@ -26,6 +26,11 @@ namespace dx3d
 
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateVertexShader(vs.data, vs.dataSize, nullptr, &m_vs), "CreateVertexShader failed.");
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreatePixelShader(ps.data, ps.dataSize, nullptr, &m_ps), "CreatePixelShader failed.");
+		if(desc.geometryShader) {
+			if(desc.geometryShader->getType()!=ShaderType::GeometryShader) DX3D_LOG_THROW_ERROR("Invalid geometry shader binary.");
+			const auto gs=desc.geometryShader->getData();
+			DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateGeometryShader(gs.data,gs.dataSize,nullptr,&m_gs),"CreateGeometryShader failed.");
+		}
 
 		D3D11_DEPTH_STENCIL_DESC dsDesc{};
 		dsDesc.DepthEnable = TRUE;

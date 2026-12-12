@@ -30,7 +30,7 @@ namespace dx3d
         RenderSystem& getRenderSystem() const noexcept { return *m_renderSystem; }
 
         void beginSphereOfInfluenceDebugPass(DeviceContext& context) const;
-        void beginLineDebugPass(DeviceContext& context) const;
+        void beginLineDebugPass(DeviceContext& context, float pixelWidth = 2.0f) const;
 
         void render(RuntimeWorld& world, Camera& camera, SwapChain& swapChain,
             const std::function<void()>& onGUI,
@@ -52,6 +52,7 @@ namespace dx3d
         GraphicsPipelineStatePtr m_instancedPipeline{};
         std::shared_ptr<InstanceBuffer> m_instanceBuffer{};
         std::shared_ptr<dx3d::GraphicsPipelineState> m_linePipeline;
+        ConstantBufferPtr m_lineStyle;
         std::shared_ptr<dx3d::GraphicsPipelineState> m_sphereOfInfluencePipeline;
         std::unique_ptr<RenderSystem> m_renderSystem;
         std::vector<DeviceContextPtr> m_deferredContexts;
