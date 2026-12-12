@@ -1,5 +1,6 @@
 #pragma once
 #include <DX3D/Core/Base.h>
+#include <DX3D/Core/FramePacing.h>
 #include <DX3D/Core/Core.h>
 #include <DX3D/InputSystem/InputListener.h>
 #include <DX3D/InputSystem/Camera.h>
@@ -39,6 +40,8 @@ namespace dx3d
         std::shared_ptr<AssetManager> m_assets;
 
         bool m_isRunning{ true };
+        FramePacing m_framePacing;
+        FrameHistory m_frameHistory;
 
     private:
         void onInternalUpdate();

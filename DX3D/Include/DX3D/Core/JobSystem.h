@@ -1,5 +1,6 @@
 #pragma once
 #include <functional>
+#include <cstdint>
 #include <atomic>
 
 namespace dx3d
@@ -14,7 +15,7 @@ namespace dx3d
     {
         void Initialize();
         void Execute(const std::function<void()>& job);
-        void Dispatch(uint32_t itemCount, uint32_t groupSize, const std::function<void(class JobDispatchArgs)>& task);
+        void Dispatch(uint32_t itemCount, uint32_t groupSize, const std::function<void(JobDispatchArgs)>& task);
         bool IsBusy();
         void Wait();
 

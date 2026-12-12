@@ -243,108 +243,77 @@ namespace dx3d
 
     void KeplerEditor::handleViewportDragAndDrop()
     {
-        bool isHoveringDropTarget = false;
-
-        if (const ImGuiPayload* activePayload = ImGui::GetDragDropPayload())
-        {
-            if (activePayload->IsDataType("DND_ASSET_MODEL"))
-            {
-                ImGuiViewport* viewport = ImGui::GetMainViewport();
-                ImGui::SetNextWindowPos(viewport->WorkPos);
-                ImGui::SetNextWindowSize(viewport->WorkSize);
-                ImGui::SetNextWindowBgAlpha(0.0f);
-
-                ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-                    ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
-                    ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
-                    ImGuiWindowFlags_NoBackground;
-
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-                ImGui::Begin("ViewportDropTarget", nullptr, window_flags);
-                ImGui::PopStyleVar();
-
-                ImGui::Dummy(ImGui::GetContentRegionAvail());
-
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("DND_ASSET_MODEL", ImGuiDragDropFlags_AcceptBeforeDelivery))
-                    {
-                        isHoveringDropTarget = true;
-                        m_isDraggingAsset = true;
-
-                        const char* modelName = (const char*)payload->Data;
-                        std::string assetStr(modelName);
-
-                        ImVec2 mousePos = ImGui::GetMousePos();
-                        int width = m_display->getClientWidth();
-                        int height = m_display->getClientHeight();
-
-                        DirectX::XMVECTOR rayDir;
-                        Vec3d rayOrigin;
-                        m_camera.screenPointToRay(mousePos.x, mousePos.y, width, height, rayOrigin, rayDir);
-
-                        float hitDistance = -1.0f;
-                        const Entity hitEntity = EntityPicker::pickEntity(
-                            m_transforms,
-                            m_renderables,
-                            rayOrigin,
-                            rayDir,
-                            m_camera.getPosition(),
-                            &hitDistance);
-
-                        float scaleSize = 30.0f;
-                        DirectX::XMVECTOR relativeOffset;
-
-                        if (!hitEntity.isNull() && hitDistance > 0.0f) {
-                            float backStepOffset = scaleSize * 0.5f;
-                            relativeOffset = DirectX::XMVectorScale(rayDir, hitDistance - backStepOffset);
-                        }
-                        else {
-                            relativeOffset = DirectX::XMVectorScale(rayDir, 400.0f);
-                        }
-
-                        dx3d::Vec3d camPos = m_camera.getPosition();
-                        dx3d::Vec3d finalAbsolutePos(
-                            camPos.x + DirectX::XMVectorGetX(relativeOffset),
-                            camPos.y + DirectX::XMVectorGetY(relativeOffset),
-                            camPos.z + DirectX::XMVectorGetZ(relativeOffset)
-                        );
-
-                        if (!m_dragPreviewModel) {
-                            m_dragPreviewModel = m_assets.getModel(assetStr);
-                            m_dragPreviewTransform.setScale(DirectX::XMFLOAT3(scaleSize, scaleSize, scaleSize));
-
-                            GraphicsDevice& gd = m_graphicsEngine.getGraphicsDevice();
-                            m_dragPreviewConstantBuffer = gd.createConstantBuffer({ nullptr, sizeof(DirectX::XMFLOAT4X4) * 3 });
-                        }
-                        m_dragPreviewTransform.setPosition(finalAbsolutePos);
-
-                        if (payload->IsDelivery())
-                        {
-                            std::string entityName = assetStr.substr(0, assetStr.find_last_of('.'));
-                            Transform transform;
-                            transform.setScale(DirectX::XMFLOAT3(scaleSize, scaleSize, scaleSize));
-                            transform.setPosition(finalAbsolutePos);
-                            m_entityFactory.createRenderableEntity(entityName, assetStr, m_dragPreviewModel, transform);
-
-                            DX3D_LOG_INFO("Spawned {} at ({:.2f}, {:.2f}, {:.2f})", entityName, finalAbsolutePos.x, finalAbsolutePos.y, finalAbsolutePos.z);
-
-                            m_dragPreviewModel = nullptr;
-                            m_dragPreviewConstantBuffer = nullptr;
-                            m_isDraggingAsset = false;
-                        }
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-                ImGui::End();
-            }
+        constexpr auto modelPayload = "DND_ASSET_MODEL";
+        const auto* active = ImGui::GetDragDropPayload();
+        if (!active || !active->IsDataType(modelPayload)) {
+            clearDropPreview();
+            return;
         }
 
-        if (!isHoveringDropTarget && m_isDraggingAsset) {
-            m_dragPreviewModel = nullptr;
-            m_dragPreviewConstantBuffer = nullptr;
-            m_isDraggingAsset = false;
+        const auto* viewport = ImGui::GetMainViewport();
+        ImGui::SetNextWindowPos(viewport->WorkPos);
+        ImGui::SetNextWindowSize(viewport->WorkSize);
+        ImGui::SetNextWindowBgAlpha(0.0f);
+        constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse
+            | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus
+            | ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::Begin("ViewportDropTarget", nullptr, flags);
+        ImGui::PopStyleVar();
+        ImGui::Dummy(ImGui::GetContentRegionAvail());
+
+        const ImGuiPayload* accepted = nullptr;
+        if (ImGui::BeginDragDropTarget()) {
+            accepted = ImGui::AcceptDragDropPayload(modelPayload, ImGuiDragDropFlags_AcceptBeforeDelivery);
+            if (accepted) previewDroppedModel(static_cast<const char*>(accepted->Data), accepted->IsDelivery());
+            ImGui::EndDragDropTarget();
         }
+        ImGui::End();
+        if (!accepted) clearDropPreview();
+    }
+
+    Vec3d KeplerEditor::modelDropPosition(float scale) const
+    {
+        const auto mouse = ImGui::GetMousePos();
+        DirectX::XMVECTOR direction;
+        Vec3d origin;
+        m_camera.screenPointToRay(static_cast<int>(mouse.x), static_cast<int>(mouse.y),
+            m_display->getClientWidth(), m_display->getClientHeight(), origin, direction);
+
+        float distance = -1;
+        const auto hit = EntityPicker::pickEntity(m_transforms, m_renderables, origin,
+            direction, m_camera.getPosition(), &distance);
+        // Keep the preview just in front of the hit, or at a fixed depth in empty space.
+        const float depth = !hit.isNull() && distance > 0 ? distance - scale * 0.5f : 400.0f;
+        const auto offset = DirectX::XMVectorScale(direction, depth);
+        return m_camera.getPosition() + Vec3d{DirectX::XMVectorGetX(offset),
+            DirectX::XMVectorGetY(offset), DirectX::XMVectorGetZ(offset)};
+    }
+
+    void KeplerEditor::previewDroppedModel(const std::string& asset, bool delivered)
+    {
+        constexpr float scale = 30.0f;
+        const Vec3d position = modelDropPosition(scale);
+        if (!m_dragPreviewModel) {
+            m_dragPreviewModel = m_assets.getModel(asset);
+            m_dragPreviewTransform.setScale(DirectX::XMFLOAT3{scale, scale, scale});
+            auto& device = m_graphicsEngine.getGraphicsDevice();
+            m_dragPreviewConstantBuffer = device.createConstantBuffer({nullptr, sizeof(DirectX::XMFLOAT4X4) * 3});
+        }
+        m_dragPreviewTransform.setPosition(position);
+        if (!delivered) return;
+
+        const auto name = asset.substr(0, asset.find_last_of('.'));
+        m_entityFactory.createRenderableEntity(name, asset, m_dragPreviewModel, m_dragPreviewTransform);
+        DX3D_LOG_INFO("Spawned {} at ({:.2f}, {:.2f}, {:.2f})", name, position.x, position.y, position.z);
+        clearDropPreview();
+    }
+
+    void KeplerEditor::clearDropPreview()
+    {
+        m_dragPreviewModel.reset();
+        m_dragPreviewConstantBuffer.reset();
     }
 
     void KeplerEditor::onDrawDebug(DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj)
@@ -358,15 +327,18 @@ namespace dx3d
                 m_camera.getPosition());
         }
 
-        if (m_dragPreviewModel && m_dragPreviewConstantBuffer && m_isDraggingAsset)
+        if (m_dragPreviewModel && m_dragPreviewConstantBuffer)
         {
             DirectX::XMFLOAT4X4 worldMatrix = m_dragPreviewTransform.getWorldMatrixRelative(m_camera.getPosition());
-            m_graphicsEngine.getRenderSystem().drawModel(
+            auto& renderer = m_graphicsEngine.getRenderSystem();
+            renderer.beginModelPass(ctx);
+            renderer.drawModel(
                 ctx,
                 *m_dragPreviewModel,
                 *m_dragPreviewConstantBuffer,
                 worldMatrix
             );
+            m_graphicsEngine.beginLineDebugPass(ctx);
         }
     }
 }

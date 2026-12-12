@@ -102,9 +102,6 @@
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Rendering\RenderSystem.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="DX3D\Source\DX3D\Graphics\Importers\ModelCache.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Rendering\LightManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -195,6 +192,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="DX3D\Include\DX3D\Math\Vec3.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DX3D\Include\DX3D\Core\FramePacing.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="DX3D\Include\DX3D\Core\Time.h">
@@ -299,9 +299,6 @@
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Rendering\RenderSystem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="DX3D\Source\DX3D\Graphics\Importers\ModelCache.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Rendering\LightManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -332,6 +329,12 @@
     <ClInclude Include="DX3D\Source\ThirdParty\ImGui\backends\imgui_impl_win32.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="DX3D\Source\DX3D\Game\SceneOrbitJson.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Kepler\KeplerAnomalies.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Kepler\KeplerPhysics.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -357,6 +360,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Editor\UIManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Editor\FramePacingPanel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Editor\HierarchyPanel.h">

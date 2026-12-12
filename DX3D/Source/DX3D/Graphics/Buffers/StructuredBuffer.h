@@ -1,6 +1,7 @@
 #pragma once
 #include <DX3D/Graphics/GraphicsResource.h>
 #include <wrl.h>
+#include <vector>
 
 namespace dx3d
 {
@@ -35,6 +36,15 @@ namespace dx3d
             DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
                 m_device.CreateShaderResourceView(m_buffer.Get(), &srvDesc, &m_srv),
                 "Failed to create SRV for StructuredBuffer");
+        }
+
+        // Full replacement on the recording context. A null box starts at offset zero.
+        template<typename T>
+        void update(ID3D11DeviceContext& context, const std::vector<T>& elements)
+        {
+            if (sizeof(T) != m_elementSize || elements.size() != m_elementCount)
+                DX3D_LOG_THROW_ERROR("Structured buffer update must match its allocation");
+            context.UpdateSubresource(m_buffer.Get(), 0, nullptr, elements.data(), 0, 0);
         }
 
         ID3D11ShaderResourceView* getSRV() const noexcept { return m_srv.Get(); }

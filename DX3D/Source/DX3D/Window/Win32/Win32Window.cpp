@@ -73,6 +73,26 @@ static LRESULT CALLBACK WindowProcedure(HWND hwnd, UINT msg, WPARAM wparam, LPAR
 			input->setKeyUp((int)wparam);
 		break;
 
+	case WM_INPUT:
+	{
+		if (input->rawMouseEnabled() && input->isMouseKeyDown(1))
+		{
+			RAWINPUT packet{};
+			UINT size = sizeof(packet);
+			const auto bytes = GetRawInputData(reinterpret_cast<HRAWINPUT>(lparam),
+				RID_INPUT, &packet, &size, sizeof(RAWINPUTHEADER));
+			if (bytes == sizeof(RAWINPUTHEADER) + sizeof(RAWMOUSE) && packet.header.dwType == RIM_TYPEMOUSE)
+			{
+				const auto& mouse = packet.data.mouse;
+				if (mouse.usFlags & MOUSE_MOVE_ABSOLUTE)
+					input->setRawMouseAvailable(false);
+				else
+					input->addRawMouseDelta(mouse.lLastX, mouse.lLastY);
+			}
+		}
+		return DefWindowProc(hwnd, msg, wparam, lparam);
+	}
+
 	case WM_MOUSEMOVE:
 		if (input->hasFocus())
 			input->setMousePosition(GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam));
@@ -141,6 +161,9 @@ dx3d::Window::Window(const WindowDesc& desc) : Base(BaseDesc{}), m_size(desc.siz
 		NULL, NULL, NULL, this);
 
 	if (!m_handle) DX3D_LOG_THROW_ERROR("CreateWindowEx failed.");
+	// Foreground mouse only. Keep legacy messages for ImGui and viewport picking.
+	const RAWINPUTDEVICE mouse{ 0x01, 0x02, 0, static_cast<HWND>(m_handle) };
+	dx3d::InputSystem::get()->setRawMouseAvailable(RegisterRawInputDevices(&mouse, 1, sizeof(mouse)) != FALSE);
 	ShowWindow(static_cast<HWND>(m_handle), SW_SHOW);
 }
 

@@ -136,6 +136,7 @@ namespace dx3d
 	{
 		ModelGPU gpuModel;
 		gpuModel.materials = data.materials;
+		gpuModel.materialGroups = data.materialGroups;
 		gpuModel.boundingBox = data.boundingBox;
 
 		auto mesh = createMesh(data.vertices, data.indices);
@@ -190,16 +191,4 @@ namespace dx3d
 		);
 		return sampler;
 	}
-
-	DeviceContextPtr GraphicsDevice::createDeferredContext()
-	{
-		ID3D11DeviceContext* deferredCtx = nullptr;
-		// no specific flags
-		m_d3dDevice->CreateDeferredContext(0, &deferredCtx);
-
-		if (!deferredCtx) return nullptr;
-
-		return std::make_shared<DeviceContext>(deferredCtx, shared_from_this());
-	}
-
 }

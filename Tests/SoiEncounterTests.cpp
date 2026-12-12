@@ -8,6 +8,7 @@
 #include <Game/Kepler/PredictionJob.h>
 #include <Game/Kepler/PredictionSession.h>
 #include <Game/Editor/ManeuverDraft.h>
+#include <DX3D/Game/SceneOrbitJson.h>
 #include <Game/Kepler/ManeuverPlan.h>
 #include <cassert>
 #include <iostream>
@@ -76,6 +77,27 @@ struct Fixture {
         assert(std::abs(epoch-total) < 1e-9);
     }
 };
+
+static void testSceneOrbitMapping() {
+    const Entity original(3, 2), restored(7, 4);
+    OrbitData orbit;
+    orbit.ParentEntity = original;
+    orbit.attractorPolicy = AttractorPolicy::Automatic;
+    orbit.MeanAnomaly = 1.25;
+    orbit.velocityRelativeToAttractor = {2, -3, 4};
+    orbit.Period = std::numeric_limits<double>::infinity();
+    orbit.orbitColor = {0.25f, 0.5f, 0.75f, 1};
+    const auto json = nlohmann::json::parse(scene_orbit::encode(orbit, {{original.id, 42}}).dump());
+    assert(json.size() == 32 && json.at("parentFileId") == 42);
+    assert(json.at("period").is_null() && json.at("meanAnomalyEpoch") == 1.25);
+    assert(json.at("orbitalVelocity").at(1) == -3);
+    const auto copy = scene_orbit::decode(json, {{42, restored}});
+    assert(copy.ParentEntity == restored && copy.Period == 0 && copy.MeanAnomaly == 1.25);
+    assert(copy.attractorPolicy == AttractorPolicy::Automatic && copy.orbitColor.z == 0.75f);
+    assert((copy.velocityRelativeToAttractor - orbit.velocityRelativeToAttractor).sqrMagnitude() == 0);
+    assert(scene_orbit::decode(json, {}).ParentEntity.isNull());
+    assert(scene_orbit::encode(OrbitData{}, {}).at("parentFileId") == UINT32_MAX);
+}
 
 static void testManeuverDraft() {
     Fixture scene;
@@ -349,6 +371,7 @@ static void testAutomaticHorizon() {
 }
 
 int main() {
+    testSceneOrbitMapping();
     testManeuverDraft();
     testPredictionSession();
     testOrbitReturnChecks();

@@ -28,7 +28,12 @@ namespace dx3d
         void setMouseWheel(int delta);
 
         bool hasFocus() const { return m_hasFocus; }
-        void setFocus(bool focus) { m_hasFocus = focus; }
+        void setFocus(bool focus);
+        void setRawMouseAvailable(bool available) { m_rawAvailable = available; }
+        bool rawMouseAvailable() const { return m_rawAvailable; }
+        bool rawMouseEnabled() const { return m_rawAvailable && m_rawEnabled; }
+        void enableRawMouse(bool enabled) { m_rawEnabled = enabled; m_rawDelta = {}; }
+        void addRawMouseDelta(int x, int y);
 
         bool isKeyDown(int key) const;
         bool isKeyDown(char key) const;
@@ -50,5 +55,8 @@ namespace dx3d
         int m_mouseWheelDelta = 0;
 
         bool m_hasFocus = true;
+        bool m_rawAvailable = false;
+        bool m_rawEnabled = false;
+        Point m_rawDelta{};
     };
 }

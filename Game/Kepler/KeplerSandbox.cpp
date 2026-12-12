@@ -156,17 +156,33 @@ namespace dx3d
 	{
 		ImGui::SetNextWindowPos(ImVec2(300.0f, 100.0f), ImGuiCond_FirstUseEver);
 
-		if (ImGui::Begin("Runtime Profiler", &m_showProfiler))
+		ImGui::SetNextWindowSizeConstraints(ImVec2(490, 270), ImVec2(FLT_MAX, FLT_MAX));
+		if (ImGui::Begin("Runtime Profiler", &m_showProfiler) && ImGui::BeginTabBar("Profiler tabs"))
 		{
-			ImGui::Text("Active Entities: %zu", m_metrics.activeEntities);
-			ImGui::Text("Active Orbits: %zu", m_metrics.orbitCount);
-			ImGui::Text("Draw Calls (Orbits): %zu", m_metrics.drawCalls);
-			ImGui::Separator();
-			ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Simulation Time: %.3f ms", m_metrics.simulationTimeMs);
-			ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Transform Sync: %.3f ms", m_metrics.transformTimeMs);
-			ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Render Dispatch: %.3f ms", m_metrics.renderBuildTimeMs);
+			if (ImGui::BeginTabItem("Frame pacing"))
+			{
+				m_framePacingPanel.draw(m_framePacing, m_frameHistory);
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("Simulation"))
+			{
+				drawSimulationMetrics();
+				ImGui::EndTabItem();
+			}
+			ImGui::EndTabBar();
 		}
 		ImGui::End();
+	}
+
+	void KeplerSandbox::drawSimulationMetrics()
+	{
+		ImGui::Text("Active Entities: %zu", m_metrics.activeEntities);
+		ImGui::Text("Active Orbits: %zu", m_metrics.orbitCount);
+		ImGui::Text("Draw Calls (Orbits): %zu", m_metrics.drawCalls);
+		ImGui::Separator();
+		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Simulation Time: %.3f ms", m_metrics.simulationTimeMs);
+		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Transform Sync: %.3f ms", m_metrics.transformTimeMs);
+		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Render Dispatch: %.3f ms", m_metrics.renderBuildTimeMs);
 	}
 
 	void KeplerSandbox::onDrawDebug(DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj)

@@ -1,5 +1,4 @@
 #pragma once
-#include <DX3D/Graphics/Rendering/GraphicsEngine.h>
 #include <DX3D/Graphics/Core/GraphicsDevice.h>
 #include <DX3D/Graphics/Core/DeviceContext.h>
 #include <DX3D/Graphics/Core/SwapChain.h>
@@ -32,17 +31,16 @@ namespace dx3d
         void beginSphereOfInfluenceDebugPass(DeviceContext& context) const;
         void beginLineDebugPass(DeviceContext& context, float pixelWidth = 2.0f) const;
 
-        void render(RuntimeWorld& world, Camera& camera, SwapChain& swapChain,
+        void render(RuntimeWorld& world, Camera& camera, SwapChain& swapChain, bool vsync,
             const std::function<void()>& onGUI,
             const std::function<void(DeviceContext&, const DirectX::XMFLOAT4X4&, const DirectX::XMFLOAT4X4&)>& onDrawDebug = nullptr);
         
         void initUI(void* hwnd);
 
     private:
-        void createCubeMesh();
         void compileShaders();
         void initializeThreading();
-        void executeSingleDraws(SwapChain& swapChain, const Camera& camera);
+        void executeSingleDraws(SwapChain& swapChain);
         void executeInstancedDraws(SwapChain& swapChain);
 
     private:
@@ -56,6 +54,5 @@ namespace dx3d
         std::shared_ptr<dx3d::GraphicsPipelineState> m_sphereOfInfluencePipeline;
         std::unique_ptr<RenderSystem> m_renderSystem;
         std::vector<DeviceContextPtr> m_deferredContexts;
-        std::vector<Microsoft::WRL::ComPtr<ID3D11CommandList>> m_commandLists;
     };
 }

@@ -7,7 +7,8 @@
 
 #include <DirectXMath.h>
 
-#include <array>
+#include <charconv>
+#include <string_view>
 #include <cfloat>
 #include <fstream>
 #include <sstream>
@@ -60,18 +61,11 @@ namespace dx3d
             }
         };
 
-        inline void parseVertexLine(std::istringstream& iss, std::vector<XMFLOAT3>& positions)
+        void readVector3(std::istringstream& line, std::vector<XMFLOAT3>& values)
         {
-            XMFLOAT3 pos{};
-            iss >> pos.x >> pos.y >> pos.z;
-            positions.push_back(pos);
-        }
-
-        inline void parseNormalLine(std::istringstream& iss, std::vector<XMFLOAT3>& normals)
-        {
-            XMFLOAT3 n{};
-            iss >> n.x >> n.y >> n.z;
-            normals.push_back(n);
+            XMFLOAT3 value{};
+            line >> value.x >> value.y >> value.z;
+            values.push_back(value);
         }
 
         inline void parseTexcoordLine(std::istringstream& iss, std::vector<XMFLOAT2>& texcoords)
@@ -83,25 +77,16 @@ namespace dx3d
             texcoords.push_back(uv);
         }
 
-        inline void parseFaceToken(const std::string_view token, unsigned& vi, unsigned& ti, unsigned& ni)
+        // OBJ corners are one-based: v, v/vt, v//vn or v/vt/vn. Zero means absent.
+        unsigned takeIndex(std::string_view& corner)
         {
-            vi = ti = ni = 0;
-            size_t pos1 = token.find('/');
-            size_t pos2 = token.find('/', pos1 + 1);
-
-            if (pos1 == std::string::npos)
-            {
-                vi = std::stoi(std::string(token));
-                return;
-            }
-
-            vi = std::stoi(std::string(token.substr(0, pos1)));
-
-            if (pos2 != std::string::npos && pos2 > pos1 + 1)
-                ti = std::stoi(std::string(token.substr(pos1 + 1, pos2 - pos1 - 1)));
-
-            if (pos2 != std::string::npos && pos2 + 1 < token.size())
-                ni = std::stoi(std::string(token.substr(pos2 + 1)));
+            const auto slash = corner.find('/');
+            const auto field = corner.substr(0, slash);
+            corner.remove_prefix(slash == std::string_view::npos ? corner.size() : slash + 1);
+            unsigned index = 0;
+            if (!field.empty())
+                std::from_chars(field.data(), field.data() + field.size(), index);
+            return index;
         }
 
         inline void handleMaterialLib(
@@ -122,12 +107,12 @@ namespace dx3d
             else
             {
                 DX3D_LOG_INFO("Loading materials (no cache) from: {}", mtlPath.string());
-                model.materials = MaterialLoader::loadMTL(fullPath.string(), mtlFile, nullptr);
+                model.materials = MaterialLoader::loadMTL(mtlPath);
                 for (auto& mat : model.materials)
                 {
                     if (!mat.diffuseTexturePath.empty())
                     {
-                        auto texPath = fullPath.parent_path() / mat.diffuseTexturePath;
+                        auto texPath = mtlPath.parent_path() / mat.diffuseTexturePath;
                         mat.diffuseTexture = graphicsDevice->createTexture2D(texPath.string());
                     }
                 }
@@ -163,66 +148,89 @@ namespace dx3d
             }
         }
 
-        inline void handleFaceLine(
-            std::istringstream& iss,
-            const std::vector<XMFLOAT3>& positions,
-            const std::vector<XMFLOAT3>& normals,
-            const std::vector<XMFLOAT2>& texcoords,
-            std::unordered_map<VertexKey, uint32_t, VertexKeyHasher>& vertexLookup,
-            const Material& currentMaterial,
-            ModelData& model,
-            XMFLOAT3& bbMin, XMFLOAT3& bbMax)
+        struct ObjGeometry
         {
-            std::vector<std::string> tokens;
-            std::string token;
-            while (iss >> token) tokens.push_back(token);
-            if (tokens.size() < 3) return;
+            std::vector<XMFLOAT3> positions, normals;
+            std::vector<XMFLOAT2> texcoords;
+            std::unordered_map<VertexKey, uint32_t, VertexKeyHasher> vertexLookup;
+            XMFLOAT3 minimum{ FLT_MAX, FLT_MAX, FLT_MAX };
+            XMFLOAT3 maximum{ -FLT_MAX, -FLT_MAX, -FLT_MAX };
 
-            for (size_t i = 1; i + 1 < tokens.size(); ++i)
+            uint32_t vertexIndex(std::string_view corner, const Material& material, ModelData& model)
             {
-                std::array<std::string, 3> tri = { tokens[0], tokens[i], tokens[i + 1] };
-                for (int j = 0; j < 3; ++j)
+                const unsigned position = takeIndex(corner);
+                const unsigned uv = takeIndex(corner);
+                const unsigned normal = takeIndex(corner);
+                VertexKey key{};
+                if (position && position <= positions.size())
+                    key.position = positions[position - 1];
+                if (uv && uv <= texcoords.size())
                 {
-                    unsigned vi = 0, ti = 0, ni = 0;
-                    parseFaceToken(tri[j], vi, ti, ni);
+                    key.texcoord = texcoords[uv - 1];
+                    model.hasTexcoords = true;
+                }
+                if (normal && normal <= normals.size())
+                {
+                    key.normal = normals[normal - 1];
+                    model.hasNormals = true;
+                }
 
-                    VertexKey key{};
-                    key.position = (vi > 0 && vi <= positions.size()) ? positions[vi - 1] : XMFLOAT3(0.0f, 0.0f, 0.0f);
-                    key.texcoord = (ti > 0 && ti <= texcoords.size()) ? texcoords[ti - 1] : XMFLOAT2(0.0f, 0.0f);
-                    key.normal = (ni > 0 && ni <= normals.size()) ? normals[ni - 1] : XMFLOAT3(0.0f, 0.0f, 0.0f);
+                auto [entry, inserted] = vertexLookup.try_emplace(key, static_cast<uint32_t>(model.vertices.size()));
+                if (!inserted) return entry->second;
 
-                    if (ti > 0) model.hasTexcoords = true;
-                    if (ni > 0) model.hasNormals = true;
+                const auto& rgb = material.diffuseColor;
+                model.vertices.emplace_back(key.position, key.normal, key.texcoord, XMFLOAT4(rgb.x, rgb.y, rgb.z, 1.0f));
+                minimum.x = std::min(minimum.x, key.position.x);
+                minimum.y = std::min(minimum.y, key.position.y);
+                minimum.z = std::min(minimum.z, key.position.z);
+                maximum.x = std::max(maximum.x, key.position.x);
+                maximum.y = std::max(maximum.y, key.position.y);
+                maximum.z = std::max(maximum.z, key.position.z);
+                return entry->second;
+            }
 
-                    auto it = vertexLookup.find(key);
-                    if (it != vertexLookup.end())
-                    {
-                        model.indices.push_back(it->second);
-                    }
-                    else
-                    {
-                        uint32_t newIndex = static_cast<uint32_t>(model.vertices.size());
-                        vertexLookup[key] = newIndex;
+            void addFace(std::istringstream& line, const Material& material, ModelData& model)
+            {
+                std::string a, b, corner;
+                if (!(line >> a >> b >> corner)) return;
 
-                        XMFLOAT4 color(
-                            currentMaterial.diffuseColor.x,
-                            currentMaterial.diffuseColor.y,
-                            currentMaterial.diffuseColor.z,
-                            1.0f
-                        );
+                // Triangle fan: reuse the first and previous corners of each triangle.
+                const auto first = vertexIndex(a, material, model);
+                auto previous = vertexIndex(b, material, model);
+                do
+                {
+                    const auto current = vertexIndex(corner, material, model);
+                    model.indices.insert(model.indices.end(), { first, previous, current });
+                    previous = current;
+                } while (line >> corner);
+            }
+        };
 
-                        model.vertices.emplace_back(key.position, key.normal, key.texcoord, color);
-                        model.indices.push_back(newIndex);
+        void generateSmoothNormals(ModelData& model)
+        {
+            for (auto& vertex : model.vertices)
+                vertex.normal = {};
 
-                        bbMin.x = std::min(bbMin.x, key.position.x);
-                        bbMin.y = std::min(bbMin.y, key.position.y);
-                        bbMin.z = std::min(bbMin.z, key.position.z);
-                        bbMax.x = std::max(bbMax.x, key.position.x);
-                        bbMax.y = std::max(bbMax.y, key.position.y);
-                        bbMax.z = std::max(bbMax.z, key.position.z);
-                    }
+            for (size_t i = 0; i < model.indices.size(); i += 3)
+            {
+                const auto a = model.indices[i];
+                const auto b = model.indices[i + 1];
+                const auto c = model.indices[i + 2];
+                const auto origin = XMLoadFloat3(&model.vertices[a].position);
+                const auto edge1 = XMVectorSubtract(XMLoadFloat3(&model.vertices[b].position), origin);
+                const auto edge2 = XMVectorSubtract(XMLoadFloat3(&model.vertices[c].position), origin);
+                const auto faceNormal = XMVector3Normalize(XMVector3Cross(edge1, edge2));
+
+                for (auto index : { a, b, c })
+                {
+                    auto& normal = model.vertices[index].normal;
+                    XMStoreFloat3(&normal, XMVectorAdd(XMLoadFloat3(&normal), faceNormal));
                 }
             }
+
+            for (auto& vertex : model.vertices)
+                XMStoreFloat3(&vertex.normal, XMVector3Normalize(XMLoadFloat3(&vertex.normal)));
+            model.hasNormals = true;
         }
     }
 
@@ -342,12 +350,12 @@ namespace dx3d
         if (!in.is_open()) return data; // Return empty
 
         // Header & Version Check
-        char sig[4];
+        char sig[4]{};
         in.read(sig, 4);
         uint32_t ver = 0;
         readPOD(in, ver);
 
-        if (strncmp(sig, BINARY_SIGNATURE, 4) != 0 || ver != BINARY_VERSION) {
+        if (!in || strncmp(sig, BINARY_SIGNATURE, 4) != 0 || ver != BINARY_VERSION) {
             DX3D_LOG_WARNING("Binary model version mismatch or invalid format: {}", path);
             return data; // Return empty to trigger fallback
         }
@@ -379,17 +387,7 @@ namespace dx3d
 
             readString(in, mat.diffuseTexturePath);
 
-            // Re-link texture if AssetManager is available
-            if (m_assets && !mat.diffuseTexturePath.empty()) {
-                // Construct the full path for the texture relative to the binary file (or assets root)
-                std::filesystem::path binPath(path);
-                std::filesystem::path texPath = binPath.parent_path() / mat.diffuseTexturePath;
-
-                // Use AssetManager to get/cache the texture
-                mat.diffuseTexture = m_assets->getTexture(texPath.string());
-            }
-
-            data.materials.push_back(mat);
+            data.materials.push_back(std::move(mat));
         }
 
         // Material Groups
@@ -415,6 +413,15 @@ namespace dx3d
             data.materialNames.push_back(name);
         }
 
+        if (!in) return {};
+
+        if (m_assets)
+        {
+            const auto folder = std::filesystem::path(path).parent_path();
+            for (auto& material : data.materials)
+                if (!material.diffuseTexturePath.empty())
+                    material.diffuseTexture = m_assets->getTexture((folder / material.diffuseTexturePath).string());
+        }
         DX3D_LOG_INFO("Loaded binary model: {} ({} verts)", path, data.vertices.size());
         return data;
     }
@@ -434,30 +441,24 @@ namespace dx3d
 
         DX3D_LOG_INFO("Loading model: {}", fullPath.string());
 
-        std::vector<XMFLOAT3> positions, normals;
-        std::vector<XMFLOAT2> texcoords;
-        std::unordered_map<VertexKey, uint32_t, VertexKeyHasher> vertexLookup;
+        ObjGeometry geometry;
         Material currentMaterial;
-
-        XMFLOAT3 bbMin{ FLT_MAX,  FLT_MAX,  FLT_MAX };
-        XMFLOAT3 bbMax{ -FLT_MAX, -FLT_MAX, -FLT_MAX };
-
         std::string line;
         while (std::getline(file, line))
         {
-            if (line.empty() || line[0] == '#') continue;
+            if (const auto comment = line.find('#'); comment != std::string::npos)
+                line.resize(comment);
 
             std::istringstream iss(line);
-            std::string prefix; iss >> prefix;
+            std::string prefix;
+            if (!(iss >> prefix)) continue;
 
-            if (prefix == "v")      parseVertexLine(iss, positions);
-            else if (prefix == "vn") parseNormalLine(iss, normals);
-            else if (prefix == "vt") parseTexcoordLine(iss, texcoords);
+            if (prefix == "v") readVector3(iss, geometry.positions);
+            else if (prefix == "vn") readVector3(iss, geometry.normals);
+            else if (prefix == "vt") parseTexcoordLine(iss, geometry.texcoords);
+            else if (prefix == "f") geometry.addFace(iss, currentMaterial, model);
             else if (prefix == "mtllib") handleMaterialLib(iss, fullPath, model, m_graphicsDevice, m_assets);
             else if (prefix == "usemtl") handleUseMaterial(iss, model, currentMaterial);
-            else if (prefix == "f") handleFaceLine(
-                iss, positions, normals, texcoords,
-                vertexLookup, currentMaterial, model, bbMin, bbMax);
         }
         file.close();
 
@@ -468,65 +469,10 @@ namespace dx3d
         }
 
         if (!model.vertices.empty())
-            model.boundingBox = { bbMin, bbMax };
+            model.boundingBox = { geometry.minimum, geometry.maximum };
 
-        // Generate smooth normals if missing
         if (!model.hasNormals && !model.indices.empty())
-        {
-            DX3D_LOG_WARNING("Model has no normals, generating smooth normals...");
-
-            for (auto& v : model.vertices)
-            {
-                v.normal = XMFLOAT3(0.0f, 0.0f, 0.0f);
-            }
-
-            for (size_t i = 0; i < model.indices.size(); i += 3)
-            {
-                uint32_t i0 = model.indices[i + 0];
-                uint32_t i1 = model.indices[i + 1];
-                uint32_t i2 = model.indices[i + 2];
-
-                const XMFLOAT3& p0 = model.vertices[i0].position;
-                const XMFLOAT3& p1 = model.vertices[i1].position;
-                const XMFLOAT3& p2 = model.vertices[i2].position;
-
-                XMVECTOR v0 = XMLoadFloat3(&p0);
-                XMVECTOR v1 = XMLoadFloat3(&p1);
-                XMVECTOR v2 = XMLoadFloat3(&p2);
-
-                XMVECTOR e1 = XMVectorSubtract(v1, v0);
-                XMVECTOR e2 = XMVectorSubtract(v2, v0);
-
-                XMVECTOR n = XMVector3Cross(e1, e2);
-                n = XMVector3Normalize(n);
-
-                // accumulate normals
-                {
-                    XMVECTOR n0 = XMLoadFloat3(&model.vertices[i0].normal);
-                    n0 = XMVectorAdd(n0, n);
-                    XMStoreFloat3(&model.vertices[i0].normal, n0);
-                }
-                {
-                    XMVECTOR n1 = XMLoadFloat3(&model.vertices[i1].normal);
-                    n1 = XMVectorAdd(n1, n);
-                    XMStoreFloat3(&model.vertices[i1].normal, n1);
-                }
-                {
-                    XMVECTOR n2 = XMLoadFloat3(&model.vertices[i2].normal);
-                    n2 = XMVectorAdd(n2, n);
-                    XMStoreFloat3(&model.vertices[i2].normal, n2);
-                }
-            }
-
-            for (auto& v : model.vertices)
-            {
-                XMVECTOR nv = XMLoadFloat3(&v.normal);
-                nv = XMVector3Normalize(nv);
-                XMStoreFloat3(&v.normal, nv);
-            }
-
-            model.hasNormals = true;
-        }
+            generateSmoothNormals(model);
 
         DX3D_LOG_INFO(
             "Loaded {} vertices, {} indices ({} tris) from {} | Normals:{} UVs:{}",

@@ -1,7 +1,4 @@
 #include <DX3D/Graphics/Importers/MaterialLoader.h>
-#include <DX3D/Graphics/Resources/Texture2D.h>
-#include <DX3D/Graphics/Core/GraphicsDevice.h>
-#include <DX3D/Graphics/Importers/AssetManager.h>
 #include <DX3D/Core/Logger.h>
 #include <fstream>
 #include <sstream>
@@ -9,27 +6,14 @@
 
 namespace dx3d
 {
-    std::vector<Material> MaterialLoader::loadMTL(
-        const std::string& objFilePath,
-        const std::string& mtlFileName,
-        AssetManager* assets)
+    std::vector<Material> MaterialLoader::loadMTL(const std::filesystem::path& mtlPath)
     {
         std::vector<Material> materials;
-        std::filesystem::path objPath(objFilePath);
-        std::filesystem::path mtlPath = objPath.parent_path() / mtlFileName;
-
         std::ifstream file(mtlPath);
         if (!file.is_open())
         {
             DX3D_LOG_WARNING("Material file not found: {}", mtlPath.string());
             return materials;
-        }
-
-        bool fromCache = false;
-        if (assets && assets->hasMaterial(mtlPath.string()))
-        {
-            //DX3D_LOG_INFO("Using cached materials from '{}'", mtlPath.string());
-            fromCache = true;
         }
 
         Material currentMat;
@@ -78,31 +62,13 @@ namespace dx3d
             else if (prefix == "map_Kd")
             {
                 iss >> currentMat.diffuseTexturePath;
-
-                if (assets && !currentMat.diffuseTexturePath.empty())
-                {
-                    auto texPath = mtlPath.parent_path() / currentMat.diffuseTexturePath;
-                    if (assets->hasTexture(texPath.string()))
-                    {
-                        DX3D_LOG_INFO("  Using cached texture '{}'", texPath.string());
-                    }
-                    currentMat.diffuseTexture = assets->getTexture(texPath.string());
-                }
             }
         }
 
         if (!currentMat.name.empty())
             materials.push_back(currentMat);
 
-        if (!fromCache)
-        {
-            DX3D_LOG_INFO("Loaded {} materials from {}", materials.size(), mtlPath.string());
-            for (const auto& mat : materials)
-            {
-                DX3D_LOG_INFO("  Material [{}]: Kd({:.2f}, {:.2f}, {:.2f})",
-                    mat.name, mat.diffuseColor.x, mat.diffuseColor.y, mat.diffuseColor.z);
-            }
-        }
+        DX3D_LOG_INFO("Loaded {} materials from {}", materials.size(), mtlPath.string());
         return materials;
     }
 }

@@ -47,6 +47,25 @@ namespace dx3d
 		m_currentKeys[key] = false;
 	}
 
+	void InputSystem::setFocus(bool focus)
+	{
+		m_hasFocus = focus;
+		m_rawDelta = {};
+		if (focus) return;
+
+		// A button or key may be released while another window has focus.
+		for (auto& [key, down] : m_currentKeys) down = false;
+		m_currentMouse.leftButton = m_currentMouse.rightButton = m_currentMouse.middleButton = false;
+		m_mouseWheelDelta = 0;
+	}
+
+	void InputSystem::addRawMouseDelta(int x, int y)
+	{
+		if (!m_hasFocus || !rawMouseEnabled() || !m_currentMouse.rightButton) return;
+		m_rawDelta.x += x;
+		m_rawDelta.y += y;
+	}
+
 	void InputSystem::setMousePosition(int x, int y)
 	{
 		m_currentMouse.coords.x = x;
@@ -123,11 +142,16 @@ namespace dx3d
 			}
 			m_previousKeys = m_currentKeys;
 
-			// Mouse movement
-			if (m_currentMouse.coords.x != m_previousMouse.coords.x || m_currentMouse.coords.y != m_previousMouse.coords.y)
+			// Keep absolute cursor coordinates for picking. RMB look uses one input source.
+			Point motion(m_currentMouse.coords.x - m_previousMouse.coords.x,
+				m_currentMouse.coords.y - m_previousMouse.coords.y);
+			if (rawMouseEnabled() && m_currentMouse.rightButton)
+				motion = m_rawDelta;
+			m_rawDelta = {};
+			if (motion.x || motion.y)
 			{
 				for (auto listener : m_listeners)
-					listener->onMouseMove(Point(m_currentMouse.coords.x - m_previousMouse.coords.x, m_currentMouse.coords.y - m_previousMouse.coords.y));
+					listener->onMouseMove(motion);
 			}
 
 			// Mouse buttons

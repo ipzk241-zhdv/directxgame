@@ -53,11 +53,7 @@ namespace dx3d
 
 		void setScale(const Vec3d s)
 		{
-			m_scale.x = s.x;
-			m_scale.y = s.y;
-			m_scale.z = s.z;
-
-			m_dirty = true;
+			setScale(s.toFloat3());
 		}
 
 		void setQuaternion(const XMFLOAT4& q)
@@ -69,12 +65,8 @@ namespace dx3d
 
 		void setQuaternion(const double x, const double y, const double z, const double w)
 		{
-			m_quat.x = x;
-			m_quat.y = y;
-			m_quat.z = z;
-			m_quat.w = w;
-			updateEulerFromQuat();
-			m_dirty = true;
+			setQuaternion(XMFLOAT4{static_cast<float>(x), static_cast<float>(y),
+				static_cast<float>(z), static_cast<float>(w)});
 		}
 
 		void setEuler(const XMFLOAT3& e)

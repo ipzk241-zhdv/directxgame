@@ -1,26 +1,87 @@
 #include <DX3D/Graphics/Rendering/RenderSystem.h>
-#include <DX3D/Graphics/GraphicsLogUtils.h>
 #include <DX3D/Graphics/Resources/Texture2D.h>
 #include <DX3D/Graphics/Buffers/StructuredBuffer.h>
 #include <DX3D/Graphics/Buffers/InstanceBuffer.h>
 #include <DX3D/Math/Frustrum.h>
-#include <DX3D/Game/ECSView.h>
-
 #include <DirectXMath.h>
 #include <cstring>
-#include <ranges>
 #include <unordered_map>
 
 namespace dx3d
 {
 	using namespace DirectX;
 
+	namespace
+	{
+		constexpr size_t MaxLights = LightManager::MaxLightMatrices;
+
+		// Imported models use either separate meshes or ranges in one index buffer.
+		template<typename Draw>
+		void forEachMeshRange(DeviceContext& context, const ModelGPU& model, Draw draw)
+		{
+			if (!model.submeshes.empty())
+			{
+				for (const auto& part : model.submeshes)
+				{
+					if (!part.mesh) continue;
+					context.setVertexBuffer(part.mesh->getVertexBuffer());
+					context.setIndexBuffer(part.mesh->getIndexBuffer());
+					draw(part.materialIndex, part.mesh->getIndexBuffer().getIndexCount(), 0u);
+				}
+				return;
+			}
+
+			if (!model.mesh) return;
+			context.setVertexBuffer(model.mesh->getVertexBuffer());
+			context.setIndexBuffer(model.mesh->getIndexBuffer());
+			for (const auto& group : model.materialGroups)
+				draw(group.materialIndex, group.indexCount, group.startIndex);
+		}
+
+		void bindMaterial(DeviceContext& context, const ConstantBuffer& buffer, const ModelGPU& model, int index)
+		{
+			MaterialDataGPU data{};
+			data.albedo = { 1.0f, 1.0f, 1.0f };
+			data.roughness = 0.5f;
+			ID3D11ShaderResourceView* texture = nullptr;
+
+			if (index >= 0 && static_cast<size_t>(index) < model.materials.size())
+			{
+				const auto& material = model.materials[index];
+				data.albedo = material.diffuseColor;
+				data.roughness = material.roughness;
+				data.metallic = material.metallic;
+				if (material.diffuseTexture)
+					texture = material.diffuseTexture->getSRV();
+			}
+
+			context.updateConstantBuffer(buffer, &data, sizeof(data));
+			context.setPSConstantBuffer(buffer, 3);
+			context.setPSTexture(texture, 0);
+		}
+
+		void uploadInstances(DeviceContext& context, InstanceBuffer& buffer, const XMFLOAT4X4* matrices, unsigned count)
+		{
+			buffer.resize(count);
+			auto mapped = context.mapBuffer(buffer.getBuffer());
+			std::memcpy(mapped.pData, matrices, count * sizeof(XMFLOAT4X4));
+			context.unmapBuffer(buffer.getBuffer());
+		}
+
+		void clearInstanceSlot(DeviceContext& context)
+		{
+			ID3D11Buffer* empty = nullptr;
+			UINT zero = 0;
+			context.getD3D11Context()->IASetVertexBuffers(1, 1, &empty, &zero, &zero);
+		}
+	}
+
 	struct CameraData
 	{
 		XMFLOAT3 cameraPos;
 		float    ambientIntensity;
 		int      lightCount;
-		XMFLOAT3 _padding; // дл€ 16-byte alignment
+		XMFLOAT3 _padding; // 16-byte alignment
 	};
 
 	RenderSystem::RenderSystem(std::shared_ptr<GraphicsDevice> device,
@@ -33,15 +94,15 @@ namespace dx3d
 		m_instancedTransformCB = m_device->createConstantBuffer({ nullptr, sizeof(TransformData) });
 		m_singleDrawTransformCB = m_device->createConstantBuffer({ nullptr, sizeof(TransformData) });
 		m_lightManager = std::make_unique<LightManager>(m_device);
-		m_lightManager->initShadowArray(m_lightManager->getShadowMapSize(), 4);
 
 		m_materialBuffer = m_device->createConstantBuffer({ nullptr, sizeof(MaterialDataGPU) });
 
 		m_depthCB = m_device->createConstantBuffer({ nullptr, sizeof(XMFLOAT4X4) });
 		m_depthVS = m_device->createVertexShaderFromFile("DX3D/Assets/Shaders/ShadowDepthVS.hlsl", "VSMain");
 		m_lightMatrixBuffer = m_device->createConstantBuffer(
-			{ nullptr, sizeof(XMFLOAT4X4) * 64 });
+			{ nullptr, sizeof(XMFLOAT4X4) * MaxLights });
 
+		m_psSampler = m_device->createSampler();
 		m_shadowSampler = m_device->createShadowSampler();
 
 		D3D11_RASTERIZER_DESC shadowRS = {};
@@ -49,12 +110,9 @@ namespace dx3d
 		shadowRS.FillMode = D3D11_FILL_SOLID;
 		shadowRS.DepthClipEnable = TRUE;
 
-		// ==== AUTO BIAS SETTINGS ====
-		shadowRS.DepthBias = 0.0f;
-		shadowRS.SlopeScaledDepthBias = 0.0f; // More bias on steep slopes
-		shadowRS.DepthBiasClamp = 0.0f;
-
-		m_device->getD3D11Device()->CreateRasterizerState(&shadowRS, &m_shadowRasterizer);
+		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
+			m_device->getD3D11Device()->CreateRasterizerState(&shadowRS, &m_shadowRasterizer),
+			"Failed to create shadow rasterizer");
 	}
 
 	void RenderSystem::setPipeline(GraphicsPipelineStatePtr pipeline) noexcept
@@ -67,9 +125,11 @@ namespace dx3d
 		m_instancedPipeline = std::move(pipeline);
 	}
 
-	void RenderSystem::setPSSampler(ID3D11SamplerState* sampler) noexcept
+	void RenderSystem::beginModelPass(DeviceContext& context)
 	{
-		m_psSampler = sampler;
+		if (m_pipeline)
+			context.setGraphicsPipelineState(*m_pipeline);
+		setFrameResources(context);
 	}
 
 	void RenderSystem::setFrameResources(DeviceContext& context)
@@ -82,91 +142,43 @@ namespace dx3d
 		context.setVSConstantBuffer(*m_lightMatrixBuffer, 2);
 		context.setPSConstantBuffer(*m_lightMatrixBuffer, 2);
 
-		// Bind Samplers
-		if (m_psSampler)
-			context.setPSSampler(m_psSampler.Get(), 0);
-		if (m_shadowSampler)
-			context.setPSSampler(m_shadowSampler.Get(), 1);
-
-		// Bind Shadow Map Texture
-		if (m_lightManager && m_lightManager->getShadowSRV()) {
-			context.setPSTexture(m_lightManager->getShadowSRV(), 2);
-		}
-
-		// Bind Light Data (Structured Buffers)
-		if (m_lightManager) {
-			m_lightManager->bind(context, 1);
-		}
+		// Basic.hlsl: diffuse texture at s0, shadow comparison at s1.
+		context.setPSSampler(m_psSampler.Get(), 0);
+		context.setPSSampler(m_shadowSampler.Get(), 1);
+		context.setPSTexture(m_lightManager->getShadowSRV(), 2);
+		m_lightManager->bind(context, 1);
 	}
 
-	void RenderSystem::beginFrame(SwapChain& swapChain, const XMFLOAT4& clearColor, const Camera& camera)
+	void RenderSystem::beginFrame(SwapChain& swapChain, const XMFLOAT4& clearColor)
 	{
 		m_context->clearAndSetBackBuffer(swapChain, clearColor);
 
-		if (m_pipeline)
-			m_context->setGraphicsPipelineState(*m_pipeline);
-
-		// PS sampler 0 Ц звичайний
-		if (m_psSampler)
-			m_context->setPSSampler(m_psSampler.Get(), 0);
-
-		// PS sampler 1 Ц shadow sampler (Comparison / ClampBorder)
-		if (m_shadowSampler)
-			m_context->setPSSampler(m_shadowSampler.Get(), 1);
-
 		m_context->setViewportSize(swapChain.getSize());
 
-		if (m_lightManager)
+		const auto& lights = m_lightManager->getLights();
+		XMFLOAT4X4 lightMatrices[MaxLights];
+		for (auto& matrix : lightMatrices)
+			XMStoreFloat4x4(&matrix, XMMatrixIdentity());
+
+		for (size_t i = 0; i < lights.size() && i < MaxLights; ++i)
 		{
-			constexpr int max_lights = 64;
-			XMFLOAT4X4 lightMatrices[max_lights];
-
-			for (int i = 0; i < max_lights; ++i)
-				XMStoreFloat4x4(&lightMatrices[i], XMMatrixIdentity());
-
-			const auto& lights = m_lightManager->getLights();
-
-			if (m_lightManager->getShadowSRV()) {
-				m_context->setPSTexture(m_lightManager->getShadowSRV(), 2);
-			}
-
-			// Fill the matrix buffer for all shadow-casting lights
-			for (int i = 0; i < (int)lights.size() && i < max_lights; ++i)
-			{
-				const auto& L = lights[i];
-
-				if (L.castShadows && L.shadow)
-				{
-					XMMATRIX VP_gpu = XMLoadFloat4x4(&L.shadow->viewProj);
-					XMStoreFloat4x4(&lightMatrices[i], VP_gpu);
-				}
-			}
-
-			m_context->updateConstantBuffer(
-				*m_lightMatrixBuffer,
-				lightMatrices,
-				sizeof(XMFLOAT4X4) * max_lights
-			);
-
-			m_context->setPSConstantBuffer(*m_lightMatrixBuffer, 2);
-			m_context->setVSConstantBuffer(*m_lightMatrixBuffer, 2);
-
-			m_lightManager->uploadToGPU(camera.getPosition());
-			m_lightManager->bind(*m_context, 1);
+			if (lights[i].shadow)
+				lightMatrices[i] = lights[i].shadow->viewProj;
 		}
+		m_context->updateConstantBuffer(*m_lightMatrixBuffer, lightMatrices, sizeof(lightMatrices));
 
+		// Positions are camera-relative: the camera stays at the origin.
 		CameraData cam{};
-		cam.cameraPos = XMFLOAT3(0, 0, 0);
 		cam.ambientIntensity = 0.25f;
-		cam.lightCount = (int)m_lightManager->getLights().size();
-		cam._padding = XMFLOAT3(0, 0, 0);
-
+		cam.lightCount = static_cast<int>(lights.size());
 		m_context->updateConstantBuffer(*m_cameraBuffer, &cam, sizeof(cam));
-		m_context->setPSConstantBuffer(*m_cameraBuffer, 1);
+		beginModelPass(*m_context);
 	}
 
 	void RenderSystem::renderShadows(InstanceBuffer& instanceBuffer, const Camera& camera)
 	{
+		// Both passes must use the same camera-relative light transforms.
+		m_lightManager->prepareFrame(*m_context, camera.getPosition());
 		m_context->m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		m_context->m_context->RSSetState(m_shadowRasterizer.Get());
 
@@ -180,21 +192,14 @@ namespace dx3d
 		}
 		m_context->m_context->PSSetShaderResources(2, 1, &nullSRV);
 
-		Rect vp;
-		vp.width = (float)m_lightManager->getShadowMapSize();
-		vp.height = (float)m_lightManager->getShadowMapSize();
-		m_context->setViewportSize(vp);
+		Rect viewport{};
+		viewport.width = viewport.height = static_cast<int>(m_lightManager->getShadowMapSize());
+		m_context->setViewportSize(viewport);
 
-		const auto& lights = m_lightManager->getLights();
-		int shadowIndex = 0;
-
-		for (int i = 0; i < lights.size(); ++i)
+		for (const auto& light : m_lightManager->getLights())
 		{
-			const auto& light = lights[i];
-			if (!light.castShadows || !light.shadow) continue;
-
-			renderSingleLightShadows(light, shadowIndex, instanceBuffer, camera);
-			shadowIndex++;
+			if (light.shadow)
+				renderSingleLightShadows(*light.shadow, instanceBuffer);
 		}
 
 		if (m_pipeline) m_context->setGraphicsPipelineState(*m_pipeline);
@@ -205,20 +210,20 @@ namespace dx3d
 		m_context->setVSConstantBuffer(*m_lightMatrixBuffer, 2);
 	}
 
-	void RenderSystem::renderSingleLightShadows(const Light& light, int shadowIndex, InstanceBuffer& instanceBuffer, const Camera& camera)
+	void RenderSystem::renderSingleLightShadows(const LightShadowData& shadow, InstanceBuffer& instanceBuffer)
 	{
-		ID3D11DepthStencilView* dsv = m_lightManager->getShadowDSV(shadowIndex);
+		ID3D11DepthStencilView* dsv = m_lightManager->getShadowDSV(shadow.slice);
 		if (!dsv) return;
 
 		m_context->setDepthTargetArraySlice(dsv);
 		m_context->clearDepth(*dsv);
 
-		XMMATRIX V = XMLoadFloat4x4(&light.shadow->view);
-		XMMATRIX P = XMLoadFloat4x4(&light.shadow->proj);
+		XMMATRIX V = XMLoadFloat4x4(&shadow.view);
+		XMMATRIX P = XMLoadFloat4x4(&shadow.proj);
 		XMMATRIX VP = V * P;
 
 		Frustum lightFrustum{};
-		lightFrustum.constructFromViewProj(light.shadow->view, light.shadow->proj);
+		lightFrustum.constructFromViewProj(shadow.view, shadow.proj);
 
 		std::unordered_map<ModelGPU*, std::vector<DirectX::XMFLOAT4X4>> lightBatchesMap;
 
@@ -247,9 +252,19 @@ namespace dx3d
 				m_context->updateConstantBuffer(*m_depthCB, &cb, sizeof(cb));
 				m_context->setVSConstantBuffer(*m_depthCB, 0);
 
-				m_context->setVertexBuffer(model->mesh->getVertexBuffer());
-				m_context->setIndexBuffer(model->mesh->getIndexBuffer());
-				m_context->drawIndexedTriangleList(model->mesh->getIndexBuffer().getIndexCount(), 0, 0);
+				if (model->mesh)
+				{
+					m_context->setVertexBuffer(model->mesh->getVertexBuffer());
+					m_context->setIndexBuffer(model->mesh->getIndexBuffer());
+					m_context->drawIndexedTriangleList(model->mesh->getIndexBuffer().getIndexCount(), 0, 0);
+				}
+				else
+				{
+					forEachMeshRange(*m_context, *model, [&](int, unsigned count, unsigned first)
+					{
+						m_context->drawIndexedTriangleList(count, first, 0);
+					});
+				}
 			}
 			else
 			{
@@ -262,35 +277,17 @@ namespace dx3d
 				m_context->updateConstantBuffer(*m_depthCB, &vpFloat4x4, sizeof(vpFloat4x4));
 				m_context->setVSConstantBuffer(*m_depthCB, 0);
 
-				instanceBuffer.resize((unsigned int)matrices.size());
-				auto mapped = m_context->mapBuffer(instanceBuffer.getBuffer());
-				memcpy(mapped.pData, matrices.data(), matrices.size() * sizeof(XMFLOAT4X4));
-				m_context->unmapBuffer(instanceBuffer.getBuffer());
-
+				const auto instanceCount = static_cast<unsigned>(matrices.size());
+				uploadInstances(*m_context, instanceBuffer, matrices.data(), instanceCount);
 				m_context->setInstanceBuffer(instanceBuffer, 1);
-
-				if (!model->submeshes.empty()) {
-					for (const auto& sm : model->submeshes) {
-						if (!sm.mesh) continue;
-						m_context->setVertexBuffer(sm.mesh->getVertexBuffer());
-						m_context->setIndexBuffer(sm.mesh->getIndexBuffer());
-						m_context->drawIndexedInstanced(sm.mesh->getIndexBuffer().getIndexCount(), (unsigned int)matrices.size(), 0, 0, 0);
-					}
-				}
-				else if (model->mesh) {
-					m_context->setVertexBuffer(model->mesh->getVertexBuffer());
-					m_context->setIndexBuffer(model->mesh->getIndexBuffer());
-					for (const auto& group : model->materialGroups) {
-						m_context->drawIndexedInstanced(group.indexCount, (unsigned int)matrices.size(), group.startIndex, 0, 0);
-					}
-				}
+				forEachMeshRange(*m_context, *model, [&](int, unsigned count, unsigned first)
+				{
+					m_context->drawIndexedInstanced(count, instanceCount, first, 0, 0);
+				});
 			}
 		}
 
-		ID3D11Buffer* nullBuf = nullptr;
-		unsigned int stride = 0;
-		unsigned int offset = 0;
-		m_context->m_context->IASetVertexBuffers(1, 1, &nullBuf, &stride, &offset);
+		clearInstanceSlot(*m_context);
 	}
 
 	void RenderSystem::drawModel(
@@ -310,90 +307,11 @@ namespace dx3d
 		context.updateConstantBuffer(objectCB, &cbData, sizeof(cbData));
 		context.setVSConstantBuffer(objectCB, 0);
 
-		if (!model.submeshes.empty())
+		forEachMeshRange(context, model, [&](int material, unsigned count, unsigned first)
 		{
-			for (const auto& sm : model.submeshes)
-			{
-				if (!sm.mesh)
-					continue;
-
-				const Material* mat = nullptr;
-				if (sm.materialIndex >= 0 &&
-					sm.materialIndex < static_cast<int>(model.materials.size()))
-				{
-					mat = &model.materials[sm.materialIndex];
-				}
-
-				MaterialDataGPU matData = {};
-
-				if (mat)
-				{
-					matData.albedo = mat->diffuseColor;
-					matData.roughness = mat->roughness;
-					matData.metallic = mat->metallic;
-				}
-				else
-				{
-					matData.albedo = { 1.0f, 1.0f, 1.0f };
-					matData.roughness = 0.5f;
-					matData.metallic = 0.0f;
-				}
-
-				context.updateConstantBuffer(*m_materialBuffer, &matData, sizeof(matData));
-				context.setPSConstantBuffer(*m_materialBuffer, 3);
-
-				if (mat && mat->diffuseTexture)
-					context.setPSTexture(mat->diffuseTexture->getSRV(), 0);
-				else
-					context.setPSTexture(nullptr, 0);
-
-				context.setVertexBuffer(sm.mesh->getVertexBuffer());
-				context.setIndexBuffer(sm.mesh->getIndexBuffer());
-
-				context.drawIndexedTriangleList(
-					sm.mesh->getIndexBuffer().getIndexCount(), 0, 0
-				);
-			}
-
-			return;
-		}
-
-		if (!model.mesh)
-			return;
-
-		context.setVertexBuffer(model.mesh->getVertexBuffer());
-		context.setIndexBuffer(model.mesh->getIndexBuffer());
-
-		for (const auto& group : model.materialGroups)
-		{
-			const Material* mat = nullptr;
-			if (group.materialIndex >= 0 &&
-				group.materialIndex < static_cast<int>(model.materials.size()))
-			{
-				mat = &model.materials[group.materialIndex];
-			}
-
-			MaterialDataGPU matData = {};
-			if (mat) {
-				matData.albedo = mat->diffuseColor;
-				matData.roughness = mat->roughness;
-				matData.metallic = mat->metallic;
-			}
-			else {
-				matData.albedo = { 1.0f, 1.0f, 1.0f };
-				matData.roughness = 0.5f;
-				matData.metallic = 0.0f;
-			}
-			context.updateConstantBuffer(*m_materialBuffer, &matData, sizeof(matData));
-			context.setPSConstantBuffer(*m_materialBuffer, 3);
-
-			if (mat && mat->diffuseTexture)
-				context.setPSTexture(mat->diffuseTexture->getSRV(), 0);
-			else
-				context.setPSTexture(nullptr, 0);
-
-			context.drawIndexedTriangleList(group.indexCount, group.startIndex, 0);
-		}
+			bindMaterial(context, *m_materialBuffer, model, material);
+			context.drawIndexedTriangleList(count, first, 0);
+		});
 	}
 
 	void RenderSystem::setCameraMatrices(const XMFLOAT4X4& view, const XMFLOAT4X4& proj)
@@ -444,9 +362,7 @@ namespace dx3d
 				batch.transformStartIndex = static_cast<uint32_t>(m_instancedTransforms.size());
 				batch.instanceCount = static_cast<uint32_t>(worldMatrices.size());
 
-				for (const auto& world : worldMatrices) {
-					m_instancedTransforms.push_back(world);
-				}
+				m_instancedTransforms.insert(m_instancedTransforms.end(), worldMatrices.begin(), worldMatrices.end());
 
 				m_instancedDraws.push_back(batch);
 			}
@@ -471,12 +387,7 @@ namespace dx3d
 
 		for (const auto& batch : m_instancedDraws)
 		{
-			instanceBuffer.resize(batch.instanceCount);
-
-			auto mapped = context.mapBuffer(instanceBuffer.getBuffer());
-			memcpy(mapped.pData, &m_instancedTransforms[batch.transformStartIndex], batch.instanceCount * sizeof(XMFLOAT4X4));
-			context.unmapBuffer(instanceBuffer.getBuffer());
-
+			uploadInstances(context, instanceBuffer, &m_instancedTransforms[batch.transformStartIndex], batch.instanceCount);
 			drawModelInstanced(context, *batch.model, instanceBuffer, batch.instanceCount);
 		}
 	}
@@ -489,92 +400,11 @@ namespace dx3d
 	{
 		context.setInstanceBuffer(instanceBuffer, 1);
 
-		if (!model.submeshes.empty())
+		forEachMeshRange(context, model, [&](int material, unsigned count, unsigned first)
 		{
-			for (const auto& sm : model.submeshes)
-			{
-				if (!sm.mesh) continue;
-				const Material* mat = nullptr;
-				if (sm.materialIndex >= 0 && sm.materialIndex < static_cast<int>(model.materials.size())) {
-					mat = &model.materials[sm.materialIndex];
-				}
-
-				MaterialDataGPU matData = {};
-				if (mat) {
-					matData.albedo = mat->diffuseColor;
-					matData.roughness = mat->roughness;
-					matData.metallic = mat->metallic;
-				}
-				else {
-					matData.albedo = { 1.0f, 1.0f, 1.0f };
-					matData.roughness = 0.5f;
-					matData.metallic = 0.0f;
-				}
-
-				context.updateConstantBuffer(*m_materialBuffer, &matData, sizeof(matData));
-				context.setPSConstantBuffer(*m_materialBuffer, 3);
-
-				if (mat && mat->diffuseTexture) context.setPSTexture(mat->diffuseTexture->getSRV(), 0);
-				else context.setPSTexture(nullptr, 0);
-
-				context.setVertexBuffer(sm.mesh->getVertexBuffer()); // Slot 0
-				context.setIndexBuffer(sm.mesh->getIndexBuffer());
-
-				context.drawIndexedInstanced(
-					sm.mesh->getIndexBuffer().getIndexCount(),
-					instanceCount,
-					0, 0, 0
-				);
-			}
-		}
-		else if (model.mesh)
-		{
-			context.setVertexBuffer(model.mesh->getVertexBuffer()); // Slot 0
-			context.setIndexBuffer(model.mesh->getIndexBuffer());
-
-			for (const auto& group : model.materialGroups)
-			{
-				const Material* mat = nullptr;
-				if (group.materialIndex >= 0 && group.materialIndex < static_cast<int>(model.materials.size())) {
-					mat = &model.materials[group.materialIndex];
-				}
-				MaterialDataGPU matData = {};
-				if (mat) {
-					matData.albedo = mat->diffuseColor; matData.roughness = mat->roughness; matData.metallic = mat->metallic;
-				}
-				else {
-					matData.albedo = { 1.0f, 1.0f, 1.0f }; matData.roughness = 0.5f; matData.metallic = 0.0f;
-				}
-				context.updateConstantBuffer(*m_materialBuffer, &matData, sizeof(matData));
-				context.setPSConstantBuffer(*m_materialBuffer, 3);
-				if (mat && mat->diffuseTexture) context.setPSTexture(mat->diffuseTexture->getSRV(), 0);
-				else context.setPSTexture(nullptr, 0);
-
-				context.drawIndexedInstanced(group.indexCount, instanceCount, group.startIndex, 0, 0);
-			}
-		}
-
-		ID3D11Buffer* nullBuf = nullptr;
-		unsigned int stride = 0;
-		unsigned int offset = 0;
-		context.getD3D11Context()->IASetVertexBuffers(1, 1, &nullBuf, &stride, &offset);
-	}
-
-	static void LogMatrix(const char* name, CXMMATRIX M)
-	{
-		XMFLOAT4X4 m;
-		XMStoreFloat4x4(&m, M);
-		DX3D_LOG_INFO(
-			"Matrix Log: {} [as Row-Major]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]",
-			name,
-			m._11, m._12, m._13, m._14,
-			m._21, m._22, m._23, m._24,
-			m._31, m._32, m._33, m._34,
-			m._41, m._42, m._43, m._44
-		);
+			bindMaterial(context, *m_materialBuffer, model, material);
+			context.drawIndexedInstanced(count, instanceCount, first, 0, 0);
+		});
+		clearInstanceSlot(context);
 	}
 }

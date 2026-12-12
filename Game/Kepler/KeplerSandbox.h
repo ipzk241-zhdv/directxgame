@@ -7,6 +7,7 @@
 #include <memory>
 #include <unordered_map>
 
+#include <Game/Editor/FramePacingPanel.h>
 namespace dx3d
 {
     class CelestialBodyFactory;
@@ -35,6 +36,7 @@ namespace dx3d
         void syncOrbitTransforms();
         void syncCameraOrbitTarget();
         void drawProfiler();
+        void drawSimulationMetrics();
         Simulator::OrbitVisualizer& visualizerFor(Entity entity);
 
         void deleteSelection();
@@ -65,6 +67,7 @@ namespace dx3d
         };
 
         bool m_showProfiler = false;
+        FramePacingPanel m_framePacingPanel;
         FrameMetrics m_metrics;
         void stressTest();
     };

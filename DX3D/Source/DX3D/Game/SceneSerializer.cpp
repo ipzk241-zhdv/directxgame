@@ -1,5 +1,5 @@
 #include <DX3D/Game/SceneSerializer.h>
-#include <Game/Kepler/OrbitData.h>
+#include "SceneOrbitJson.h"
 #include <Game/Kepler/TimeController.h>
 #include <DX3D/Core/Logger.h>
 #include <fstream>
@@ -90,41 +90,7 @@ namespace dx3d {
 
 			if (hasOrbit) {
 				node.simDepth = CalculateSimDepth(e);
-				const Simulator::OrbitData& orbit = m_orbitSystem.getOrbit(e);
-				node.jsonPayload["orbit"] = {
-					{"attractorMass", orbit.AttractorMass},
-					{"bodyMass", orbit.BodyMass},
-					{"gravConst", orbit.GravConst},
-					{"mg", orbit.MG},
-					{"semiMajorAxis", orbit.SemiMajorAxis},
-					{"semiMinorAxis", orbit.SemiMinorAxis},
-					{"eccentricity", orbit.Eccentricity},
-					{"focalParameter", orbit.FocalParameter},
-					{"period", orbit.Period},
-					{"meanMotion", orbit.MeanMotion},
-					{"trueAnomaly", orbit.TrueAnomaly},
-					{"meanAnomalyEpoch", orbit.MeanAnomaly},
-					{"eccentricAnomaly", orbit.EccentricAnomaly},
-					{"centerPoint", {orbit.CenterPoint.x, orbit.CenterPoint.y, orbit.CenterPoint.z}},
-					{"orbitNormal", {orbit.OrbitNormal.x, orbit.OrbitNormal.y, orbit.OrbitNormal.z}},
-					{"semiMajorAxisBasis", {orbit.SemiMajorAxisBasis.x, orbit.SemiMajorAxisBasis.y, orbit.SemiMajorAxisBasis.z}},
-					{"semiMinorAxisBasis", {orbit.SemiMinorAxisBasis.x, orbit.SemiMinorAxisBasis.y, orbit.SemiMinorAxisBasis.z}},
-					{"periapsis", {orbit.Periapsis.x, orbit.Periapsis.y, orbit.Periapsis.z}},
-					{"apoapsis", {orbit.Apoapsis.x, orbit.Apoapsis.y, orbit.Apoapsis.z}},
-					{"periapsisDistance", orbit.PeriapsisDistance},
-					{"apoapsisDistance", orbit.ApoapsisDistance},
-					{"parentFileId", orbit.ParentEntity.isNull() ? static_cast<uint32_t>(-1) : sceneIds.at(orbit.ParentEntity.id)},
-					{"positionRelativeToAttractor", {orbit.positionRelativeToAttractor.x, orbit.positionRelativeToAttractor.y, orbit.positionRelativeToAttractor.z}},
-					{"absoluteWorldPosition", {orbit.absoluteWorldPosition.x, orbit.absoluteWorldPosition.y, orbit.absoluteWorldPosition.z}},
-					{"orbitalVelocity", {orbit.velocityRelativeToAttractor.x, orbit.velocityRelativeToAttractor.y, orbit.velocityRelativeToAttractor.z}},
-					{"attractorDistance", orbit.AttractorDistance},
-					{"orbitCompressionRatio", orbit.OrbitCompressionRatio},
-					{"orbitNormalDotEclipticNormal", orbit.OrbitNormalDotEclipticNormal},
-					{"isFrozen", orbit.isFrozen},
-					{"automaticAttractor", orbit.attractorPolicy == Simulator::AttractorPolicy::Automatic},
-					{"freezeColor", orbit.freezeColor},
-					{"orbitColor", {orbit.orbitColor.x, orbit.orbitColor.y, orbit.orbitColor.z, orbit.orbitColor.w}}
-				};
+				node.jsonPayload["orbit"] = scene_orbit::encode(m_orbitSystem.getOrbit(e), sceneIds);
 			}
 			sortingPayload.push_back(node);
 		}
@@ -248,91 +214,12 @@ namespace dx3d {
 			}
 		}
 
-		auto getDouble = [](const nlohmann::json& j, const std::string& key) -> double {
-			if (j.contains(key) && j[key].is_number()) return j[key].get<double>();
-			return 0.0;
-			};
-		auto getVec3 = [](const nlohmann::json& j, const std::string& key) -> Vec3d {
-			Vec3d v{ 0.0, 0.0, 0.0 };
-			if (j.contains(key) && j[key].is_array()) {
-				if (j[key][0].is_number()) v.x = j[key][0].get<double>();
-				if (j[key][1].is_number()) v.y = j[key][1].get<double>();
-				if (j[key][2].is_number()) v.z = j[key][2].get<double>();
-			}
-			return v;
-			};
-
 		for (const auto& jEnt : runtimeEntities) {
 			if (!jEnt.value("hasOrbit", false)) continue;
 
 			uint32_t fileId = jEnt["fileId"];
 			Entity liveEntity = fileToRuntimeMap[fileId];
-			const auto& jOrb = jEnt["orbit"];
-
-			Simulator::OrbitData loadedOrbit;
-
-			// Masses and Constants
-			loadedOrbit.AttractorMass = getDouble(jOrb, "attractorMass");
-			loadedOrbit.BodyMass = getDouble(jOrb, "bodyMass");
-			loadedOrbit.GravConst = getDouble(jOrb, "gravConst");
-			loadedOrbit.MG = getDouble(jOrb, "mg");
-
-			// Primary Orbital Elements
-			loadedOrbit.SemiMajorAxis = getDouble(jOrb, "semiMajorAxis");
-			loadedOrbit.SemiMinorAxis = getDouble(jOrb, "semiMinorAxis");
-			loadedOrbit.Eccentricity = getDouble(jOrb, "eccentricity");
-			loadedOrbit.FocalParameter = getDouble(jOrb, "focalParameter");
-
-			// Anomalies and Time
-			loadedOrbit.Period = getDouble(jOrb, "period");
-			loadedOrbit.MeanMotion = getDouble(jOrb, "meanMotion");
-			loadedOrbit.TrueAnomaly = getDouble(jOrb, "trueAnomaly");
-			loadedOrbit.MeanAnomaly = getDouble(jOrb, "meanAnomalyEpoch");
-			loadedOrbit.EccentricAnomaly = getDouble(jOrb, "eccentricAnomaly");
-
-			// Spatial Geometric Bases
-			loadedOrbit.CenterPoint = getVec3(jOrb, "centerPoint");
-			loadedOrbit.OrbitNormal = getVec3(jOrb, "orbitNormal");
-			loadedOrbit.SemiMajorAxisBasis = getVec3(jOrb, "semiMajorAxisBasis");
-			loadedOrbit.SemiMinorAxisBasis = getVec3(jOrb, "semiMinorAxisBasis");
-			loadedOrbit.Periapsis = getVec3(jOrb, "periapsis");
-			loadedOrbit.Apoapsis = getVec3(jOrb, "apoapsis");
-
-			loadedOrbit.PeriapsisDistance = getDouble(jOrb, "periapsisDistance");
-			loadedOrbit.ApoapsisDistance = getDouble(jOrb, "apoapsisDistance");
-
-			// State Vectors
-			loadedOrbit.positionRelativeToAttractor = getVec3(jOrb, "positionRelativeToAttractor");
-			loadedOrbit.absoluteWorldPosition = getVec3(jOrb, "absoluteWorldPosition");
-			loadedOrbit.velocityRelativeToAttractor = getVec3(jOrb, "orbitalVelocity");
-			loadedOrbit.AttractorDistance = getDouble(jOrb, "attractorDistance");
-
-			// Auxiliary State & Rendering Configuration
-			loadedOrbit.OrbitCompressionRatio = getDouble(jOrb, "orbitCompressionRatio");
-			loadedOrbit.OrbitNormalDotEclipticNormal = getDouble(jOrb, "orbitNormalDotEclipticNormal");
-
-			loadedOrbit.isFrozen = jOrb.value("isFrozen", false);
-			loadedOrbit.attractorPolicy = jOrb.value("automaticAttractor", false)
-				? Simulator::AttractorPolicy::Automatic : Simulator::AttractorPolicy::Manual;
-			loadedOrbit.freezeColor = jOrb.value("freezeColor", false);
-
-			if (jOrb.contains("orbitColor") && jOrb["orbitColor"].is_array()) {
-				loadedOrbit.orbitColor.x = jOrb["orbitColor"][0].is_number() ? jOrb["orbitColor"][0].get<float>() : 1.0f;
-				loadedOrbit.orbitColor.y = jOrb["orbitColor"][1].is_number() ? jOrb["orbitColor"][1].get<float>() : 1.0f;
-				loadedOrbit.orbitColor.z = jOrb["orbitColor"][2].is_number() ? jOrb["orbitColor"][2].get<float>() : 1.0f;
-				loadedOrbit.orbitColor.w = jOrb["orbitColor"][3].is_number() ? jOrb["orbitColor"][3].get<float>() : 1.0f;
-			}
-
-			loadedOrbit.visualDirty = true;
-
-			uint32_t parentFileId = jOrb.value("parentFileId", static_cast<uint32_t>(-1));
-			if (parentFileId != static_cast<uint32_t>(-1) && fileToRuntimeMap.count(parentFileId)) {
-				loadedOrbit.ParentEntity = fileToRuntimeMap[parentFileId];
-			}
-			else {
-				loadedOrbit.ParentEntity = Entity::Null;
-			}
-
+			const auto loadedOrbit = scene_orbit::decode(jEnt["orbit"], fileToRuntimeMap);
 			m_orbitSystem.assignOrbitToEntity(liveEntity, loadedOrbit);
 
 			// Scenes saved before CelestialBodyComponent existed keep their

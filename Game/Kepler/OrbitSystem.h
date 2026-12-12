@@ -3,6 +3,7 @@
 #include <Game/Kepler/OrbitData.h>
 #include <Game/Kepler/KeplerPhysics.h>
 #include <DX3D/Game/TransformSystem.h>
+#include <numeric>
 #include <vector>
 #include <cassert>
 #include <cmath>
@@ -121,10 +122,8 @@ namespace dx3d {
             candidate.velocityRelativeToAttractor = body.velocity - attractor.velocity;
             candidate.absoluteWorldPosition = body.position;
             candidate.AttractorMass = parent.isNull() ? 0.0 : parentMass;
-            const auto finite = [](const Vec3d& v) {
-                return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
-            };
-            if (!finite(candidate.positionRelativeToAttractor) || !finite(candidate.velocityRelativeToAttractor)) return false;
+            using Simulator::Kepler::finiteVector;
+            if (!finiteVector(candidate.positionRelativeToAttractor) || !finiteVector(candidate.velocityRelativeToAttractor)) return false;
             if (!parent.isNull()) {
                 if (!(parentMass > 0.0) || !std::isfinite(parentMass)
                     || !(candidate.GravConst > 0.0) || !std::isfinite(candidate.GravConst)) return false;
@@ -133,7 +132,7 @@ namespace dx3d {
                 Simulator::Kepler::CalculateOrbitStateFromOrbitalVectors(candidate);
                 // Radial/parabolic states are propagated directly from vectors.
                 if (!std::isfinite(candidate.Eccentricity)
-                    || !std::isfinite(candidate.MeanMotion) || !finite(candidate.SemiMajorAxisBasis)) return false;
+                    || !std::isfinite(candidate.MeanMotion) || !finiteVector(candidate.SemiMajorAxisBasis)) return false;
             } else {
                 candidate.MG = 0.0;
                 candidate.SphereOfInfluenceRadius = 0.0;
@@ -187,8 +186,6 @@ namespace dx3d {
         std::vector<Simulator::OrbitData>& getRawData() { return m_denseData; }
         const std::vector<Simulator::OrbitData>& getRawData() const { return m_denseData; }
         const std::vector<Entity>& getRawEntities() const { return m_denseEntities; }
-
-
 
         nlohmann::json saveToJson() const
         {
@@ -302,55 +299,29 @@ namespace dx3d {
             m_hierarchyDirty = false;
         }
 
+        // Each body has at most one orbital parent. Seed the queue with roots,
+        // then append children as their parent is visited. Dense order breaks ties.
         void BuildTopologicalOrder()
         {
             const size_t count = m_denseData.size();
+            std::vector<std::vector<size_t>> children(count);
             m_updateOrder.clear();
             m_updateOrder.reserve(count);
-
-            std::vector<std::vector<size_t>> children(count);
-            std::vector<size_t> indegree(count, 0);
-
-            for (size_t i = 0; i < count; ++i)
-            {
-                size_t parent = m_parentDense[i];
-                if (parent != INVALID_INDEX && parent < count)
-                {
-                    children[parent].push_back(i);
-                    ++indegree[i];
-                }
+            for (size_t i = 0; i < count; ++i) {
+                const size_t parent = m_parentDense[i];
+                if (parent < count) children[parent].push_back(i);
+                else m_updateOrder.push_back(i);
             }
 
-            std::vector<size_t> frontier;
-            frontier.reserve(count);
-            for (size_t i = 0; i < count; ++i)
-            {
-                if (indegree[i] == 0)
-                {
-                    frontier.push_back(i);
-                }
+            for (size_t i = 0; i < m_updateOrder.size(); ++i) {
+                const auto& group = children[m_updateOrder[i]];
+                m_updateOrder.insert(m_updateOrder.end(), group.begin(), group.end());
             }
 
-            for (size_t idx = 0; idx < frontier.size(); ++idx)
-            {
-                size_t node = frontier[idx];
-                m_updateOrder.push_back(node);
-                for (size_t child : children[node])
-                {
-                    if (--indegree[child] == 0)
-                    {
-                        frontier.push_back(child);
-                    }
-                }
-            }
-
-            if (m_updateOrder.size() != count)
-            {
-                m_updateOrder.clear();
-                for (size_t i = 0; i < count; ++i)
-                {
-                    m_updateOrder.push_back(i);
-                }
+            // Preserve the dense-order fallback for malformed cyclic input.
+            if (m_updateOrder.size() != count) {
+                m_updateOrder.resize(count);
+                std::iota(m_updateOrder.begin(), m_updateOrder.end(), size_t{0});
             }
         }
 
@@ -375,38 +346,34 @@ namespace dx3d {
             }
         }
 
+        static bool advanceOrbit(Simulator::OrbitData& orbit, double dt)
+        {
+            using namespace Simulator::Kepler;
+            auto& position = orbit.positionRelativeToAttractor;
+            auto& velocity = orbit.velocityRelativeToAttractor;
+            if (orbit.ParentEntity.isNull()) {
+                position = position + velocity * dt;
+                return true;
+            }
+            if (orbit.vectorPropagation) {
+                // Universal propagation leaves both input vectors intact on failure.
+                const bool advanced = propagateUniversal(position, velocity, orbit.MG, dt);
+                orbit.AttractorDistance = position.magnitude();
+                return advanced;
+            }
+
+            const auto previous = orbit;
+            UpdateOrbitAnomaliesByTime(orbit, dt);
+            if (finiteVector(position) && finiteVector(velocity)) return true;
+            orbit = previous;
+            return false;
+        }
+
         void AdvanceSimulation(double dt)
         {
-            for (size_t denseIndex : m_updateOrder)
-            {
-                auto& orbit = m_denseData[denseIndex];
-                if (orbit.isFrozen)
-                {
-                    continue;
-                }
-
-                if (orbit.ParentEntity.isNull()) {
-                    orbit.positionRelativeToAttractor = orbit.positionRelativeToAttractor
-                        + orbit.velocityRelativeToAttractor * dt;
-                    continue;
-                }
-                const auto previous = orbit;
-                if (orbit.vectorPropagation) {
-                    if (!Simulator::Kepler::propagateUniversal(orbit.positionRelativeToAttractor,
-                        orbit.velocityRelativeToAttractor, orbit.MG, dt)) orbit.isFrozen = true;
-                    orbit.AttractorDistance = orbit.positionRelativeToAttractor.magnitude();
-                    continue;
-                }
-                Simulator::Kepler::UpdateOrbitAnomaliesByTime(orbit, dt);
-
-                const auto finite = [](const Vec3d& v) {
-                    return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
-                };
-                if (!finite(orbit.positionRelativeToAttractor) || !finite(orbit.velocityRelativeToAttractor))
-                {
-                    orbit = previous;
-                    orbit.isFrozen = true;
-                }
+            for (size_t index : m_updateOrder) {
+                auto& orbit = m_denseData[index];
+                if (!orbit.isFrozen && !advanceOrbit(orbit, dt)) orbit.isFrozen = true;
             }
         }
 

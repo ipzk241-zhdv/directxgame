@@ -1,7 +1,6 @@
 #pragma once
 #include <DirectXMath.h>
-#include <DX3D/Graphics/Resources/DepthTexture2D.h>
-#include <memory>
+#include <optional>
 #include <DX3D/Math/Vec3d.h>
 
 namespace dx3d
@@ -17,14 +16,10 @@ namespace dx3d
 
     struct LightShadowData
     {
-        std::shared_ptr<DepthTexture2D> shadowMap;
-
-        XMFLOAT4X4 view;     // transposed for HLSL
-        XMFLOAT4X4 proj;     // transposed for HLSL
-        XMFLOAT4X4 viewProj; // transposed for HLSL
-
-        float bias = 0.005f;
-        float pad[3] = {}; // 16-byte align
+        int slice = -1;
+        XMFLOAT4X4 view{};
+        XMFLOAT4X4 proj{};
+        XMFLOAT4X4 viewProj{}; // Only the combined matrix is transposed for HLSL.
     };
 
     struct Light
@@ -40,8 +35,7 @@ namespace dx3d
         XMFLOAT3 color = XMFLOAT3(1.0f, 1.0f, 1.0f);
         float intensity = 1.0f;
 
-        bool castShadows = false;
-        std::shared_ptr<LightShadowData> shadow;
+        std::optional<LightShadowData> shadow;
     };
 
     struct LightGPU

@@ -17,10 +17,13 @@ namespace dx3d
     class LightManager : InputListener
     {
     public:
-        explicit LightManager(std::shared_ptr<GraphicsDevice> device)
-            : m_device(std::move(device)) {
-            InputSystem::get()->addListener(this);
-        }
+        // Matches lightViewProj[MAX_LIGHTS] in Basic.hlsl.
+        static constexpr size_t MaxLightMatrices = 64;
+
+        explicit LightManager(std::shared_ptr<GraphicsDevice> device);
+        ~LightManager() override;
+        LightManager(const LightManager&) = delete;
+        LightManager& operator=(const LightManager&) = delete;
 
         void clear();
 
@@ -34,8 +37,6 @@ namespace dx3d
 
         ID3D11ShaderResourceView* getShadowSRV() const { return m_shadowArraySRV.Get(); }
 
-        void initShadowArray(UINT size, UINT maxLights);
-
         void addDirectional(const DirectX::XMFLOAT3& dir,
             const DirectX::XMFLOAT3& color,
             float intensity,
@@ -46,31 +47,30 @@ namespace dx3d
         void addSpot(const dx3d::Vec3d& pos, const DirectX::XMFLOAT3& dir, float angleDegrees,
             const DirectX::XMFLOAT3& color, float range, float intensity, bool shadows);
 
-        void uploadToGPU(const dx3d::Vec3d& cameraAbsolutePos);
+        void prepareFrame(DeviceContext& context, const Vec3d& cameraPosition);
         void bind(DeviceContext& context, unsigned slot);
 
         const std::vector<Light>& getLights() const { return m_lights; }
 
-        void onKeyDown(int key);
-        void onKeyUp(int key);
-        void onKeyPress(int key);
-
-        void onMouseMove(Point deltaMouse);
-        void onMouseDown(int button);
-        void onMouseUp(int button);
-        void onMouseWheel(int delta);
-
     private:
-        void createSpotShadow(Light& l);
-        void createDirectionalShadow(Light& l);
+        void initShadowArray(UINT size, UINT numSlices);
+        void addLight(Light light, bool shadows);
 
-    private:
+        void onKeyUp(int key) override;
+        void onKeyDown(int) override {}
+        void onKeyPress(int) override {}
+        void onMouseMove(Point) override {}
+        void onMouseDown(int) override {}
+        void onMouseUp(int) override {}
+        void onMouseWheel(int) override {}
+
         std::shared_ptr<GraphicsDevice> m_device;
         std::shared_ptr<StructuredBuffer> m_gpuBuffer;
         std::vector<Light> m_lights;
+        std::vector<LightGPU> m_gpuLights;
+        unsigned m_shadowCount = 0;
 
         UINT m_shadowMapSize = 2048;
-        Microsoft::WRL::ComPtr<ID3D11Texture2D> m_shadowArray;
         Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_shadowArraySRV;
         std::vector<Microsoft::WRL::ComPtr<ID3D11DepthStencilView>> m_shadowDSVs;
     };

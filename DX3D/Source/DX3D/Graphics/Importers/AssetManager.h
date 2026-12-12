@@ -36,31 +36,29 @@ namespace dx3d
         bool hasMaterial(std::string_view mtlPath) const;
         bool hasTexture(std::string_view texPath) const;
 
-        void preloadModel(std::string_view relativePath);
         void evictModel(std::string_view relativePath);
         void clearGPU();
         void clearAll();
 
-        void setAssetsRoot(const std::filesystem::path& root);
         const std::filesystem::path& getAssetsRoot() const { return m_assetsRoot; }
 
         std::vector<Material> getMaterialsFromFile(const std::string& fullPath, const std::string& mtlPath);
     private:
         std::string makeKey(std::string_view relativePath) const;
 
-        std::shared_ptr<ModelGPU> buildGPUAndCache(
-            const std::string& key,
-            const std::shared_ptr<const ModelData>& cpuData);
+        std::vector<Material> materialDefinitions(const std::string& key);
+        ModelData loadModelData(const std::string& key);
 
     private:
         std::shared_ptr<GraphicsDevice> m_device;
-        std::filesystem::path m_assetsRoot;
+        const std::filesystem::path m_assetsRoot;
 
         mutable std::shared_mutex m_cacheMutex;
 
         std::unordered_map<std::string, std::weak_ptr<ModelGPU>>    m_modelCache;
         std::unordered_map<std::string, std::weak_ptr<Material>>    m_materialCache;
         std::unordered_map<std::string, std::weak_ptr<Texture2D>>   m_textureCache;
+        // Parsed MTL fields only. Live models and materials own GPU textures.
         std::unordered_map<std::string, std::vector<Material>>      m_materialFileCache;
     };
 }

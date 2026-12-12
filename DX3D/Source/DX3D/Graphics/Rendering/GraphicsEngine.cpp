@@ -5,12 +5,12 @@
 #include <DX3D/Graphics/GraphicsLogUtils.h>
 #include <DX3D/Graphics/Resources/Texture2D.h>
 #include <DX3D/Core/Time.h>
-#include <DX3D/Graphics/Importers/ModelCache.h>
 #include <DX3D/Core/JobSystem.h>
 #include <imgui_impl_win32.h>
 #include <imgui_impl_dx11.h>
 #include <imgui.h>
-#include <unordered_map>
+#include <algorithm>
+#include <thread>
 #include <DirectXMath.h>
 #include <fstream>
 
@@ -27,6 +27,24 @@ namespace dx3d
 				DX3D_LOG_THROW_ERROR("Failed to open file: {}", path);
 			return { std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
 		}
+
+		// Read each HLSL file once, even when several stages share it.
+		struct ShaderSource {
+			const char* name;
+			std::string code;
+
+			explicit ShaderSource(const char* file)
+				: name(file), code(loadFileText(std::string("DX3D/Assets/Shaders/") + file)) {}
+
+			ShaderBinaryPtr compile(GraphicsDevice& device, ShaderType type, const char* entry) const {
+				return device.compileShader({name, code.c_str(), code.size(), entry, type});
+			}
+
+			auto vertexSignature(GraphicsDevice& device) const {
+				auto shader = compile(device, ShaderType::VertexShader, "VSMain");
+				return device.createVertexShaderSignature({shader});
+			}
+		};
 	}
 
 	GraphicsEngine::GraphicsEngine(const GraphicsEngineDesc& desc) : Base(desc.base)
@@ -64,6 +82,7 @@ namespace dx3d
 		RuntimeWorld& world,
 		Camera& camera,
 		SwapChain& swapChain,
+		bool vsync,
 		const std::function<void()>& onGUI,
 		const std::function<void(DeviceContext&, const DirectX::XMFLOAT4X4&, const DirectX::XMFLOAT4X4&)>& onDrawDebug)
 	{
@@ -90,9 +109,9 @@ namespace dx3d
 		m_renderSystem->buildBatches(world.visibility.getVisibleProxies(), world.visibility.getShadowProxies());
 		m_renderSystem->renderShadows(*m_instanceBuffer, camera);
 
-		m_renderSystem->beginFrame(swapChain, { 0.2f, 0.2f, 0.2f, 1.0f }, camera);
+		m_renderSystem->beginFrame(swapChain, { 0.2f, 0.2f, 0.2f, 1.0f });
 
-		executeSingleDraws(swapChain, camera);
+		executeSingleDraws(swapChain);
 		executeInstancedDraws(swapChain);
 
 		// Debug geometry is rendered after opaque scene geometry. This lets
@@ -106,82 +125,51 @@ namespace dx3d
 		ImGui::Render();
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-		m_renderSystem->endFrame(*m_graphicsDevice, swapChain, false);
+		m_renderSystem->endFrame(*m_graphicsDevice, swapChain, vsync);
 	}
 
-	void GraphicsEngine::executeSingleDraws(SwapChain& swapChain, const Camera& camera)
+	void GraphicsEngine::executeSingleDraws(SwapChain& swapChain)
 	{
-		const auto& singleDrawObjects = m_renderSystem->getSingleDrawObjects();
-		if (singleDrawObjects.empty()) return;
+		const auto& items = m_renderSystem->getSingleDrawObjects();
+		const auto count = static_cast<uint32_t>(items.size());
+		if (!count) return;
 
-		const uint32_t groupSize = 250;
-
-		if (singleDrawObjects.size() <= groupSize)
+		auto drawRange = [&](DeviceContext& context, uint32_t first, uint32_t end)
 		{
-			m_deviceContext->setGraphicsPipelineState(*m_pipeline);
-			m_deviceContext->setViewportSize(swapChain.getSize());
-			m_deviceContext->setRenderTarget(swapChain);
-			m_renderSystem->setFrameResources(*m_deviceContext);
+			for (auto i = first; i < end; ++i)
+			{
+				const auto& item = items[i];
+				m_renderSystem->drawModel(context, *item.model, *item.objectCB, item.worldMatrix);
+			}
+		};
 
-				for (const auto& item : singleDrawObjects)
-				{
-					if (item.model && item.objectCB) {
-						m_renderSystem->drawModel(
-							*m_deviceContext,
-							*item.model,
-							*item.objectCB,
-							item.worldMatrix
-						);
-					}
-				}
+		constexpr uint32_t minimumBatch = 250;
+		const auto workers = static_cast<uint32_t>(m_deferredContexts.size());
+		if (count <= minimumBatch || workers < 2)
+		{
+			// beginFrame already prepared the main recording context.
+			drawRange(*m_deviceContext, 0, count);
 			return;
 		}
 
-		JobSystem::Dispatch((uint32_t)singleDrawObjects.size(), groupSize, [&](JobDispatchArgs args)
-			{
-				int ctxIndex = args.groupIndex % m_deferredContexts.size();
-				auto& ctx = *m_deferredContexts[ctxIndex];
-
-				ctx.setGraphicsPipelineState(*m_pipeline);
-				ctx.setViewportSize(swapChain.getSize());
-				ctx.setRenderTarget(swapChain);
-
-				m_renderSystem->setFrameResources(ctx);
-
-				uint32_t count = std::min(groupSize, (uint32_t)singleDrawObjects.size() - args.jobIndex);
-
-				for (uint32_t i = 0; i < count; ++i)
-				{
-					const auto& item = singleDrawObjects[args.jobIndex + i];
-					if (item.model && item.objectCB) {
-						m_renderSystem->drawModel(
-							ctx,
-							*item.model,
-							*item.objectCB,
-							item.worldMatrix
-						);
-					}
-				}
-			});
-
+		// A deferred context must never be recorded by two jobs at once.
+		const auto batchSize = std::max(minimumBatch, (count + workers - 1) / workers);
+		const auto batches = (count + batchSize - 1) / batchSize;
+		JobSystem::Dispatch(count, batchSize, [&](JobDispatchArgs args)
+		{
+			auto& context = *m_deferredContexts[args.groupIndex];
+			context.setViewportSize(swapChain.getSize());
+			context.setRenderTarget(swapChain);
+			m_renderSystem->beginModelPass(context);
+			drawRange(context, args.jobIndex, std::min(count, args.jobIndex + batchSize));
+		});
 		JobSystem::Wait();
 
-		uint32_t numGroups = ((uint32_t)singleDrawObjects.size() + groupSize - 1) / groupSize;
-		uint32_t contextsUsed = std::min(numGroups, (uint32_t)m_deferredContexts.size());
-
-		for (uint32_t i = 0; i < contextsUsed; ++i)
-		{
-			HRESULT hr = m_deferredContexts[i]->getD3D11Context()->FinishCommandList(
-				false, &m_commandLists[i]
-			);
-
-			if (SUCCEEDED(hr) && m_commandLists[i]) {
-				m_deviceContext->getD3D11Context()->ExecuteCommandList(
-					m_commandLists[i].Get(), false
-				);
-			}
-			m_commandLists[i].Reset();
-		}
+		// Only the immediate context can execute command lists. Submit the
+		// shadows, clear and frame uploads before any worker consumes them.
+		m_graphicsDevice->executeCommandList(*m_deviceContext);
+		for (uint32_t i = 0; i < batches; ++i)
+			m_graphicsDevice->executeCommandList(*m_deferredContexts[i]);
 	}
 
 	void GraphicsEngine::executeInstancedDraws(SwapChain& swapChain)
@@ -199,84 +187,55 @@ namespace dx3d
 	void GraphicsEngine::beginLineDebugPass(DeviceContext& context, float pixelWidth) const
 	{
 		context.setGraphicsPipelineState(*m_linePipeline);
-		D3D11_VIEWPORT viewport{}; UINT count=1;
-		context.getD3D11Context()->RSGetViewports(&count,&viewport);
-		const DirectX::XMFLOAT4 style(viewport.Width>0 ? viewport.Width : 1,viewport.Height>0 ? viewport.Height : 1,pixelWidth,0);
-		context.updateConstantBuffer(*m_lineStyle,&style,sizeof(style));
-		context.setGSConstantBuffer(*m_lineStyle,1);
+		D3D11_VIEWPORT viewport{};
+		UINT count = 1;
+		context.getD3D11Context()->RSGetViewports(&count, &viewport);
+		const DirectX::XMFLOAT4 style(viewport.Width > 0 ? viewport.Width : 1,
+			viewport.Height > 0 ? viewport.Height : 1, pixelWidth, 0);
+		context.updateConstantBuffer(*m_lineStyle, &style, sizeof(style));
+		context.setGSConstantBuffer(*m_lineStyle, 1);
 	}
 
 	void GraphicsEngine::compileShaders()
 	{
 		auto& device = *m_graphicsDevice;
 
-		const std::string shaderFileData = loadFileText("DX3D/Assets/Shaders/Basic.hlsl");
-		const char* shaderSourceCode = shaderFileData.c_str();
-		const size_t shaderSize = shaderFileData.size();
+		// Single and instanced draws share a pixel shader.
+		const ShaderSource basic("Basic.hlsl");
+		auto vertex = basic.vertexSignature(device);
+		auto pixel = basic.compile(device, ShaderType::PixelShader, "PSMain");
+		m_pipeline = device.createGraphicsPipelineState({*vertex, *pixel});
+		auto instanced = ShaderSource("BasicInstancedVS.hlsl").vertexSignature(device);
+		m_instancedPipeline = device.createGraphicsPipelineState({*instanced, *pixel});
+		m_instanceBuffer = device.createInstanceBuffer({10000, sizeof(DirectX::XMFLOAT4X4)});
 
-		auto vs = device.compileShader({ "Basic.hlsl", shaderSourceCode, shaderSize, "VSMain", ShaderType::VertexShader });
-		auto ps = device.compileShader({ "Basic.hlsl", shaderSourceCode, shaderSize, "PSMain", ShaderType::PixelShader });
-		auto vsSig = device.createVertexShaderSignature({ vs });
-		m_pipeline = device.createGraphicsPipelineState({ *vsSig, *ps });
-
-		const std::string instancedShaderFileData = loadFileText("DX3D/Assets/Shaders/BasicInstancedVS.hlsl");
-		auto vsInstanced = device.compileShader({ "BasicInstancedVS.hlsl", instancedShaderFileData.c_str(), instancedShaderFileData.size(), "VSMain", ShaderType::VertexShader });
-		auto vsSigInstanced = device.createVertexShaderSignature({ vsInstanced });
-		m_instancedPipeline = device.createGraphicsPipelineState({ *vsSigInstanced, *ps });
-		m_instanceBuffer = device.createInstanceBuffer({ 10000, sizeof(DirectX::XMFLOAT4X4) });
-
-		const std::string lineShaderFileData = loadFileText("DX3D/Assets/Shaders/Line.hlsl");
-		const char* lineShaderSourceCode = lineShaderFileData.c_str();
-		const size_t lineShaderSize = lineShaderFileData.size();
-
-		auto lineVs = device.compileShader({ "Line.hlsl", lineShaderSourceCode, lineShaderSize, "VSMain", ShaderType::VertexShader });
-		auto linePs = device.compileShader({ "Line.hlsl", lineShaderSourceCode, lineShaderSize, "PSMain", ShaderType::PixelShader });
-		auto lineVsSig = device.createVertexShaderSignature({ lineVs });
-		auto lineGs=device.compileShader({"Line.hlsl",lineShaderSourceCode,lineShaderSize,"GSMain",ShaderType::GeometryShader});
-		GraphicsPipelineStateDesc lineDesc{*lineVsSig,*linePs};
-		lineDesc.geometryShader=lineGs.get();
-		lineDesc.depthWriteEnabled=false; // Debug lines layer by draw order, but opaque bodies still occlude them.
-		lineDesc.cullMode=RasterizerCullMode::None;
+		// Debug passes test against opaque depth without writing to it.
+		const ShaderSource line("Line.hlsl");
+		auto lineVertex = line.vertexSignature(device);
+		auto linePixel = line.compile(device, ShaderType::PixelShader, "PSMain");
+		auto lineGeometry = line.compile(device, ShaderType::GeometryShader, "GSMain");
+		GraphicsPipelineStateDesc lineDesc{*lineVertex, *linePixel};
+		lineDesc.geometryShader = lineGeometry.get();
+		lineDesc.depthWriteEnabled = false;
+		lineDesc.cullMode = RasterizerCullMode::None;
 		m_linePipeline = device.createGraphicsPipelineState(lineDesc);
-		m_lineStyle=device.createConstantBuffer({nullptr,sizeof(DirectX::XMFLOAT4)});
+		m_lineStyle = device.createConstantBuffer({nullptr, sizeof(DirectX::XMFLOAT4)});
 
-		const std::string soiShaderFileData = loadFileText("DX3D/Assets/Shaders/SphereOfInfluence.hlsl");
-		auto soiVs = device.compileShader({ "SphereOfInfluence.hlsl", soiShaderFileData.c_str(), soiShaderFileData.size(), "VSMain", ShaderType::VertexShader });
-		auto soiPs = device.compileShader({ "SphereOfInfluence.hlsl", soiShaderFileData.c_str(), soiShaderFileData.size(), "PSMain", ShaderType::PixelShader });
-		auto soiVsSig = device.createVertexShaderSignature({ soiVs });
-		GraphicsPipelineStateDesc soiPipelineDesc{ *soiVsSig, *soiPs };
-		soiPipelineDesc.blendMode = BlendMode::AlphaBlend;
-		soiPipelineDesc.depthWriteEnabled = false;
-		soiPipelineDesc.cullMode = RasterizerCullMode::None;
-		m_sphereOfInfluencePipeline = device.createGraphicsPipelineState(soiPipelineDesc);
+		const ShaderSource sphere("SphereOfInfluence.hlsl");
+		auto sphereVertex = sphere.vertexSignature(device);
+		auto spherePixel = sphere.compile(device, ShaderType::PixelShader, "PSMain");
+		GraphicsPipelineStateDesc sphereDesc{*sphereVertex, *spherePixel};
+		sphereDesc.blendMode = BlendMode::AlphaBlend;
+		sphereDesc.depthWriteEnabled = false;
+		sphereDesc.cullMode = RasterizerCullMode::None;
+		m_sphereOfInfluencePipeline = device.createGraphicsPipelineState(sphereDesc);
 	}
 
 	void GraphicsEngine::initializeThreading()
 	{
-		int numThreads = std::thread::hardware_concurrency();
-		m_deferredContexts.resize(numThreads);
-		m_commandLists.resize(numThreads);
-
-		for (int i = 0; i < numThreads; ++i) {
-			m_deferredContexts[i] = m_graphicsDevice->createDeferredContext();
-		}
-	}
-
-	static void LogMatrix(const char* name, CXMMATRIX M)
-	{
-		XMFLOAT4X4 m;
-		XMStoreFloat4x4(&m, M);
-		DX3D_LOG_INFO(
-			"Matrix Log: {} [as Row-Major]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]\n"
-			"  [{: 8.2f}, {: 8.2f}, {: 8.2f}, {: 8.2f}]",
-			name,
-			m._11, m._12, m._13, m._14,
-			m._21, m._22, m._23, m._24,
-			m._31, m._32, m._33, m._34,
-			m._41, m._42, m._43, m._44
-		);
+		const auto workers = std::thread::hardware_concurrency();
+		m_deferredContexts.reserve(workers);
+		for (unsigned i = 0; i < workers; ++i)
+			m_deferredContexts.push_back(m_graphicsDevice->createDeviceContext());
 	}
 }

@@ -14,12 +14,6 @@ namespace dx3d
 	Game::Game(const GameDesc& desc) :
 		Base(BaseDesc{})
 	{
-		HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-		if (FAILED(hr) && hr != RPC_E_CHANGED_MODE)
-		{
-			DX3D_LOG_THROW_ERROR("Failed to initialize COM library. HRESULT: {:#010x}", static_cast<unsigned int>(hr));
-		}
-
 		m_graphicsEngine = std::make_unique<GraphicsEngine>(GraphicsEngineDesc{});
 		m_display = std::make_unique<Display>(DisplayDesc{ WindowDesc{desc.windowSize}, m_graphicsEngine->getGraphicsDevice() });
 		m_display->onWindowResized = [this](int w, int h) {
@@ -68,7 +62,7 @@ namespace dx3d
 
 		onUpdate(dt, fdt);
 
-		m_graphicsEngine->render(m_world, *m_camera, m_display->getSwapChain(),
+		m_graphicsEngine->render(m_world, *m_camera, m_display->getSwapChain(), m_framePacing.vsync,
 			[&]() { this->onGUI(); },
 			[&](DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj) {
 				this->onDrawDebug(ctx, view, proj);

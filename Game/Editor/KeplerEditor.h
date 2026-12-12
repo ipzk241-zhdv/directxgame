@@ -47,6 +47,9 @@ namespace dx3d
 	private:
 		void handleMouseWrapping();
 		void handleViewportDragAndDrop();
+		Vec3d modelDropPosition(float scale) const;
+		void previewDroppedModel(const std::string& asset, bool delivered);
+		void clearDropPreview();
 		void drawCelestialBodyCreationWindow();
 		void updateCelestialBodyCreationPreview();
 
@@ -72,7 +75,6 @@ namespace dx3d
 		std::shared_ptr<ModelGPU> m_dragPreviewModel{ nullptr };
 		ConstantBufferPtr m_dragPreviewConstantBuffer{ nullptr };
 		Transform m_dragPreviewTransform{};
-		bool m_isDraggingAsset = false;
 
 		bool m_showCelestialBodyCreation = false;
 		char m_newBodyName[128] = "New Planet";

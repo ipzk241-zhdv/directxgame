@@ -1,7 +1,14 @@
 #include <DX3D/Graphics/Core/SwapChain.h>
+#include <dxgi1_3.h>
+#include <chrono>
 
 namespace dx3d
 {
+	namespace
+	{
+		constexpr UINT SwapFlags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING |
+			DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+	}
 
 	SwapChain::SwapChain(const SwapChainDesc& desc, const GraphicsResourceDesc& gDesc) :
 		GraphicsResource(gDesc), m_size(desc.winSize)
@@ -12,20 +19,57 @@ namespace dx3d
 		dxgiDesc.BufferDesc.Width = std::max(1, desc.winSize.width);
 		dxgiDesc.BufferDesc.Height = std::max(1, desc.winSize.height);
 		dxgiDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-		dxgiDesc.BufferCount = 2;
+		dxgiDesc.BufferCount = 3;
 		dxgiDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 
-		dxgiDesc.OutputWindow = static_cast<HWND>(desc.winHandle);
+		m_window = static_cast<HWND>(desc.winHandle);
+		dxgiDesc.OutputWindow = m_window;
 		dxgiDesc.SampleDesc.Count = 1;
 		dxgiDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 		dxgiDesc.Windowed = TRUE;
-		dxgiDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
+		dxgiDesc.Flags = SwapFlags;
 
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
 			m_factory.CreateSwapChain(&m_device, &dxgiDesc, &m_swapChain)
 			, "CreateSwapChain failed.");
 
 		reloadBuffers();
+
+		Microsoft::WRL::ComPtr<IDXGISwapChain2> pacing;
+		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_swapChain.As(&pacing), "Waitable swap chain unavailable");
+		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(pacing->SetMaximumFrameLatency(2), "Failed to set frame latency");
+		m_frameReady = pacing->GetFrameLatencyWaitableObject();
+		if (!m_frameReady) DX3D_LOG_THROW_ERROR("Failed to acquire frame latency handle");
+	}
+
+	SwapChain::~SwapChain()
+	{
+		CloseHandle(m_frameReady);
+	}
+
+	bool SwapChain::waitForOutput()
+	{
+		// Follow the window when it moves between displays. Avoid a DXGI lookup per frame.
+		const auto monitor = MonitorFromWindow(m_window, MONITOR_DEFAULTTONEAREST);
+		if (!m_output || monitor != m_monitor)
+		{
+			m_output.Reset();
+			if (FAILED(m_swapChain->GetContainingOutput(&m_output))) return false;
+			m_monitor = monitor;
+		}
+		if (SUCCEEDED(m_output->WaitForVBlank())) return true;
+		m_output.Reset();
+		return false;
+	}
+
+	void SwapChain::waitForFrame(bool directVBlank, bool allowTearing)
+	{
+		m_allowTearing = allowTearing;
+		m_syncedToOutput = directVBlank && !IsIconic(m_window) && waitForOutput();
+		// Wait before sampling input, not after rendering a frame with stale camera data.
+		// Bound the wait so the window can still process messages when occluded.
+		if (WaitForSingleObject(m_frameReady, 100) == WAIT_FAILED)
+			DX3D_LOG_THROW_ERROR("Frame latency wait failed: {}", GetLastError());
 	}
 
 	Rect SwapChain::getSize() const noexcept
@@ -35,12 +79,16 @@ namespace dx3d
 
 	void SwapChain::present(bool vsync)
 	{
-		UINT syncInterval = vsync ? 1 : 0;
-		UINT flags = vsync ? 0 : DXGI_PRESENT_ALLOW_TEARING;
+		// Direct mode already waited at the start of the frame. Do not request
+		// another refresh interval in Present. Neither sync mode permits tearing.
+		const UINT syncInterval = vsync && !m_syncedToOutput ? 1 : 0;
+		const UINT flags = !vsync && m_allowTearing ? DXGI_PRESENT_ALLOW_TEARING : 0;
 
+		const auto start = std::chrono::steady_clock::now();
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
 			m_swapChain->Present(syncInterval, flags),
 			"Present failed.");
+		m_presentMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 	}
 
 	void SwapChain::reloadBuffers()
@@ -103,7 +151,7 @@ namespace dx3d
 		ctx->Flush();
 
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
-			m_swapChain->ResizeBuffers(2, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING),
+			m_swapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, SwapFlags),
 			"ResizeBuffers failed."
 		);
 

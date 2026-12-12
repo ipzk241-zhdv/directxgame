@@ -30,7 +30,6 @@ namespace dx3d
 		ModelGPU createModelGPU(const ModelData& data);
 		StructuredBufferPtr createStructuredBuffer(const void* data, size_t elementSize, size_t elementCount);
 		DepthTexture2DPtr createDepthTexture2D(UINT width, UINT height);
-		DeviceContextPtr createDeferredContext();
 		InstanceBufferPtr createInstanceBuffer(const InstanceBufferDesc& desc);
 
 		template<typename T>

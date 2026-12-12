@@ -7,6 +7,27 @@
 - [✅] **Maneuver Nodes & Trajectory Prediction** — preview, store and execute multi-node plans with instantaneous burns and automatic prediction horizons. Continuous thrust and fuel use are future work.
 - [⏳] **Visual Presentation** — improve planet models, shaders, lighting, the Sun, visual effects, and the overall appearance of the simulation.
 
+## Camera and frame pacing
+
+Press **F1 → Frame pacing** to compare VSync, the software FPS cap and raw
+right-button mouse look. Defaults: VSync off, unlimited FPS, raw mouse off.
+With VSync on and the cap set to Unlimited, **Direct VBlank**
+waits for the active display before polling input. Uncheck it for standard
+DXGI VSync. A software cap or unavailable output also selects standard VSync.
+The profiler shows the active path and the average time spent waiting for
+DXGI and presenting, excluding the software limiter. For a timer-paced comparison,
+disable VSync, uncheck Allow tearing, and set the FPS cap to your refresh rate.
+This requests a windowed flip without the tearing flag, not display synchronization.
+These are session settings and do not change scene files.
+For uncapped benchmarking, turn VSync off and select Unlimited. The Simulation
+tab retains the entity counts and CPU timings.
+
+The graph shows the longest frame in each interval over the last three seconds.
+It measures time between game-loop iterations, including waits, not GPU time
+or display latency. At 180 Hz, one refresh is 5.56 ms. The 1% low is calculated
+from the mean duration of the slowest 1% of sampled frames. Changing a setting
+resets the history; let it fill before comparing runs.
+
 ## Orbital simulation milestone
 
 The simulation uses two-body patched conics. Manual bodies keep their assigned

@@ -52,11 +52,10 @@ namespace dx3d
 			DeviceContextPtr context);
 
 		void setPipeline(GraphicsPipelineStatePtr pipeline) noexcept;
-		void setPSSampler(ID3D11SamplerState* sampler) noexcept;
-		void beginFrame(SwapChain& swapChain, const XMFLOAT4& clearColor, const Camera& camera);
+		void beginFrame(SwapChain& swapChain, const XMFLOAT4& clearColor);
 		void endFrame(GraphicsDevice& device, SwapChain& swapChain, bool vsync);
 		void setCameraMatrices(const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj);
-		void setFrameResources(DeviceContext& context);
+		void beginModelPass(DeviceContext& context);
 
 		void drawModel(
 			DeviceContext& context,
@@ -70,7 +69,6 @@ namespace dx3d
 			const InstanceBuffer& instanceBuffer,
 			unsigned int instanceCount);
 
-		void setCameraPosition(const XMFLOAT3& pos) noexcept { m_cameraPosition = pos; }
 		LightManager* getLightManager() const noexcept { return m_lightManager.get(); }
 		void setInstancedPipeline(GraphicsPipelineStatePtr pipeline) noexcept;
 		void drawInstancedBatches(DeviceContext& context, InstanceBuffer& instanceBuffer);
@@ -81,7 +79,8 @@ namespace dx3d
 		const std::vector<SingleDrawItem>& getSingleDrawObjects() const noexcept { return m_singleDrawObjects; }
 
 	private:
-		void renderSingleLightShadows(const Light& light, int shadowIndex, InstanceBuffer& instanceBuffer, const Camera& camera);
+		void setFrameResources(DeviceContext& context);
+		void renderSingleLightShadows(const LightShadowData& shadow, InstanceBuffer& instanceBuffer);
 
 	private:
 		std::shared_ptr<GraphicsDevice> m_device;
@@ -94,7 +93,6 @@ namespace dx3d
 		Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_shadowRasterizer;
 
 		ConstantBufferPtr m_cameraBuffer;
-		XMFLOAT3          m_cameraPosition{ 0, 0, 0 };
 
 		DirectX::XMFLOAT4X4 m_viewGPU{};
 		DirectX::XMFLOAT4X4 m_projGPU{};

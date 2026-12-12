@@ -196,7 +196,9 @@ namespace dx3d
 	D3D11_MAPPED_SUBRESOURCE DeviceContext::mapBuffer(ID3D11Buffer* buffer)
 	{
 		D3D11_MAPPED_SUBRESOURCE mappedResource = {};
-		m_context->Map(buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
+			m_context->Map(buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource),
+			"Failed to map dynamic buffer");
 		return mappedResource;
 	}
 

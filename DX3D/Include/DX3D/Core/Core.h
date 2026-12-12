@@ -28,7 +28,7 @@ namespace dx3d
 	class StructuredBuffer;
 	class DepthTexture2D;
 	class InstanceBuffer;
-	class ModelGPU;
+	struct ModelGPU;
 
 	using SwapChainPtr = std::shared_ptr<SwapChain>;
 	using DeviceContextPtr = std::shared_ptr<DeviceContext>;
