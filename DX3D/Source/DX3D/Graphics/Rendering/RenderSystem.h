@@ -29,21 +29,35 @@ namespace dx3d
 		DirectX::XMFLOAT3 albedo;
 		float roughness;
 		float metallic;
-		DirectX::XMFLOAT3 padding;
+		uint32_t useOverride;
+		uint32_t hasTexture;
+		float emission;
+		uint32_t unlit;
+		float surfaceTime;
+		uint32_t smoothSphere;
+		uint32_t hasRoughnessMap;
+		XMFLOAT3 atmosphereColor;
+		float atmosphere;
 	};
+	static_assert(sizeof(MaterialDataGPU) == 64);
 
 	class RenderSystem
 	{
 	public:
+		enum class MipMode { Automatic, ForceBase, ShowLevels };
+		MipMode mipMode = MipMode::Automatic;
+
 		struct SingleDrawItem
 		{
 			ModelGPU* model = nullptr;
+			const Material* materialOverride = nullptr;
 			const ConstantBuffer* objectCB = nullptr;
 			DirectX::XMFLOAT4X4 worldMatrix{};
 		};
 		struct InstancedDrawItem
 		{
 			ModelGPU* model = nullptr;
+			const Material* materialOverride = nullptr;
 			uint32_t transformStartIndex = 0;
 			uint32_t instanceCount = 0;
 		};
@@ -61,19 +75,20 @@ namespace dx3d
 			DeviceContext& context,
 			const ModelGPU& model,
 			const ConstantBuffer& objectCB,
-			const DirectX::XMFLOAT4X4& world);
+			const DirectX::XMFLOAT4X4& world, const Material* materialOverride = nullptr);
 
 		void drawModelInstanced(
 			DeviceContext& context,
 			const ModelGPU& model,
 			const InstanceBuffer& instanceBuffer,
-			unsigned int instanceCount);
+			unsigned int instanceCount, const Material* materialOverride = nullptr);
 
 		LightManager* getLightManager() const noexcept { return m_lightManager.get(); }
 		void setInstancedPipeline(GraphicsPipelineStatePtr pipeline) noexcept;
+		void setStarPipelines(GraphicsPipelineStatePtr single, GraphicsPipelineStatePtr instanced);
 		void drawInstancedBatches(DeviceContext& context, InstanceBuffer& instanceBuffer);
 
-		void renderShadows(InstanceBuffer& instanceBuffer, const Camera& camera);
+		void renderShadows(InstanceBuffer& instanceBuffer, const Camera& camera, std::span<const StarLight> stars);
 		void buildBatches(const std::vector<RenderProxy>& visibleProxies, const std::vector<RenderProxy>& shadowProxies);
 
 		const std::vector<SingleDrawItem>& getSingleDrawObjects() const noexcept { return m_singleDrawObjects; }
@@ -102,9 +117,11 @@ namespace dx3d
 		ConstantBufferPtr m_lightMatrixBuffer;
 
 		Microsoft::WRL::ComPtr<ID3D11SamplerState> m_psSampler;
+		Microsoft::WRL::ComPtr<ID3D11SamplerState> m_planetSampler;
 		Microsoft::WRL::ComPtr<ID3D11SamplerState> m_shadowSampler;
 
 		GraphicsPipelineStatePtr m_instancedPipeline;
+		GraphicsPipelineStatePtr m_starPipeline, m_instancedStarPipeline;
 		Microsoft::WRL::ComPtr<ID3D11VertexShader> m_instancedDepthVS;
 
 		std::vector<SingleDrawItem> m_singleDrawObjects;

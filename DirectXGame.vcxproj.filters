@@ -96,6 +96,15 @@
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Importers\MaterialLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="DX3D\Source\DX3D\Graphics\Environment\SkyboxRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DX3D\Source\DX3D\Graphics\Environment\Starfield.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DX3D\Source\DX3D\Graphics\Environment\StarfieldCache.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Resources\Texture2D.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -133,6 +142,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Game\Editor\TimelinePanel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Editor\EntityPrefab.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Game\Editor\AssetBrowserPanel.cpp">
@@ -293,6 +305,12 @@
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Importers\MaterialLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="DX3D\Source\DX3D\Graphics\Environment\SkyboxRenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DX3D\Source\DX3D\Graphics\Environment\Starfield.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Resources\Texture2D.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -327,6 +345,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="DX3D\Source\ThirdParty\ImGui\backends\imgui_impl_win32.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DX3D\Source\DX3D\Game\StarLightJson.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="DX3D\Source\DX3D\Game\SceneOrbitJson.h">
@@ -368,6 +389,9 @@
     <ClInclude Include="Game\Editor\HierarchyPanel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Editor\MaterialEdits.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Editor\InspectorPanel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -381,6 +405,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="DX3D\Include\DX3D\Core\Serialization.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Editor\EntityPrefab.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Editor\AssetBrowserPanel.h">

@@ -17,6 +17,7 @@
 
 namespace dx3d
 {
+    class SkyboxRenderer;
     class GraphicsEngine final : public Base
     {
     public:
@@ -29,6 +30,8 @@ namespace dx3d
         RenderSystem& getRenderSystem() const noexcept { return *m_renderSystem; }
 
         void beginSphereOfInfluenceDebugPass(DeviceContext& context) const;
+        void drawBodyHalo(DeviceContext& context, const ModelGPU& model, const DirectX::XMFLOAT4X4& world,
+            const Material& material, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& projection) const;
         void beginLineDebugPass(DeviceContext& context, float pixelWidth = 2.0f) const;
 
         void render(RuntimeWorld& world, Camera& camera, SwapChain& swapChain, bool vsync,
@@ -46,6 +49,9 @@ namespace dx3d
     private:
         std::shared_ptr<GraphicsDevice> m_graphicsDevice{};
         DeviceContextPtr m_deviceContext{};
+        std::unique_ptr<SkyboxRenderer> m_skybox;
+        GraphicsPipelineStatePtr m_glowPipeline;
+        ConstantBufferPtr m_glowBuffer;
         GraphicsPipelineStatePtr m_pipeline{};
         GraphicsPipelineStatePtr m_instancedPipeline{};
         std::shared_ptr<InstanceBuffer> m_instanceBuffer{};

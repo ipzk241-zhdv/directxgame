@@ -1,4 +1,5 @@
 #include <DX3D/Graphics/Rendering/RenderSystem.h>
+#include <DX3D/Core/Time.h>
 #include <DX3D/Graphics/Resources/Texture2D.h>
 #include <DX3D/Graphics/Buffers/StructuredBuffer.h>
 #include <DX3D/Graphics/Buffers/InstanceBuffer.h>
@@ -38,26 +39,39 @@ namespace dx3d
 				draw(group.materialIndex, group.indexCount, group.startIndex);
 		}
 
-		void bindMaterial(DeviceContext& context, const ConstantBuffer& buffer, const ModelGPU& model, int index)
+		void bindMaterial(DeviceContext& context, const ConstantBuffer& buffer, const ModelGPU& model, int index, const Material* materialOverride)
 		{
 			MaterialDataGPU data{};
 			data.albedo = { 1.0f, 1.0f, 1.0f };
 			data.roughness = 0.5f;
 			ID3D11ShaderResourceView* texture = nullptr;
+			ID3D11ShaderResourceView* roughnessMap = nullptr;
 
-			if (index >= 0 && static_cast<size_t>(index) < model.materials.size())
+			data.useOverride = materialOverride != nullptr;
+			if (materialOverride || (index >= 0 && static_cast<size_t>(index) < model.materials.size()))
 			{
-				const auto& material = model.materials[index];
+				const auto& material = materialOverride ? *materialOverride : model.materials[index];
 				data.albedo = material.diffuseColor;
 				data.roughness = material.roughness;
 				data.metallic = material.metallic;
+				data.emission = material.emission;
+				data.unlit = material.unlit;
+				data.smoothSphere = material.smoothSphere;
+				data.atmosphereColor = material.atmosphereColor;
+				data.atmosphere = material.smoothSphere ? material.atmosphere : 0.0f;
+				if (material.star) data.surfaceTime = static_cast<float>(Time::Instance()->unscaledTotalTime());
 				if (material.diffuseTexture)
 					texture = material.diffuseTexture->getSRV();
+				if (material.roughnessTexture)
+					roughnessMap = material.roughnessTexture->getSRV();
 			}
 
+			data.hasTexture = texture != nullptr;
+			data.hasRoughnessMap = roughnessMap != nullptr;
 			context.updateConstantBuffer(buffer, &data, sizeof(data));
 			context.setPSConstantBuffer(buffer, 3);
 			context.setPSTexture(texture, 0);
+			context.setPSTexture(roughnessMap, 3);
 		}
 
 		void uploadInstances(DeviceContext& context, InstanceBuffer& buffer, const XMFLOAT4X4* matrices, unsigned count)
@@ -81,7 +95,8 @@ namespace dx3d
 		XMFLOAT3 cameraPos;
 		float    ambientIntensity;
 		int      lightCount;
-		XMFLOAT3 _padding; // 16-byte alignment
+		int      mipMode;
+		XMFLOAT2 _padding; // 16-byte alignment
 	};
 
 	RenderSystem::RenderSystem(std::shared_ptr<GraphicsDevice> device,
@@ -103,6 +118,7 @@ namespace dx3d
 			{ nullptr, sizeof(XMFLOAT4X4) * MaxLights });
 
 		m_psSampler = m_device->createSampler();
+		m_planetSampler = m_device->createSampler(true);
 		m_shadowSampler = m_device->createShadowSampler();
 
 		D3D11_RASTERIZER_DESC shadowRS = {};
@@ -125,6 +141,12 @@ namespace dx3d
 		m_instancedPipeline = std::move(pipeline);
 	}
 
+	void RenderSystem::setStarPipelines(GraphicsPipelineStatePtr single, GraphicsPipelineStatePtr instanced)
+	{
+		m_starPipeline = std::move(single);
+		m_instancedStarPipeline = std::move(instanced);
+	}
+
 	void RenderSystem::beginModelPass(DeviceContext& context)
 	{
 		if (m_pipeline)
@@ -145,6 +167,7 @@ namespace dx3d
 		// Basic.hlsl: diffuse texture at s0, shadow comparison at s1.
 		context.setPSSampler(m_psSampler.Get(), 0);
 		context.setPSSampler(m_shadowSampler.Get(), 1);
+		context.setPSSampler(m_planetSampler.Get(), 2);
 		context.setPSTexture(m_lightManager->getShadowSRV(), 2);
 		m_lightManager->bind(context, 1);
 	}
@@ -155,7 +178,7 @@ namespace dx3d
 
 		m_context->setViewportSize(swapChain.getSize());
 
-		const auto& lights = m_lightManager->getLights();
+		const auto& lights = m_lightManager->getFrameLights();
 		XMFLOAT4X4 lightMatrices[MaxLights];
 		for (auto& matrix : lightMatrices)
 			XMStoreFloat4x4(&matrix, XMMatrixIdentity());
@@ -170,15 +193,16 @@ namespace dx3d
 		// Positions are camera-relative: the camera stays at the origin.
 		CameraData cam{};
 		cam.ambientIntensity = 0.25f;
-		cam.lightCount = static_cast<int>(lights.size());
+		cam.lightCount = m_lightManager->gpuLightCount();
+		cam.mipMode = static_cast<int>(mipMode);
 		m_context->updateConstantBuffer(*m_cameraBuffer, &cam, sizeof(cam));
 		beginModelPass(*m_context);
 	}
 
-	void RenderSystem::renderShadows(InstanceBuffer& instanceBuffer, const Camera& camera)
+	void RenderSystem::renderShadows(InstanceBuffer& instanceBuffer, const Camera& camera, std::span<const StarLight> stars)
 	{
 		// Both passes must use the same camera-relative light transforms.
-		m_lightManager->prepareFrame(*m_context, camera.getPosition());
+		m_lightManager->prepareFrame(*m_context, camera.getPosition(), stars);
 		m_context->m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		m_context->m_context->RSSetState(m_shadowRasterizer.Get());
 
@@ -196,7 +220,7 @@ namespace dx3d
 		viewport.width = viewport.height = static_cast<int>(m_lightManager->getShadowMapSize());
 		m_context->setViewportSize(viewport);
 
-		for (const auto& light : m_lightManager->getLights())
+		for (const auto& light : m_lightManager->getFrameLights())
 		{
 			if (light.shadow)
 				renderSingleLightShadows(*light.shadow, instanceBuffer);
@@ -294,7 +318,7 @@ namespace dx3d
 		DeviceContext& context,
 		const ModelGPU& model,
 		const ConstantBuffer& objectCB,
-		const XMFLOAT4X4& world)
+		const XMFLOAT4X4& world, const Material* materialOverride)
 	{
 		TransformData cbData{};
 
@@ -306,12 +330,15 @@ namespace dx3d
 
 		context.updateConstantBuffer(objectCB, &cbData, sizeof(cbData));
 		context.setVSConstantBuffer(objectCB, 0);
+		const bool star = materialOverride && materialOverride->star;
+		if (star) context.setGraphicsPipelineState(*m_starPipeline);
 
 		forEachMeshRange(context, model, [&](int material, unsigned count, unsigned first)
 		{
-			bindMaterial(context, *m_materialBuffer, model, material);
+			bindMaterial(context, *m_materialBuffer, model, material, materialOverride);
 			context.drawIndexedTriangleList(count, first, 0);
 		});
+		if (star) context.setGraphicsPipelineState(*m_pipeline);
 	}
 
 	void RenderSystem::setCameraMatrices(const XMFLOAT4X4& view, const XMFLOAT4X4& proj)
@@ -337,20 +364,34 @@ namespace dx3d
 		m_instancedTransforms.clear();
 		m_shadowProxies = shadowProxies;
 
-		std::unordered_map<ModelGPU*, std::vector<DirectX::XMFLOAT4X4>> modelGroups;
+		struct BatchKey
+		{
+			ModelGPU* model;
+			const Material* material;
+			bool operator==(const BatchKey&) const = default;
+		};
+		struct BatchHash
+		{
+			size_t operator()(BatchKey key) const noexcept
+			{
+				return std::hash<ModelGPU*>{}(key.model) ^ (std::hash<const Material*>{}(key.material) << 1);
+			}
+		};
+		std::unordered_map<BatchKey, std::vector<XMFLOAT4X4>, BatchHash> modelGroups;
 
 		for (const auto& proxy : visibleProxies)
 		{
 			if (!proxy.model) continue;
-			modelGroups[proxy.model].push_back(proxy.world);
+			modelGroups[{proxy.model, proxy.materialOverride}].push_back(proxy.world);
 		}
 
-		for (auto& [model, worldMatrices] : modelGroups)
+		for (auto& [key, worldMatrices] : modelGroups)
 		{
 			if (worldMatrices.size() == 1)
 			{
 				SingleDrawItem item{};
-				item.model = model;
+				item.model = key.model;
+				item.materialOverride = key.material;
 				item.objectCB = m_singleDrawTransformCB.get();
 				item.worldMatrix = worldMatrices[0];
 				m_singleDrawObjects.push_back(item);
@@ -358,7 +399,8 @@ namespace dx3d
 			else if (worldMatrices.size() > 1)
 			{
 				InstancedDrawItem batch;
-				batch.model = model;
+				batch.model = key.model;
+				batch.materialOverride = key.material;
 				batch.transformStartIndex = static_cast<uint32_t>(m_instancedTransforms.size());
 				batch.instanceCount = static_cast<uint32_t>(worldMatrices.size());
 
@@ -388,7 +430,7 @@ namespace dx3d
 		for (const auto& batch : m_instancedDraws)
 		{
 			uploadInstances(context, instanceBuffer, &m_instancedTransforms[batch.transformStartIndex], batch.instanceCount);
-			drawModelInstanced(context, *batch.model, instanceBuffer, batch.instanceCount);
+			drawModelInstanced(context, *batch.model, instanceBuffer, batch.instanceCount, batch.materialOverride);
 		}
 	}
 
@@ -396,15 +438,18 @@ namespace dx3d
 		DeviceContext& context,
 		const ModelGPU& model,
 		const InstanceBuffer& instanceBuffer,
-		unsigned int instanceCount)
+		unsigned int instanceCount, const Material* materialOverride)
 	{
 		context.setInstanceBuffer(instanceBuffer, 1);
 
+		const bool star = materialOverride && materialOverride->star;
+		if (star) context.setGraphicsPipelineState(*m_instancedStarPipeline);
 		forEachMeshRange(context, model, [&](int material, unsigned count, unsigned first)
 		{
-			bindMaterial(context, *m_materialBuffer, model, material);
+			bindMaterial(context, *m_materialBuffer, model, material, materialOverride);
 			context.drawIndexedInstanced(count, instanceCount, first, 0, 0);
 		});
+		if (star) context.setGraphicsPipelineState(*m_instancedPipeline);
 		clearInstanceSlot(context);
 	}
 }

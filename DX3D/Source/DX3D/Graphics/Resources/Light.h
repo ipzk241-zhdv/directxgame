@@ -11,7 +11,21 @@ namespace dx3d
     {
         Directional = 0,
         Point = 1,
-        Spot = 2
+        Spot = 2,
+        Star = 3
+    };
+
+    struct StarLightSettings
+    {
+        float intensity = 4.0f;
+        float halfDistance = 4000.0f;
+    };
+
+    struct StarLight
+    {
+        XMFLOAT3 cameraRelativePosition;
+        XMFLOAT3 tint;
+        StarLightSettings settings;
     };
 
     struct LightShadowData
@@ -36,6 +50,7 @@ namespace dx3d
         float intensity = 1.0f;
 
         std::optional<LightShadowData> shadow;
+        bool fallbackOnly = false;
     };
 
     struct LightGPU

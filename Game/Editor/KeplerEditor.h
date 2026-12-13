@@ -19,6 +19,7 @@
 #include <Game/Kepler/OrbitVisualizer.h>
 #include <Game/Kepler/TimeController.h>
 #include <Game/Editor/UIManager.h>
+#include <Game/Editor/EntityPrefab.h>
 #include <DX3D/Graphics/Rendering/GraphicsEngine.h>
 
 namespace dx3d
@@ -48,7 +49,9 @@ namespace dx3d
 		void handleMouseWrapping();
 		void handleViewportDragAndDrop();
 		Vec3d modelDropPosition(float scale) const;
-		void previewDroppedModel(const std::string& asset, bool delivered);
+		void saveSelectedPrefab(const std::string& name) const;
+		void previewDroppedModel(const std::string& asset, bool prefab, bool delivered);
+		void applyMaterialAtCursor(const char* filename);
 		void clearDropPreview();
 		void drawCelestialBodyCreationWindow();
 		void updateCelestialBodyCreationPreview();
@@ -75,6 +78,9 @@ namespace dx3d
 		std::shared_ptr<ModelGPU> m_dragPreviewModel{ nullptr };
 		ConstantBufferPtr m_dragPreviewConstantBuffer{ nullptr };
 		Transform m_dragPreviewTransform{};
+		EntityPrefab m_dropAsset;
+		std::shared_ptr<Material> m_dropMaterial;
+		std::string m_dropError;
 
 		bool m_showCelestialBodyCreation = false;
 		char m_newBodyName[128] = "New Planet";

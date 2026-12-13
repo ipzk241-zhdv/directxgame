@@ -1,5 +1,6 @@
 #include <DX3D/Game/SceneSerializer.h>
 #include "SceneOrbitJson.h"
+#include "StarLightJson.h"
 #include <Game/Kepler/TimeController.h>
 #include <DX3D/Core/Logger.h>
 #include <fstream>
@@ -109,6 +110,13 @@ namespace dx3d {
 			jObj["name"] = m_nameSystem.has(entity) ? m_nameSystem.get(entity).name : "Unnamed";
 			jObj["tag"] = m_tagSystem.has(entity) ? m_tagSystem.get(entity).tag : "";
 			jObj["modelName"] = m_modelSystem.has(entity) ? m_modelSystem.get(entity).modelName : "";
+			if (m_renderSystem.has(entity)) {
+				const auto& render = std::as_const(m_renderSystem).get(entity);
+				if (render.materialOverride) jObj["material"] = render.materialOverride->name;
+				jObj["visible"] = render.visible;
+				jObj["castsShadow"] = render.castsShadow;
+				saveStarLight(jObj, render.starLight);
+			}
 
 			Entity parent = Entity::Null;
 			bool inheritPosition = true;
@@ -272,11 +280,19 @@ namespace dx3d {
 					m_modelSystem.addOrReplace(liveEntity, ModelComponent{ modelName, model });
 
 					if (model && !m_renderSystem.has(liveEntity)) {
-					RenderComponent renderable;
-					renderable.model = model.get();
-					renderable.castsShadow = true;
-					renderable.visible = true;
-					m_renderSystem.add(liveEntity, renderable);
+						RenderComponent renderable;
+						renderable.model = model.get();
+						renderable.castsShadow = jObj.value("castsShadow", true);
+						renderable.starLight = loadStarLight(jObj);
+						renderable.visible = jObj.value("visible", true);
+						if (jObj.contains("material")) {
+							try {
+								renderable.materialOverride = m_assetManager.getSurface(jObj.at("material").get<std::string>());
+							} catch (const std::exception& ex) {
+								DX3D_LOG_WARNING("Using imported material for {}: {}", modelName, ex.what());
+							}
+						}
+						m_renderSystem.add(liveEntity, renderable);
 					}
 				}
 			}

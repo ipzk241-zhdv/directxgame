@@ -1,0 +1,14 @@
+{
+    "name": "Sun",
+    "model": "sphere.obj",
+    "material": "Sun.mat.json",
+    "tag": "Star",
+    "scale": [25, 25, 25],
+    "rotation": [0, 0, 0, 1],
+    "castsShadow": false,
+    "body": {
+        "mass": 1000000,
+        "radius": 25,
+        "providesGravity": true
+    }
+}

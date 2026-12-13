@@ -81,25 +81,27 @@ namespace dx3d
         D3D11_TEXTURE2D_DESC texDesc{};
         texDesc.Width = image.width;
         texDesc.Height = image.height;
-        texDesc.MipLevels = 1;
+        texDesc.MipLevels = 0; // Full mip chain for distant and minified surfaces.
         texDesc.ArraySize = 1;
         texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
         texDesc.Usage = D3D11_USAGE_DEFAULT;
-        texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
+        texDesc.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;
         texDesc.SampleDesc.Count = 1;
-
-        D3D11_SUBRESOURCE_DATA initData{};
-        initData.pSysMem = image.pixels.data();
-        initData.SysMemPitch = image.rowPitch();
 
         ComPtr<ID3D11Texture2D> texture;
         DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
-            m_device.CreateTexture2D(&texDesc, &initData, &texture),
+            m_device.CreateTexture2D(&texDesc, nullptr, &texture),
             "Failed to create Texture2D from file: {}", filePath);
 
         DX3D_GRAPHICS_LOG_THROW_ON_FAIL(
             m_device.CreateShaderResourceView(texture.Get(), nullptr, &m_srv),
             "Failed to create SRV for texture: {}", filePath);
+        // Asset uploads run on the render thread, before recording scene draws.
+        ComPtr<ID3D11DeviceContext> immediate;
+        m_device.GetImmediateContext(&immediate);
+        immediate->UpdateSubresource(texture.Get(), 0, nullptr, image.pixels.data(), image.rowPitch(), 0);
+        immediate->GenerateMips(m_srv.Get());
         DX3D_LOG_INFO("Loaded texture '{}' ({}x{})", filePath, image.width, image.height);
     }
 }

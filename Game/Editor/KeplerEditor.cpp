@@ -27,6 +27,8 @@ namespace dx3d
         m_celestialBodyPreviewInitialized = true;
 
         m_uiManager.addPanel(std::make_shared<HierarchyPanel>(m_names, m_transforms, m_visibility, m_selectedEntity));
+        auto browser = std::make_shared<AssetBrowserPanel>(m_assets.getAssetsRoot().parent_path(),
+            [this](const std::string& name) { saveSelectedPrefab(name); });
         m_uiManager.addPanel(std::make_shared<InspectorPanel>(
             m_selectedEntity,
             m_names,
@@ -34,10 +36,12 @@ namespace dx3d
             m_celestialBodies,
             m_transforms,
             m_renderables,
+            m_assets,
+            browser,
             &m_orbitSystem
         ));
         m_uiManager.addPanel(std::make_shared<TimelinePanel>(m_timeController, m_camera));
-        m_uiManager.addPanel(std::make_shared<AssetBrowserPanel>());
+        m_uiManager.addPanel(browser);
     }
 
     void KeplerEditor::onUpdate(double dt)
@@ -243,9 +247,11 @@ namespace dx3d
 
     void KeplerEditor::handleViewportDragAndDrop()
     {
-        constexpr auto modelPayload = "DND_ASSET_MODEL";
+        using Browser = AssetBrowserPanel;
         const auto* active = ImGui::GetDragDropPayload();
-        if (!active || !active->IsDataType(modelPayload)) {
+        const bool prefab = active && active->IsDataType(Browser::Prefab);
+        const bool material = active && active->IsDataType(Browser::MaterialFile);
+        if (!active || !(prefab || material || active->IsDataType(Browser::Model))) {
             clearDropPreview();
             return;
         }
@@ -265,8 +271,19 @@ namespace dx3d
 
         const ImGuiPayload* accepted = nullptr;
         if (ImGui::BeginDragDropTarget()) {
-            accepted = ImGui::AcceptDragDropPayload(modelPayload, ImGuiDragDropFlags_AcceptBeforeDelivery);
-            if (accepted) previewDroppedModel(static_cast<const char*>(accepted->Data), accepted->IsDelivery());
+            const auto type = prefab ? Browser::Prefab : material ? Browser::MaterialFile : Browser::Model;
+            accepted = ImGui::AcceptDragDropPayload(type, ImGuiDragDropFlags_AcceptBeforeDelivery);
+            if (accepted && m_dropError.empty()) {
+                const auto* file = static_cast<const char*>(accepted->Data);
+                try {
+                    if (!material) previewDroppedModel(file, prefab, accepted->IsDelivery());
+                    else if (accepted->IsDelivery()) applyMaterialAtCursor(file);
+                } catch (const std::exception& ex) {
+                    m_dropError = ex.what();
+                    DX3D_LOG_WARNING("Cannot drop {}: {}", file, m_dropError);
+                }
+            }
+            if (!m_dropError.empty()) ImGui::SetTooltip("%s", m_dropError.c_str());
             ImGui::EndDragDropTarget();
         }
         ImGui::End();
@@ -291,27 +308,78 @@ namespace dx3d
             DirectX::XMVectorGetY(offset), DirectX::XMVectorGetZ(offset)};
     }
 
-    void KeplerEditor::previewDroppedModel(const std::string& asset, bool delivered)
+    void KeplerEditor::applyMaterialAtCursor(const char* filename)
     {
-        constexpr float scale = 30.0f;
-        const Vec3d position = modelDropPosition(scale);
+        const auto mouse = ImGui::GetMousePos();
+        DirectX::XMVECTOR direction;
+        Vec3d origin;
+        m_camera.screenPointToRay(static_cast<int>(mouse.x), static_cast<int>(mouse.y),
+            m_display->getClientWidth(), m_display->getClientHeight(), origin, direction);
+        const auto hit = EntityPicker::pickEntity(m_transforms, m_renderables, origin,
+            direction, m_camera.getPosition());
+        if (hit.isNull()) return;
+        m_renderables.get(hit).materialOverride = m_assets.getSurface(filename);
+        m_selectedEntity = hit;
+    }
+
+    void KeplerEditor::saveSelectedPrefab(const std::string& name) const
+    {
+        const auto e = m_selectedEntity;
+        if (e.isNull() || !m_renderables.has(e) || !m_transforms.hasTransform(e))
+            throw std::runtime_error("Select an entity with a model first.");
+
+        EntityPrefab prefab;
+        prefab.name = name;
+        prefab.model = m_entityFactory.modelName(e);
+        prefab.transform = m_transforms.getTransform(e);
+        if (m_tags.has(e)) prefab.tag = m_tags.get(e).tag;
+        if (m_celestialBodies.has(e)) prefab.body = m_celestialBodies.get(e);
+        const auto& render = std::as_const(m_renderables).get(e);
+        prefab.visible = render.visible;
+        prefab.castsShadow = render.castsShadow;
+        prefab.starLight = render.starLight;
+        if (render.materialOverride) prefab.material = render.materialOverride->name;
+        prefab.save(m_assets.getAssetsRoot().parent_path() / "Prefabs");
+    }
+
+    void KeplerEditor::previewDroppedModel(const std::string& asset, bool prefab, bool delivered)
+    {
         if (!m_dragPreviewModel) {
-            m_dragPreviewModel = m_assets.getModel(asset);
-            m_dragPreviewTransform.setScale(DirectX::XMFLOAT3{scale, scale, scale});
+            if (prefab) {
+                m_dropAsset = EntityPrefab::load(m_assets.getAssetsRoot().parent_path() / "Prefabs", asset);
+                if (!m_dropAsset.material.empty()) m_dropMaterial = m_assets.getSurface(m_dropAsset.material);
+            } else {
+                m_dropAsset.name = asset.substr(0, asset.find_last_of('.'));
+                m_dropAsset.model = asset;
+                m_dropAsset.transform.setScale(DirectX::XMFLOAT3{30, 30, 30});
+            }
+            m_dragPreviewModel = m_assets.getModel(m_dropAsset.model);
+            m_dragPreviewTransform = m_dropAsset.transform;
             auto& device = m_graphicsEngine.getGraphicsDevice();
             m_dragPreviewConstantBuffer = device.createConstantBuffer({nullptr, sizeof(DirectX::XMFLOAT4X4) * 3});
         }
-        m_dragPreviewTransform.setPosition(position);
+        m_dragPreviewTransform.setPosition(modelDropPosition(m_dragPreviewTransform.getScale().x));
         if (!delivered) return;
 
-        const auto name = asset.substr(0, asset.find_last_of('.'));
-        m_entityFactory.createRenderableEntity(name, asset, m_dragPreviewModel, m_dragPreviewTransform);
-        DX3D_LOG_INFO("Spawned {} at ({:.2f}, {:.2f}, {:.2f})", name, position.x, position.y, position.z);
+        const auto& a = m_dropAsset;
+        const auto entity = m_entityFactory.createRenderableEntity(a.name, a.model, m_dragPreviewModel,
+            m_dragPreviewTransform, a.tag);
+        if (a.body) m_celestialBodies.add(entity, *a.body);
+        auto& render = m_renderables.get(entity);
+        render.materialOverride = m_dropMaterial;
+        render.visible = a.visible;
+        render.castsShadow = a.castsShadow;
+        render.starLight = a.starLight;
+        m_selectedEntity = entity;
         clearDropPreview();
     }
 
     void KeplerEditor::clearDropPreview()
     {
+        if (!m_dragPreviewModel && m_dropError.empty() && m_dropAsset.model.empty()) return;
+        m_dropAsset = {};
+        m_dropMaterial.reset();
+        m_dropError.clear();
         m_dragPreviewModel.reset();
         m_dragPreviewConstantBuffer.reset();
     }
@@ -336,8 +404,10 @@ namespace dx3d
                 ctx,
                 *m_dragPreviewModel,
                 *m_dragPreviewConstantBuffer,
-                worldMatrix
+                worldMatrix, m_dropMaterial.get()
             );
+            if (m_dropMaterial)
+                m_graphicsEngine.drawBodyHalo(ctx, *m_dragPreviewModel, worldMatrix, *m_dropMaterial, view, proj);
             m_graphicsEngine.beginLineDebugPass(ctx);
         }
     }

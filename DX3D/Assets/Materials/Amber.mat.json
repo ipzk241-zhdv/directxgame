@@ -1,0 +1,11 @@
+{
+    "albedo": [
+        1,
+        1,
+        1
+    ],
+    "texture": "../Textures/Amber.png",
+    "smoothSphere": true,
+    "roughness": 0.84,
+    "metallic": 0
+}

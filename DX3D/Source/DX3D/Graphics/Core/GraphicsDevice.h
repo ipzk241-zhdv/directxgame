@@ -40,7 +40,7 @@ namespace dx3d
 			return createStructuredBuffer(elements.data(), sizeof(T), elements.size());
 		}
 
-		Microsoft::WRL::ComPtr<ID3D11SamplerState> createSampler();
+		Microsoft::WRL::ComPtr<ID3D11SamplerState> createSampler(bool clampLatitude = false);
 		Microsoft::WRL::ComPtr<ID3D11SamplerState> createShadowSampler();
 		Microsoft::WRL::ComPtr<ID3D11VertexShader> createVertexShaderFromFile(const std::string& path, const char* entry);
 

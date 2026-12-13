@@ -1,0 +1,6 @@
+{
+    "albedo": [0.92, 0.33, 0.15],
+    "roughness": 0.85,
+    "smoothSphere": true,
+    "metallic": 0.0
+}

@@ -28,6 +28,127 @@ or display latency. At 180 Hz, one refresh is 5.56 ms. The 1% low is calculated
 from the mean duration of the slowest 1% of sampled frames. Changing a setting
 resets the history; let it fill before comparing runs.
 
+## Materials and single-entity prefabs
+
+The Asset Browser has **Models**, **Materials** and **Prefabs** tabs.
+Try **Prefabs → Ocean World** for a ready-made body. It spawns without an orbit.
+
+1. Drag a model into the viewport. Drop **Ocean** or **Rust** onto it, or drag
+   the material into **Inspector → Render Component → Material override**.
+   **Restore imported materials** removes the override for just that entity.
+2. Select the entity, click **Save selected as prefab** in the Asset Browser
+   and choose a unique name. This creates a file under `DX3D/Assets/Prefabs`.
+3. Drag the new prefab into the viewport. Each drop creates an independent entity
+   at the preview position. The preset includes the model, material reference,
+   local rotation and scale, tag, visibility, shadow flag and optional body mass,
+   radius and gravity flag. It does not copy children, parents, orbits, maneuvers,
+   system-root status or the original position.
+
+In **Inspector → Render Component**, create a white material with **New material**
+or edit an assigned material. Changes preview on every object using that asset.
+Switching selection keeps unsaved edits in memory. **Save shared** writes the
+material file; **Revert** restores the last saved appearance. **Save as copy**
+writes a new file, assigns it to the selected entity and rolls back the shared
+preview everywhere else. F5 and prefab saves save references, not material edits.
+Changing the shader of a material shared by multiple objects opens a choice:
+name a copy to change just this object, or choose **Switch all (shared)**.
+For centered, uniformly scaled planets, **Smooth sphere** uses radial normals
+instead of the imported face normals. Turn it off on non-spherical models.
+
+Standalone files in `DX3D/Assets/Materials/*.mat.json` use `albedo` (RGB values
+from 0 to 1), optional `roughness` and `metallic` (0 to 1), and an optional
+`texture` path relative to the material file. `unlit` bypasses scene lighting;
+`emission` (0–16) adds self-illumination tinted by the base color. Neither
+creates a light source or a halo. An override replaces all imported
+material slots on that entity. The mesh and imported materials remain unchanged.
+**Refresh** rescans filenames; restart to reload an edited material already in use.
+Scene saves store the material filename, not a link to the source prefab.
+
+## Planet surfaces
+
+Drag **Verdant**, **Cinder** or **Amber** from the Prefabs tab. All three
+use the same unit-radius `planet.obj` (96 longitude segments, 48 latitude
+segments). Their 2048 × 1024 maps are baked assets, not terrain generated
+during play. Verdant's second map makes the sea smoother than the land.
+
+Verdant also uses **Atmosphere** under **Smooth sphere** on a lit Basic material.
+Strength zero disables it. **Sky tint** colors the grazing-angle surface haze
+and outer halo. **Halo width** is a fraction of the projected radius. Both
+follow star and directional lighting; this is an artistic approximation, not
+a volumetric atmosphere or an eclipse simulation.
+
+Use **F1 → Textures** to check filtering. **Automatic** blends neighboring
+mips according to the texture footprint of each pixel. **Show levels** displays
+the color map's LOD (blue 0, cyan 2, green 4, yellow 6, red 8+).
+**Force mip 0** samples the original color and roughness maps at all distances.
+Switch back to Automatic after comparing shimmer during camera motion.
+
+To use your own maps, put PNG or JPEG files directly in `DX3D/Assets/Textures`,
+click **Refresh**, and select a Basic material in the Inspector. For a planet,
+use a 2:1 longitude/latitude map and enable **Smooth sphere**. **Color map**
+multiplies the albedo tint (white preserves the original colors). **Rough. map**
+multiplies roughness by the image's red channel (black = smooth, white = full
+slider value). Choose **None** to clear a slot. Save the material separately
+from the scene. Paths in `texture` and `roughnessMap` are relative to the material.
+
+The optional C++20 baker uses Windows Imaging Component. From an x64 Visual
+Studio developer prompt in the repository root, run the following **only to
+regenerate** the mesh and four supplied PNGs; it replaces those five files:
+
+```bat
+cl /std:c++20 /O2 /EHsc Tools\BakePlanets.cpp windowscodecs.lib ole32.lib
+BakePlanets.exe
+```
+
+## Star surfaces and glow
+
+Drag **Prefabs → Sun** into the viewport, or assign **Materials → Sun** to a
+centered sphere with uniform scale. The prefab does not replace the existing
+system root. The default scene is unchanged.
+
+Every enabled render component with a Star material emits light from its world
+position, even outside the camera view. Its albedo tints the light. Each star's
+**Starlight** controls are independent of the shared material: **Intensity** sets
+near-field strength and **Half distance** sets the distance in scene units at
+which strength halves. The shader uses `intensity / (1 + (distance / halfDistance)²)`.
+Defaults are 4 and 4000. Scenes and prefabs preserve custom values in `starLight`.
+Emission and glow change appearance only. Setting intensity to zero leaves the
+star visible but darkens its surroundings. Hiding it removes it as a source.
+
+The sandbox uses its old directional light only when there are no enabled stars.
+Multiple stars contribute together. Surface normals create day and night sides;
+stars do not yet cast shadows through other objects (eclipses).
+
+The **Star** shader replaces Basic lighting with three layers of animated
+3D noise anchored to the mesh. It uses real time, independent of orbital time
+warp. The shader fades fine detail at a distance and darkens the edge of the
+disk. Albedo sets the tint and emission controls surface brightness. Star
+materials ignore diffuse textures, roughness, metallic and the Basic unlit flag.
+
+After the opaque objects and sky, each visible glowing star draws an additive,
+depth-tested quad. **Glow** (0–2, zero disables it) sets halo brightness;
+**Glow width** (0.1–3) controls how many projected star radii the halo extends
+beyond the disk. This is a local halo, not full-screen bloom. In material JSON
+the fields are `"shader": "Star"`, `glow`, and `glowWidth`. Omitting the shader
+selects Basic.
+
+## Starfield
+
+The background is a procedural sky, not a real star catalog or a set of ECS entities.
+On first launch, the engine generates 16,000 directions from seed 42. Six jobs each
+paint one 2048 × 2048 cubemap face from that shared list. A star near an edge can
+appear on both adjoining faces without either job writing to the other's pixels.
+
+The six RGBA8 faces are cached in `Cache/Starfield/sky.bin` (96 MiB plus a header).
+Missing, truncated or incompatible files are rebuilt automatically. Delete this file
+with the game closed to force a fresh bake. When changing the generator's appearance,
+bump the cache version in `StarfieldCache.cpp`.
+
+At startup the renderer uploads the cube and generates smaller mip levels for filtering
+(about 128 MiB total GPU memory). Each frame, `Skybox.hlsl` samples it with camera
+rotation and projection, ignoring translation. One full-screen triangle fills untouched
+depth behind opaque models, before orbit lines, SOI volumes and UI.
+
 ## Orbital simulation milestone
 
 The simulation uses two-body patched conics. Manual bodies keep their assigned
@@ -106,6 +227,9 @@ See [orbital regression checks and known limits](Tests/README.md).
 
 ## 🧱 Core Systems
 
+- [✅] **Job system** — the game starts workers before graphics initialization and joins them on shutdown.
+  Dispatch schedules one callback per group; the main thread helps drain the queue at `Wait()`.
+
 - [✅] **Logger** — formatted runtime logging used across the engine  
   *(will gain colored console output and file logging later)*  
 - [✅] **Base / Common Utilities** — shared engine types, macros, and initialization helpers  
@@ -121,7 +245,7 @@ See [orbital regression checks and known limits](Tests/README.md).
 - [✅] **Graphics Device** — D3D11 device, swap chain, shader compilation, resource creation  
   *(D3D12 abstraction planned later)*  
 - [✅] **Device Context** — rendering commands via deferred contexts  
-  *(multi-thread recording later)*  
+  *(large non-instanced batches record on separate worker contexts)*
 - [✅] **Swap Chain** — back buffer management and presentation  
 - [✅] **Constant Buffers & Pipeline States** — encapsulated shader/pipeline setup  
 

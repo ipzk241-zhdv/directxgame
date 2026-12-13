@@ -150,6 +150,7 @@
     <ClCompile Include="Game\Editor\KeplerEditor.cpp" />
     <ClCompile Include="Game\Editor\ManeuverEditor.cpp" />
     <ClCompile Include="Game\Editor\TrajectoryViewport.cpp" />
+    <ClCompile Include="Game\Editor\EntityPrefab.cpp" />
     <ClCompile Include="Game\Editor\AssetBrowserPanel.cpp" />
     <ClCompile Include="Game\Editor\HierarchyPanel.cpp" />
     <ClCompile Include="Game\Editor\InspectorPanel.cpp" />
@@ -187,6 +188,9 @@
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Resources\Mesh.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Importers\ModelImporter.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Importers\MaterialLoader.cpp" />
+    <ClCompile Include="DX3D\Source\DX3D\Graphics\Environment\SkyboxRenderer.cpp" />
+    <ClCompile Include="DX3D\Source\DX3D\Graphics\Environment\Starfield.cpp" />
+    <ClCompile Include="DX3D\Source\DX3D\Graphics\Environment\StarfieldCache.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Resources\Texture2D.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Rendering\RenderSystem.cpp" />
     <ClCompile Include="DX3D\Source\DX3D\Graphics\Rendering\LightManager.cpp" />
@@ -213,9 +217,11 @@
     <ClInclude Include="Game\Editor\ManeuverDraft.h" />
     <ClInclude Include="Game\Editor\ManeuverEditor.h" />
     <ClInclude Include="Game\Editor\TrajectoryViewport.h" />
+    <ClInclude Include="Game\Editor\EntityPrefab.h" />
     <ClInclude Include="Game\Editor\AssetBrowserPanel.h" />
     <ClInclude Include="Game\Editor\FramePacingPanel.h" />
     <ClInclude Include="Game\Editor\HierarchyPanel.h" />
+    <ClInclude Include="Game\Editor\MaterialEdits.h" />
     <ClInclude Include="Game\Editor\InspectorPanel.h" />
     <ClInclude Include="Game\Editor\TimelinePanel.h" />
     <ClInclude Include="Game\Editor\UIManager.h" />
@@ -269,6 +275,8 @@
     <ClInclude Include="DX3D\Include\DX3D\Game\SceneEntityFactory.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Importers\ModelImporter.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Importers\MaterialLoader.h" />
+    <ClInclude Include="DX3D\Source\DX3D\Graphics\Environment\SkyboxRenderer.h" />
+    <ClInclude Include="DX3D\Source\DX3D\Graphics\Environment\Starfield.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Resources\Texture2D.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Rendering\RenderSystem.h" />
     <ClInclude Include="DX3D\Source\DX3D\Graphics\Rendering\LightManager.h" />
@@ -281,6 +289,7 @@
     <ClInclude Include="DX3D\Source\ThirdParty\ImGui\imstb_rectpack.h" />
     <ClInclude Include="DX3D\Source\ThirdParty\ImGui\imstb_textedit.h" />
     <ClInclude Include="DX3D\Source\ThirdParty\ImGui\imstb_truetype.h" />
+    <ClInclude Include="DX3D\Source\DX3D\Game\StarLightJson.h" />
     <ClInclude Include="DX3D\Source\DX3D\Game\SceneOrbitJson.h" />
     <ClInclude Include="Game\Kepler\KeplerAnomalies.h" />
     <ClInclude Include="Game\Kepler\KeplerPhysics.h" />

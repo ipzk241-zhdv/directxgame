@@ -39,6 +39,11 @@ namespace dx3d {
             return entity;
         }
 
+        std::string modelName(Entity entity) const
+        {
+            return m_models.has(entity) ? m_models.get(entity).modelName : "";
+        }
+
         Entity createCelestialBody(
             const std::string& name,
             double mass,

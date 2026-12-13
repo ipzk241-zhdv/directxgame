@@ -1,6 +1,7 @@
 #pragma once
 #include <DirectXMath.h>
 #include <vector>
+#include <span>
 #include <memory>
 
 #include <DX3D/InputSystem/InputListener.h>
@@ -40,17 +41,18 @@ namespace dx3d
         void addDirectional(const DirectX::XMFLOAT3& dir,
             const DirectX::XMFLOAT3& color,
             float intensity,
-            bool shadows);
+            bool shadows, bool fallbackOnly = false);
 
         void addPoint(const Vec3d& pos, const DirectX::XMFLOAT3& color, float range, float intensity);
 
         void addSpot(const dx3d::Vec3d& pos, const DirectX::XMFLOAT3& dir, float angleDegrees,
             const DirectX::XMFLOAT3& color, float range, float intensity, bool shadows);
 
-        void prepareFrame(DeviceContext& context, const Vec3d& cameraPosition);
+        void prepareFrame(DeviceContext& context, const Vec3d& cameraPosition, std::span<const StarLight> stars);
         void bind(DeviceContext& context, unsigned slot);
 
-        const std::vector<Light>& getLights() const { return m_lights; }
+        const std::vector<Light>& getFrameLights() const { return m_frameLights; }
+        int gpuLightCount() const { return static_cast<int>(m_gpuLights.size()); }
 
     private:
         void initShadowArray(UINT size, UINT numSlices);
@@ -67,6 +69,7 @@ namespace dx3d
         std::shared_ptr<GraphicsDevice> m_device;
         std::shared_ptr<StructuredBuffer> m_gpuBuffer;
         std::vector<Light> m_lights;
+        std::vector<Light> m_frameLights;
         std::vector<LightGPU> m_gpuLights;
         unsigned m_shadowCount = 0;
 

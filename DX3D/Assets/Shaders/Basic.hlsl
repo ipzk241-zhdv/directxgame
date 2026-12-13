@@ -6,14 +6,16 @@ static const float SpecPower = 32.0f;
 
 Texture2D diffuseTexture : register(t0);
 SamplerState samplerLinear : register(s0);
+Texture2D<float4> roughnessMap : register(t3);
+SamplerState planetSampler : register(s2);
 
 Texture2DArray shadowMap : register(t2);
 SamplerComparisonState shadowSampler : register(s1);
 
 // ==== MATRICES ====
-//  - На CPU: матриці рахуємо DirectXMath-ом (row-major), ПЕРЕД аплоадом робимо XMMatrixTranspose.
-//  - У cbuffers лежать вже transpose-нуті матриці (GPU-ready column-major).
-//  - У HLSL всюди використовуємо mul(vector, matrix) (vec * mat).
+//  - РќР° CPU: РјР°С‚СЂРёС†С– СЂР°С…СѓС”РјРѕ DirectXMath-РѕРј (row-major), РџР•Р Р•Р” Р°РїР»РѕР°РґРѕРј СЂРѕР±РёРјРѕ XMMatrixTranspose.
+//  - РЈ cbuffers Р»РµР¶Р°С‚СЊ РІР¶Рµ transpose-РЅСѓС‚С– РјР°С‚СЂРёС†С– (GPU-ready column-major).
+//  - РЈ HLSL РІСЃСЋРґРё РІРёРєРѕСЂРёСЃС‚РѕРІСѓС”РјРѕ mul(vector, matrix) (vec * mat).
 cbuffer TransformBuffer : register(b0)
 {
     float4x4 world;
@@ -26,7 +28,8 @@ cbuffer CameraBuffer : register(b1)
     float3 cameraPos;
     float ambientIntensity;
     int lightCount;
-    float3 _padding;
+    int mipMode;
+    float2 _padding;
 };
 
 cbuffer LightMatrixBuffer : register(b2)
@@ -34,23 +37,22 @@ cbuffer LightMatrixBuffer : register(b2)
     float4x4 lightViewProj[MAX_LIGHTS];
 };
 
-struct Light
-{
-    float4 posRange; // xyz = position, w = range
-    float4 dirSpot; // xyz = direction (normalized), w = spotHalfAngleRadians
-    float4 colInt; // rgb = color, w = intensity
-    int type; // 0=Dir, 1=Point, 2=Spot
-    int shadowMapIndex;
-    int2 _pad;
-};
-StructuredBuffer<Light> Lights : register(t1);
+
 
 cbuffer MaterialBuffer : register(b3)
 {
     float3 albedo;
     float roughness;
     float metallic;
-    float3 _matPad;
+    uint useOverride;
+    uint hasTexture;
+    float emission;
+    uint unlit;
+    float surfaceTime;
+    uint smoothSphere;
+    uint hasRoughnessMap;
+    float3 atmosphereColor;
+    float atmosphere;
 };
 
 struct VSInput
@@ -68,6 +70,8 @@ struct VSOutput
     float3 normal : TEXCOORD1;
     float2 texcoord : TEXCOORD2;
     float4 color : TEXCOORD3;
+    float3 localPosition : TEXCOORD4;
+    nointerpolation float3 modelCenter : TEXCOORD5;
 };
 
 static const float PI = 3.14159265359f;
@@ -89,6 +93,8 @@ VSOutput VSMain(VSInput input)
 
     o.texcoord = input.texcoord;
     o.color = input.color;
+    o.localPosition = input.position;
+    o.modelCenter = world[3].xyz;
     return o;
 }
 
@@ -229,10 +235,17 @@ float3 ComputeLighting(float3 albedo, float3 N, float3 V, float3 worldPos, float
             float dist = length(toL);
             L = (dist > 1e-4f) ? (toL / dist) : float3(0, 0, 0);
             
-            // Inverse Square Law Attenuation
-            float att = 1.0f / (1.0f + 0.22f * dist + 0.20f * dist * dist);
-            float rangeGate = 1.0f - smoothstep(l.posRange.w * 0.8f, l.posRange.w, dist);
-            atten = att * rangeGate;
+            if (l.type == 3)
+            {
+                // Softened inverse square: half intensity at posRange.w, no cutoff.
+                atten = starAttenuation(dist, l.posRange.w);
+            }
+            else
+            {
+                float att = 1.0f / (1.0f + 0.22f * dist + 0.20f * dist * dist);
+                float rangeGate = 1.0f - smoothstep(l.posRange.w * 0.8f, l.posRange.w, dist);
+                atten = att * rangeGate;
+            }
 
             if (l.type == 2) // Spot
             {
@@ -259,8 +272,9 @@ float3 ComputeLighting(float3 albedo, float3 N, float3 V, float3 worldPos, float
         }
 
         // --- PBR Math (Cook-Torrance) ---
-        float3 H = normalize(V + L);
         float NdotL = max(dot(N, L), 0.0f);
+        // V and L can cancel exactly on a backlit planet.
+        float3 H = (V + L) / max(length(V + L), 1e-5f);
 
         // Calculate D, G, F components
         float NDF = DistributionGGX(N, H, roughness);
@@ -292,7 +306,7 @@ float3 ComputeLighting(float3 albedo, float3 N, float3 V, float3 worldPos, float
 
 float3 toLinear(float3 c)
 {
-    return pow(c, 2.2f);
+    return pow(max(c, 0.0f), 2.2f);
 }
 
 float3 toGamma(float3 c)
@@ -300,32 +314,62 @@ float3 toGamma(float3 c)
     return pow(c, 1.0f / 2.2f);
 }
 
+float4 sampleSurface(Texture2D<float4> map, float2 uv)
+{
+    // Longitude repeats, but latitude must stop at the poles.
+    float4 value;
+    if (mipMode == 1)
+    {
+        if (smoothSphere) value = map.SampleLevel(planetSampler, uv, 0);
+        else value = map.SampleLevel(samplerLinear, uv, 0);
+    }
+    else if (smoothSphere) value = map.Sample(planetSampler, uv);
+    else value = map.Sample(samplerLinear, uv);
+    return value;
+}
+
 float4 PSMain(VSOutput input) : SV_Target
 {
-    // TEXTURE SAMPLING
-    float4 tex = diffuseTexture.Sample(samplerLinear, input.texcoord);
-    float4 baseColor = (any(tex.rgb > 0.001) ? tex : 1.0) * input.color;
+    if (mipMode == 2 && hasTexture)
+    {
+        float level;
+        if (smoothSphere) level = diffuseTexture.CalculateLevelOfDetail(planetSampler, input.texcoord);
+        else level = diffuseTexture.CalculateLevelOfDetail(samplerLinear, input.texcoord);
+        float t = level * 0.5;
+        return float4(saturate(float3(t - 2, min(t, 4 - t), 2 - t)), 1);
+    }
+
+    // Imported vertices already carry the MTL tint. Overrides replace it.
+    float4 baseColor = useOverride ? float4(albedo, 1.0) : input.color;
+    if (hasTexture) baseColor *= sampleSurface(diffuseTexture, input.texcoord);
 
     // LINEAR CONVERSION
     // Most textures (like .png/.jpg) are saved in sRGB (Gamma Space).
     // We MUST convert them to Linear Space before doing any math.
     float3 baseLin = pow(max(baseColor.rgb, 0.0f), 2.2f);
 
-    // GET MATERIAL DATA (From CBuffer)
-    float localRough = roughness;
-    float localMetal = metallic;
-
-    // PBR LIGHTING
-    float3 N = normalize(input.normal);
-    float3 V = normalize(cameraPos - input.worldPos);
-    
-    // Ambient (Simple Linear Ambient)
-    float3 ambient = float3(0.03f, 0.03f, 0.03f) * baseLin * ambientIntensity;
-    
-    // Direct Lighting
-    float3 Lo = ComputeLighting(baseLin, N, V, input.worldPos, localRough, localMetal);
-    
-    float3 finalLin = ambient + Lo;
+    float3 finalLin = baseLin;
+    if (!unlit)
+    {
+        // For centered spherical models, the radius points along the surface normal.
+        float3 radial = input.worldPos - input.modelCenter;
+        float3 N = normalize((smoothSphere && dot(radial, radial) > 1e-12) ? radial : input.normal);
+        float3 V = normalize(cameraPos - input.worldPos);
+        float3 ambient = 0.03f * baseLin * ambientIntensity;
+        // Roughness is numeric data, not gamma-encoded color.
+        float surfaceRoughness = roughness;
+        if (hasRoughnessMap)
+            surfaceRoughness *= sampleSurface(roughnessMap, input.texcoord).r;
+        finalLin = ambient + ComputeLighting(baseLin, N, V, input.worldPos, surfaceRoughness, metallic);
+        if (atmosphere > 0 && mipMode != 2)
+        {
+            float grazing = 1 - saturate(dot(N, V));
+            float haze = 0.012 + grazing * grazing * grazing;
+            finalLin += toLinear(atmosphereColor) * atmosphere * haze * skyIrradiance(N, input.worldPos, lightCount);
+        }
+    }
+    // Self-illumination affects this surface only; light sources are separate.
+    finalLin += baseLin * emission;
 
     // --- POST PROCESSING ---
     

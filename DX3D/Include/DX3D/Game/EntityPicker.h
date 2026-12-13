@@ -32,7 +32,7 @@ namespace dx3d {
                 }
 
                 const RenderComponent& renderable = renderables.get(entity);
-                if (!renderable.model) {
+                if (!renderable.model || !renderable.visible) {
                     continue;
                 }
 

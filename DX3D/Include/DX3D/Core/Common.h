@@ -47,7 +47,8 @@ namespace dx3d
 	enum class BlendMode
 	{
 		Opaque,
-		AlphaBlend
+		AlphaBlend,
+		Additive
 	};
 
 	enum class RasterizerCullMode
@@ -73,6 +74,7 @@ namespace dx3d
 		bool depthWriteEnabled = true;
 		RasterizerCullMode cullMode = RasterizerCullMode::Back;
 		const ShaderBinary* geometryShader = nullptr;
+		bool depthEqualAllowed = false;
 	};
 
 	struct BinaryData

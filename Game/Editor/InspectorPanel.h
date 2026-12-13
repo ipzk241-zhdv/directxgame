@@ -6,9 +6,12 @@
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Game/RenderComponentSystem.h>
 #include <Game/Kepler/OrbitSystem.h>
+#include <Game/Editor/MaterialEdits.h>
 
 namespace dx3d
 {
+    class AssetManager;
+    class AssetBrowserPanel;
     class InspectorPanel : public UIPanel
     {
     public:
@@ -19,6 +22,8 @@ namespace dx3d
             ComponentStorage<CelestialBodyComponent>& celestialBodies,
             TransformSystem& transforms,
             RenderComponentSystem& renderables,
+            AssetManager& assets,
+            std::shared_ptr<AssetBrowserPanel> browser,
             OrbitSystem* orbitSystem
         );
         void init() override;
@@ -31,6 +36,17 @@ namespace dx3d
         ComponentStorage<CelestialBodyComponent>& m_celestialBodies;
         TransformSystem& m_transforms;
         RenderComponentSystem& m_renderables;
+        AssetManager& m_assets;
+        std::shared_ptr<AssetBrowserPanel> m_browser;
+        MaterialEdits m_edits;
+        char m_newMaterialName[65]{};
+        bool m_switchOnCopy = false;
+        Entity m_materialSelection{};
+        void drawSurfaceControls(const std::shared_ptr<Material>& material);
+        void drawMapPicker(const std::shared_ptr<Material>& material, MaterialEdits::Map slot);
+        void drawMaterialCopy(RenderComponent& render);
+        std::string m_materialError;
+        void drawMaterial(RenderComponent& render);
         OrbitSystem* m_orbitSystem = nullptr;
     };
 }

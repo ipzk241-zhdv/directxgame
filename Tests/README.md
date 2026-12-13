@@ -1,3 +1,59 @@
+# Materials and prefabs
+
+Run `MaterialEditorTests.cpp` from the project root after a Debug build.
+Link the game's Debug objects except the application entry point and other test
+programs. It uses D3D11 and an isolated asset directory in `Intermediate`.
+It checks shared previews, duplicate rejection, independent copies, revert,
+validation before replacement and persistence via a fresh asset manager.
+The texture checks use the supplied Verdant maps, verify the mip chain,
+and cover changing, reverting, copying and removing both maps.
+
+For a visual check, spawn Cinder, Verdant and Amber under one star. Rotate
+each by 180 degrees and check the longitude join. On Verdant, switch the
+roughness map to None and back: the water highlight should change independently
+of the color map. Duplicate Verdant to exercise instanced material binding.
+In F1 → Textures, choose Show levels and move away: the center should change
+from blue through cyan to green. Return to Automatic. With side lighting,
+toggle Atmosphere between zero and 0.65. The haze and halo should fade on
+the night side and disappear together at zero. Revert the material.
+
+Build `EntityPrefabTests.cpp` as an independent C++20 console test with assertions
+enabled, linking `EntityPrefab.obj`. It saves to a unique temporary directory.
+
+In the editor, spawn four spheres. Apply Ocean to two, Rust to one, and leave
+one untouched. Check that resetting Rust does not change Ocean. Save an Ocean
+sphere as a prefab, drop two copies, then change only one copy. Verify placement,
+materials and visibility after F5/F6 using a disposable quicksave.
+
+Drop two Sun prefabs so they share one material. Change glow strength and width,
+check that a foreground body hides both the surface and the halo, then turn
+glow off and confirm the surface remains. Check shader selection and glow after
+copying, reverting and reopening the material. The default scene is not the
+star demo; its existing root remains unchanged.
+
+For illumination, place a Sun next to an Ocean World. Move the Sun out of view:
+the day side must still point toward the Sun. A second Sun on the other side
+should light the opposite hemisphere. Change the intensity and half distance
+of just one star and verify F5/F6 preserves both values. Set intensity to zero
+to leave the glow intact. Hiding the last star should restore editor lighting.
+Switch one of two shared Suns to Basic with a named copy and check that the
+other remains a star. Check the shared-switch option separately.
+
+# Worker and sky checks
+
+Build these independent C++20 console tests with assertions enabled, using the
+same include paths and runtime as the game. Both link against `JobSystem.obj`
+and `Logger.obj` from the game build.
+
+- `JobSystemTests.cpp` checks background execution before the main-thread barrier,
+  grouped work, exception propagation, shutdown with queued jobs and restart.
+- `StarfieldTests.cpp` also links `Starfield.obj` and `StarfieldCache.obj`. It checks
+  all six faces, deterministic regeneration and cache recovery in a temporary directory.
+
+In the game, rotate slowly across face boundaries to check for seams. Moving
+without rotating should leave the stars fixed. Verify that solid planets hide
+the sky and that orbit lines and translucent SOI overlays remain visible.
+
 # Orbital regression checks
 
 `AttractorTransitionTests.cpp`, `SoiEncounterTests.cpp`, and `UniversalKeplerTests.cpp` are independent console

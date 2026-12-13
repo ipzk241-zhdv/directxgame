@@ -18,6 +18,8 @@ namespace dx3d {
         ModelGPU* model = nullptr;
         DirectX::XMFLOAT4X4 world{};
         AABB bounds{};
+        const Material* materialOverride = nullptr;
+        StarLightSettings starLight;
     };
 
     class VisibilitySystem {
@@ -45,11 +47,13 @@ namespace dx3d {
 
         const std::vector<RenderProxy>& getVisibleProxies() const noexcept { return m_visibleProxies; }
         const std::vector<RenderProxy>& getShadowProxies() const noexcept { return m_shadowProxies; }
+        const std::vector<StarLight>& getStarLights() const noexcept { return m_starLights; }
 
         void clear() {
             m_cachedProxies.clear();
             m_visibleProxies.clear();
             m_shadowProxies.clear();
+            m_starLights.clear();
         }
 
     private:
@@ -112,6 +116,8 @@ namespace dx3d {
             const DirectX::XMFLOAT4X4 world = buildCameraRelativeWorld(transforms.getWorld(e), camera.getPosition());
             RenderProxy proxy{};
             proxy.model = rc.model;
+            proxy.materialOverride = rc.materialOverride.get();
+            proxy.starLight = rc.starLight;
             proxy.world = world;
             proxy.bounds = rc.model->boundingBox.transform(world);
 
@@ -121,11 +127,20 @@ namespace dx3d {
         void refreshProxyLists(const Camera& camera) {
             m_visibleProxies.clear();
             m_shadowProxies.clear();
+            m_starLights.clear();
 
             Frustum frustum;
             frustum.constructFromViewProj(camera.getViewMatrix(), camera.getProjectionMatrix());
 
             for (const auto& [entityId, cached] : m_cachedProxies) {
+                // A star behind the camera still lights the scene. Read shared
+                // materials every frame: editing one need not move any entity.
+                const auto& proxy = cached.proxy;
+                if (proxy.materialOverride && proxy.materialOverride->star) {
+                    const auto& w = proxy.world;
+                    m_starLights.push_back({{w._41, w._42, w._43},
+                        proxy.materialOverride->diffuseColor, proxy.starLight});
+                }
                 if (cached.castsShadow) {
                     m_shadowProxies.push_back(cached.proxy);
                 }
@@ -141,5 +156,6 @@ namespace dx3d {
         bool m_hasLastCameraPosition = false;
         std::vector<RenderProxy> m_visibleProxies;
         std::vector<RenderProxy> m_shadowProxies;
+        std::vector<StarLight> m_starLights;
     };
 }

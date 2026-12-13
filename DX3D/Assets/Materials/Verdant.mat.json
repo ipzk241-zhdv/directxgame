@@ -1,0 +1,15 @@
+{
+    "albedo": [
+        1,
+        1,
+        1
+    ],
+    "texture": "../Textures/Verdant.png",
+    "roughnessMap": "../Textures/Verdant-roughness.png",
+    "smoothSphere": true,
+    "atmosphere": 0.65,
+    "atmosphereWidth": 0.045,
+    "atmosphereColor": [0.28, 0.62, 1],
+    "roughness": 1,
+    "metallic": 0
+}

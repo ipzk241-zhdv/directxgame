@@ -2,7 +2,6 @@
 #include <DX3D/Graphics/Core/ShaderBinary.h>
 #include <DX3D/Graphics/GraphicsUtils.h>
 #include <d3dcompiler.h>
-#include <ranges>
 #include <string_view>
 
 namespace dx3d
@@ -24,35 +23,18 @@ namespace dx3d
 		D3D11_SHADER_DESC shaderDesc{};
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_shaderReflection->GetDesc(&shaderDesc), "ID3D11ShaderReflection::GetDesc failed.");
 
-		m_numElements = shaderDesc.InputParameters;
-		D3D11_SIGNATURE_PARAMETER_DESC params[D3D11_STANDARD_VERTEX_ELEMENT_COUNT]{};
-
-		for (auto i : std::views::iota(0u, m_numElements))
+		for (UINT i = 0; i < shaderDesc.InputParameters; ++i)
 		{
-			DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_shaderReflection->GetInputParameterDesc(i, &params[i]),
+			D3D11_SIGNATURE_PARAMETER_DESC param{};
+			DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_shaderReflection->GetInputParameterDesc(i, &param),
 				"ID3D11ShaderReflection::GetInputParameterDesc failed.");
-		}
+			// These IDs are supplied by D3D, never by a vertex buffer.
+			if (param.SystemValueType == D3D_NAME_VERTEX_ID || param.SystemValueType == D3D_NAME_INSTANCE_ID)
+				continue;
 
-
-		//constexpr D3D11_INPUT_ELEMENT_DESC elements[] =
-		//{
-		//	{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		//	{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		//};
-		for (auto i : std::views::iota(0u, m_numElements))
-		{
-			auto param = params[i];
-
-			// TEXCOORD 4, 5, 6, 7 for the 4x4 Instance Matrix
-			bool isInstanceData = false;
-			std::string_view semanticName(param.SemanticName);
-
-			if (semanticName == "TEXCOORD" && param.SemanticIndex >= 4 && param.SemanticIndex <= 7)
-			{
-				isInstanceData = true;
-			}
-
-			m_elements[i] = {
+			const bool isInstanceData = std::string_view(param.SemanticName) == "TEXCOORD"
+				&& param.SemanticIndex >= 4 && param.SemanticIndex <= 7;
+			m_elements[m_numElements++] = {
 				param.SemanticName,
 				param.SemanticIndex,
 				getDXGIFormatFromMask(param.ComponentType, param.Mask),

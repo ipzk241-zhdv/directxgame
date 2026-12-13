@@ -1,170 +1,142 @@
 #include <DX3D/Core/JobSystem.h>
-#include <DX3D/Core/Logger.h> // Assuming you have a logger, otherwise use printf
-
-#include <vector>
-#include <thread>
-#include <deque>
-#include <mutex>
+#include <DX3D/Core/Logger.h>
 #include <condition_variable>
+#include <deque>
+#include <exception>
+#include <mutex>
+#include <stdexcept>
+#include <thread>
+#include <utility>
+#include <vector>
 
 namespace dx3d::JobSystem
 {
-    // --- Internal State ---
-    uint32_t numThreads = 0;
-    std::deque<std::function<void()>> jobQueue;
-    std::vector<std::thread> workers;
-
-    std::mutex queueMutex;
-    std::condition_variable wakeCondition;
-    std::atomic<bool> shutdown{ false };
-
-    // Label to track unfinished work
-    std::atomic<uint64_t> currentLabel{ 0 };
-    std::atomic<uint64_t> finishedLabel{ 0 };
-
-    // Function executed by each worker thread
-    void WorkerLoop()
+    namespace
     {
-        while (true)
+        using Job = std::function<void()>;
+        std::vector<std::thread> workers;
+        std::deque<Job> queue;
+        std::mutex mutex;
+        std::condition_variable ready;
+        std::condition_variable completed;
+        bool stopping = true;
+        size_t pending = 0;
+        std::exception_ptr failure;
+
+        // Both the main thread and workers use the same completion path.
+        void runNext(std::unique_lock<std::mutex>& lock)
         {
-            std::function<void()> job;
+            auto job = std::move(queue.front());
+            queue.pop_front();
+            lock.unlock();
+
+            std::exception_ptr error;
+            try { job(); }
+            catch (...) { error = std::current_exception(); }
+            job = nullptr; // Release captures outside the queue lock.
+
+            lock.lock();
+            if (error && !failure) failure = error;
+            if (--pending == 0) completed.notify_all();
+        }
+
+        void workerLoop()
+        {
+            std::unique_lock lock(mutex);
+            for (;;)
             {
-                std::unique_lock<std::mutex> lock(queueMutex);
-
-                // Wait until there is a job or we are shutting down
-                wakeCondition.wait(lock, [] {
-                    return !jobQueue.empty() || shutdown.load();
-                    });
-
-                if (shutdown.load() && jobQueue.empty())
-                    return;
-
-                // Steal work from the front
-                job = std::move(jobQueue.front());
-                jobQueue.pop_front();
+                ready.wait(lock, [] { return stopping || !queue.empty(); });
+                if (queue.empty()) return;
+                runNext(lock);
             }
-
-            // Execute the job
-            job();
-
-            // Mark one unit of work as done
-            finishedLabel.fetch_add(1);
         }
     }
 
     void Initialize()
     {
-        // Detect CPU cores. Leave one for the main thread? Usually better to use all.
-        // If you have 8 cores, hardware_concurrency returns 8.
-        numThreads = std::thread::hardware_concurrency();
-
-        // Safety check for weird hardware
-        if (numThreads == 0) numThreads = 1;
-
-        // Create workers
-        DX3D_LOG_INFO("JobSystem: Spawning {} worker threads.", numThreads);
-
-        for (uint32_t i = 0; i < numThreads; ++i)
         {
-            workers.emplace_back(WorkerLoop);
+            std::lock_guard lock(mutex);
+            if (!stopping) throw std::logic_error("JobSystem already running");
+            stopping = false;
+            failure = nullptr;
+        }
+
+        const auto cores = std::thread::hardware_concurrency();
+        const auto count = cores > 1 ? cores - 1 : 1;
+        try
+        {
+            workers.reserve(count);
+            for (unsigned i = 0; i < count; ++i)
+                workers.emplace_back(workerLoop);
+            DX3D_LOG_INFO("JobSystem: started {} workers", count);
+        }
+        catch (...)
+        {
+            Shutdown();
+            throw;
         }
     }
 
     void Execute(const std::function<void()>& job)
     {
-        currentLabel.fetch_add(1); // Increment "To-Do" counter
-
         {
-            std::lock_guard<std::mutex> lock(queueMutex);
-            jobQueue.push_back(job);
+            std::lock_guard lock(mutex);
+            if (stopping) throw std::logic_error("JobSystem is not running");
+            queue.push_back(job);
+            ++pending;
         }
-
-        wakeCondition.notify_one(); // Wake up one worker
+        ready.notify_one();
     }
 
     void Dispatch(uint32_t itemCount, uint32_t groupSize, const std::function<void(JobDispatchArgs)>& task)
     {
-        if (itemCount == 0 || groupSize == 0) return;
-
-        // Calculate how many chunks we need
-        uint32_t groupCount = (itemCount + groupSize - 1) / groupSize;
-
-        for (uint32_t groupIndex = 0; groupIndex < groupCount; ++groupIndex)
+        if (!itemCount || !groupSize) return;
+        const uint32_t groups = 1 + (itemCount - 1) / groupSize;
         {
-            // Calculate the starting index for this chunk
-            uint32_t jobIndex = groupIndex * groupSize;
-
-            // Queue the chunk as a job
-            Execute([jobIndex, groupIndex, task]() {
-                JobDispatchArgs args;
-                args.jobIndex = jobIndex;
-                args.groupIndex = groupIndex;
-                task(args);
-                });
+            std::lock_guard lock(mutex);
+            if (stopping) throw std::logic_error("JobSystem is not running");
+            // Publish the whole batch at once. If copying a task fails, no
+            // worker can outlive the caller's captured references.
+            const auto originalSize = queue.size();
+            try
+            {
+                for (uint32_t i = 0; i < groups; ++i)
+                    queue.emplace_back([task, args = JobDispatchArgs{ i * groupSize, i }] { task(args); });
+            }
+            catch (...)
+            {
+                queue.resize(originalSize);
+                throw;
+            }
+            pending += groups;
         }
+        ready.notify_all();
     }
 
     bool IsBusy()
     {
-        // If "Finished" count < "To-Do" count, we are busy.
-        return finishedLabel.load() < currentLabel.load();
+        std::lock_guard lock(mutex);
+        return pending != 0;
     }
 
+    // Main-thread barrier. Finish all work before propagating a worker exception
+    // so the caller's captured data stays valid until the last job returns.
     void Wait()
     {
-        // Active Waiting:
-        // While the queue is not empty or workers are working, 
-        // the Main Thread should grab jobs and help out!
-        while (IsBusy())
-        {
-            std::function<void()> job;
-            bool foundJob = false;
-
-            {
-                std::lock_guard<std::mutex> lock(queueMutex);
-                if (!jobQueue.empty())
-                {
-                    job = std::move(jobQueue.front());
-                    jobQueue.pop_front();
-                    foundJob = true;
-                }
-            }
-
-            if (foundJob)
-            {
-                // Help execute
-                job();
-                finishedLabel.fetch_add(1);
-            }
-            else
-            {
-                // If queue is empty but threads are still processing,
-                // we yield so we don't burn CPU spinning on "IsBusy"
-                std::this_thread::yield();
-            }
-        }
+        std::unique_lock lock(mutex);
+        while (!queue.empty()) runNext(lock);
+        completed.wait(lock, [] { return pending == 0; });
+        if (failure) std::rethrow_exception(std::exchange(failure, nullptr));
     }
 
     void Shutdown()
     {
         {
-            std::lock_guard<std::mutex> lock(queueMutex);
-            shutdown.store(true);
+            std::lock_guard lock(mutex);
+            stopping = true;
         }
-
-        // Wake up all threads so they can see the shutdown flag
-        wakeCondition.notify_all();
-
-        // Wait for every thread to finish its current job and exit
-        for (std::thread& worker : workers)
-        {
-            if (worker.joinable())
-            {
-                worker.join();
-            }
-        }
-
+        ready.notify_all();
+        for (auto& worker : workers) worker.join();
         workers.clear();
-        DX3D_LOG_INFO("JobSystem: Shutdown complete.");
     }
 }

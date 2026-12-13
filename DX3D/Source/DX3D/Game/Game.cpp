@@ -5,7 +5,6 @@
 #include <DX3D/Graphics/GraphicsLogUtils.h>
 #include <DX3D/Game/Display.h>
 #include <DX3D/Core/Time.h>
-#include <DX3D/Core/JobSystem.h>
 #include <imgui.h>
 
 namespace dx3d
@@ -46,7 +45,6 @@ namespace dx3d
 
 	Game::~Game()
 	{
-		JobSystem::Shutdown();
 		InputSystem::get()->removeListener(this);
 		InputSystem::get()->removeListener(m_camera.get());
 		// Window destruction may dispatch messages: detach callbacks before any

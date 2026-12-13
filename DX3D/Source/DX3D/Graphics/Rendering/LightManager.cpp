@@ -48,6 +48,8 @@ namespace dx3d
 	void LightManager::clear()
 	{
 		m_lights.clear();
+		m_frameLights.clear();
+		m_gpuLights.clear();
 		m_shadowCount = 0;
 		m_gpuBuffer.reset();
 	}
@@ -63,10 +65,11 @@ namespace dx3d
 	void LightManager::addDirectional(const XMFLOAT3& dir,
 		const XMFLOAT3& color,
 		float intensity,
-		bool shadows)
+		bool shadows, bool fallbackOnly)
 	{
 		Light light{};
 		light.type = LightType::Directional;
+		light.fallbackOnly = fallbackOnly;
 
 		XMVECTOR d = XMLoadFloat3(&dir);
 		d = XMVector3Normalize(d);
@@ -167,12 +170,14 @@ namespace dx3d
 		}
 	}
 
-	void LightManager::prepareFrame(DeviceContext& context, const Vec3d& cameraPosition)
+	void LightManager::prepareFrame(DeviceContext& context, const Vec3d& cameraPosition, std::span<const StarLight> stars)
 	{
-		if (m_lights.empty()) return;
+		m_frameLights.clear();
+		for (const auto& light : m_lights)
+			if (!light.fallbackOnly || stars.empty()) m_frameLights.push_back(light);
 
 		m_gpuLights.clear();
-		for (auto& light : m_lights)
+		for (auto& light : m_frameLights)
 		{
 			const auto relative = light.position - cameraPosition;
 			LightGPU gpu{};
@@ -187,6 +192,19 @@ namespace dx3d
 			m_gpuLights.push_back(gpu);
 		}
 
+		// Append stars after the shadow-capable lights to preserve matrix indices.
+		for (const auto& star : stars)
+		{
+			const auto& p = star.cameraRelativePosition;
+			const auto& c = star.tint;
+			LightGPU gpu{};
+			gpu.type = static_cast<int>(LightType::Star);
+			gpu.posRange = {p.x, p.y, p.z, star.settings.halfDistance};
+			gpu.colInt = {c.x, c.y, c.z, star.settings.intensity};
+			gpu.shadowMapIndex = -1;
+			m_gpuLights.push_back(gpu);
+		}
+		if (m_gpuLights.empty()) return;
 		if (!m_gpuBuffer || m_gpuBuffer->getCount() != m_gpuLights.size())
 			m_gpuBuffer = m_device->createStructuredBuffer(m_gpuLights);
 		else

@@ -30,6 +30,9 @@ namespace dx3d
 
         std::shared_ptr<ModelGPU> getModel(std::string_view relativePath);
         std::shared_ptr<Material> getMaterial(std::string_view mtlPath);
+        std::shared_ptr<Material> getSurface(std::string_view filename);
+        void saveSurface(const Material& material);
+        std::shared_ptr<Material> createSurface(std::string_view name, const Material& source);
         std::shared_ptr<Texture2D> getTexture(std::string_view texPath);
 
         bool hasModel(std::string_view relativePath) const;

@@ -1,0 +1,22 @@
+{
+    "name": "Cinder",
+    "model": "planet.obj",
+    "material": "Cinder.mat.json",
+    "tag": "Planet",
+    "scale": [
+        7,
+        7,
+        7
+    ],
+    "rotation": [
+        0,
+        0,
+        0,
+        1
+    ],
+    "body": {
+        "mass": 500,
+        "radius": 7,
+        "providesGravity": true
+    }
+}

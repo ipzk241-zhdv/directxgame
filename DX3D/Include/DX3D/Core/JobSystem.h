@@ -20,5 +20,14 @@ namespace dx3d
         void Wait();
 
         void Shutdown();
+
+        // One owner per game. Construct before any resources that dispatch jobs.
+        struct Lifetime
+        {
+            Lifetime() { Initialize(); }
+            ~Lifetime() { Shutdown(); }
+            Lifetime(const Lifetime&) = delete;
+            Lifetime& operator=(const Lifetime&) = delete;
+        };
     }
 }

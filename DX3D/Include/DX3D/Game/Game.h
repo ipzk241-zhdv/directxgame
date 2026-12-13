@@ -1,5 +1,6 @@
 #pragma once
 #include <DX3D/Core/Base.h>
+#include <DX3D/Core/JobSystem.h>
 #include <DX3D/Core/FramePacing.h>
 #include <DX3D/Core/Core.h>
 #include <DX3D/InputSystem/InputListener.h>
@@ -11,6 +12,8 @@ namespace dx3d
 {
     class Game : public Base, public InputListener
     {
+        JobSystem::Lifetime m_jobs;
+
     public:
         explicit Game(const GameDesc& desc);
         virtual ~Game() override;

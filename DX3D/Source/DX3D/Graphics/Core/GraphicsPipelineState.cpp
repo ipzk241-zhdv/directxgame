@@ -16,13 +16,13 @@ namespace dx3d
 		auto vsInputElements = desc.vs.getInputElementsData();
 
 
-		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateInputLayout(
-			static_cast<const D3D11_INPUT_ELEMENT_DESC*>(vsInputElements.data),
-			static_cast<unsigned int>(vsInputElements.dataSize),
-			vs.data,
-			vs.dataSize,
-			&m_layout),
-			"CreateInputLayout failed.");
+		if (vsInputElements.dataSize)
+		{
+			DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateInputLayout(
+				static_cast<const D3D11_INPUT_ELEMENT_DESC*>(vsInputElements.data),
+				static_cast<unsigned int>(vsInputElements.dataSize),
+				vs.data, vs.dataSize, &m_layout), "CreateInputLayout failed.");
+		}
 
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateVertexShader(vs.data, vs.dataSize, nullptr, &m_vs), "CreateVertexShader failed.");
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreatePixelShader(ps.data, ps.dataSize, nullptr, &m_ps), "CreatePixelShader failed.");
@@ -37,13 +37,23 @@ namespace dx3d
 		dsDesc.DepthWriteMask = desc.depthWriteEnabled
 			? D3D11_DEPTH_WRITE_MASK_ALL
 			: D3D11_DEPTH_WRITE_MASK_ZERO;
-		dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
+		dsDesc.DepthFunc = desc.depthEqualAllowed ? D3D11_COMPARISON_LESS_EQUAL : D3D11_COMPARISON_LESS;
 		dsDesc.StencilEnable = FALSE;
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateDepthStencilState(&dsDesc, &m_depthStencilState), "CreateDepthStencilState failed.");
 
 		D3D11_BLEND_DESC blendDesc{};
 		blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-		if (desc.blendMode == BlendMode::AlphaBlend)
+		if (desc.blendMode == BlendMode::Additive)
+		{
+			auto& target = blendDesc.RenderTarget[0];
+			target.BlendEnable = TRUE;
+			target.SrcBlend = target.DestBlend = D3D11_BLEND_ONE;
+			target.BlendOp = D3D11_BLEND_OP_ADD;
+			target.SrcBlendAlpha = D3D11_BLEND_ZERO;
+			target.DestBlendAlpha = D3D11_BLEND_ONE;
+			target.BlendOpAlpha = D3D11_BLEND_OP_ADD;
+		}
+		else if (desc.blendMode == BlendMode::AlphaBlend)
 		{
 			blendDesc.RenderTarget[0].BlendEnable = TRUE;
 			blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;

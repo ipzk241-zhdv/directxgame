@@ -1,0 +1,13 @@
+{
+    "name": "Ocean World",
+    "model": "sphere.obj",
+    "material": "Ocean.mat.json",
+    "tag": "Planet",
+    "scale": [10, 10, 10],
+    "rotation": [0, 0, 0, 1],
+    "body": {
+        "mass": 1000,
+        "radius": 10,
+        "providesGravity": true
+    }
+}

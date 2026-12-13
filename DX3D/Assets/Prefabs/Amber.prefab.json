@@ -1,0 +1,22 @@
+{
+    "name": "Amber",
+    "model": "planet.obj",
+    "material": "Amber.mat.json",
+    "tag": "Planet",
+    "scale": [
+        22,
+        22,
+        22
+    ],
+    "rotation": [
+        0,
+        0,
+        0,
+        1
+    ],
+    "body": {
+        "mass": 8000,
+        "radius": 22,
+        "providesGravity": true
+    }
+}

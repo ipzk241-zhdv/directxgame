@@ -1,0 +1,7 @@
+{
+    "shader": "Star",
+    "albedo": [1.0, 0.58, 0.23],
+    "emission": 0.85,
+    "glow": 0.65,
+    "glowWidth": 0.85
+}

@@ -1,0 +1,11 @@
+{
+    "albedo": [
+        1,
+        1,
+        1
+    ],
+    "texture": "../Textures/Cinder.png",
+    "smoothSphere": true,
+    "roughness": 0.87,
+    "metallic": 0
+}

@@ -45,7 +45,8 @@ namespace dx3d
 
 		auto lights = m_graphicsEngine->getLightManager();
 		lights->clear();
-		lights->addDirectional(DirectX::XMFLOAT3(0.f, -1.f, 0.2f), DirectX::XMFLOAT3(1.f, 1.f, 1.f), 1.2f, true);
+		// Editor lighting only for scenes without a star.
+		lights->addDirectional({0.f, -1.f, 0.2f}, {1.f, 1.f, 1.f}, 1.2f, true, true);
 
 		m_editor = std::make_unique<KeplerEditor>(*m_entityFactory, *m_celestialBodyFactory,
 			m_world.names, m_world.tags, m_world.celestialBodies, m_world.transforms, m_world.renderables,
@@ -167,6 +168,15 @@ namespace dx3d
 			if (ImGui::BeginTabItem("Simulation"))
 			{
 				drawSimulationMetrics();
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("Textures"))
+			{
+				auto& mode = m_graphicsEngine->getRenderSystem().mipMode;
+				int index = static_cast<int>(mode);
+				if (ImGui::Combo("Mip sampling", &index, "Automatic\0Force mip 0\0Show levels\0"))
+					mode = static_cast<RenderSystem::MipMode>(index);
+				ImGui::TextWrapped("Color map: blue 0 (full size), cyan 2, green 4, yellow 6, red 8+. Intermediate colors blend levels.");
 				ImGui::EndTabItem();
 			}
 			ImGui::EndTabBar();
@@ -299,6 +309,7 @@ namespace dx3d
 
 	void KeplerSandbox::onKeyDown(int key)
 	{
+		if (ImGui::GetIO().WantTextInput) return;
 		switch (key) {
 		case VK_INSERT:
 			if (!ImGui::GetIO().WantCaptureKeyboard) m_editor->openCelestialBodyCreationWindow();

@@ -26,6 +26,8 @@ struct VSOutput
     float3 normal : TEXCOORD1;
     float2 texcoord : TEXCOORD2;
     float4 color : TEXCOORD3;
+    float3 localPosition : TEXCOORD4;
+    nointerpolation float3 modelCenter : TEXCOORD5;
 };
 
 VSOutput VSMain(VSInput input)
@@ -56,6 +58,8 @@ VSOutput VSMain(VSInput input)
     
     o.texcoord = input.texcoord;
     o.color = input.color;
+    o.localPosition = input.position;
+    o.modelCenter = instanceWorld[3].xyz;
     
     return o;
 }
