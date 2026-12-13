@@ -1,6 +1,7 @@
 #pragma once
 #include <DX3D/Game/Entity.h>
 #include <Game/Kepler/OrbitData.h>
+#include <Game/Simulation/PhysicalUnits.h>
 #include <Game/Kepler/KeplerPhysics.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <numeric>
@@ -15,6 +16,8 @@ namespace dx3d {
     class OrbitSystem {
     public:
         OrbitSystem() = default;
+        explicit OrbitSystem(Simulator::UnitSystem units) : m_units(units) {}
+        Simulator::UnitSystem units() const noexcept { return m_units; }
         ~OrbitSystem() = default;
 
         void assignOrbitToEntity(Entity e, const Simulator::OrbitData& data) {
@@ -31,6 +34,13 @@ namespace dx3d {
             m_sparse[entityIndex] = denseIndex;
 
             m_denseData.push_back(data);
+            // Legacy files may author G per orbit. In SI it is a derived cache,
+            // including for new entities and copies used by the predictor.
+            if (m_units == Simulator::UnitSystem::SI) {
+                auto& orbit = m_denseData.back();
+                orbit.GravConst = Simulator::SI::gravitationalConstant;
+                orbit.elementsDirty = true;
+            }
             m_denseEntities.push_back(e);
             m_hierarchyDirty = true;
         }
@@ -156,10 +166,15 @@ namespace dx3d {
             }
         }
 
+        void refreshState(const TransformSystem& transforms) {
+            UpdateAll(0.0, &transforms);
+        }
+
         void UpdateAll(double scaledDt, const TransformSystem* transforms = nullptr) {
             ResolveHierarchyIfNeeded();
             RebuildDirtyOrbits();
-            AdvanceSimulation(scaledDt);
+            // Refreshing a paused/loaded scene must not round-trip the state through anomalies.
+            if (scaledDt != 0.0) AdvanceSimulation(scaledDt);
             ResolveAbsolutePositions(transforms);
             UpdateVisualState();
         }
@@ -263,6 +278,12 @@ namespace dx3d {
             }
 
             m_hierarchyDirty = true;
+        }
+
+        void resetScene(Simulator::UnitSystem units)
+        {
+            clear();
+            m_units = units;
         }
 
         void clear()
@@ -423,6 +444,7 @@ namespace dx3d {
             }
         }
 
+        Simulator::UnitSystem m_units = Simulator::UnitSystem::Legacy;
         std::vector<size_t> m_sparse;
         std::vector<Simulator::OrbitData> m_denseData;
         std::vector<Entity> m_denseEntities;

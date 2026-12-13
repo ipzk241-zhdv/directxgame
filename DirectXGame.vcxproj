@@ -293,10 +293,13 @@
     <ClInclude Include="DX3D\Source\DX3D\Game\SceneOrbitJson.h" />
     <ClInclude Include="Game\Kepler\KeplerAnomalies.h" />
     <ClInclude Include="Game\Kepler\KeplerPhysics.h" />
+    <ClInclude Include="Game\Simulation\PhysicalUnits.h" />
     <ClInclude Include="Game\Kepler\OrbitData.h" />
+    <ClInclude Include="Game\Editor\SolarMap.h" />
     <ClInclude Include="Game\Kepler\OrbitVisualizer.h" />
     <ClInclude Include="Game\Kepler\SphereOfInfluenceVisualizer.h" />
     <ClInclude Include="Game\Kepler\TimeController.h" />
+    <ClInclude Include="DX3D\Include\DX3D\Math\RenderSpace.h" />
     <ClInclude Include="DX3D\Include\DX3D\Math\Vec3d.h" />
     <ClInclude Include="Game\Kepler\OrbitSystem.h" />
     <ClInclude Include="Game\Kepler\PhysicsModel.h" />
@@ -315,6 +318,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Tests\Scenes\soi_encounter.json" />
+    <None Include="Tests\Scenes\solar_system_si.json" />
     <None Include="Tests\UniversalKeplerTests.cpp" />
     <None Include="Tests\AttractorTransitionTests.cpp" />
     <None Include="Tests\SoiEncounterTests.cpp" />

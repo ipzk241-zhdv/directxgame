@@ -127,7 +127,7 @@ static LRESULT CALLBACK WindowProcedure(HWND hwnd, UINT msg, WPARAM wparam, LPAR
 		break;
 
 	case WM_MOUSEWHEEL:
-		if (input->hasFocus())
+		if (input->hasFocus() && (io == nullptr || !io->WantCaptureMouse))
 			input->setMouseWheel(GET_WHEEL_DELTA_WPARAM(wparam));
 		break;
 

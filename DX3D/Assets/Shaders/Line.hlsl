@@ -59,6 +59,8 @@ void GSMain(line PS_INPUT input[2], inout TriangleStream<PS_INPUT> stream)
 {
     PS_INPUT a = input[0], b = input[1];
     if (!ClipLine(a, b, a.position.w - 1e-5, b.position.w - 1e-5)) return;
+    // Reversed Z: w - z clips the near plane, z clips the far plane.
+    if (!ClipLine(a, b, a.position.w - a.position.z, b.position.w - b.position.z)) return;
     if (!ClipLine(a, b, a.position.z, b.position.z)) return;
     float2 direction = (b.position.xy / b.position.w - a.position.xy / a.position.w) * ViewportSize;
     float lengthSquared = dot(direction, direction);

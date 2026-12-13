@@ -6,10 +6,11 @@
 
 namespace dx3d
 {
+    class OrbitSystem;
     class TimelinePanel : public UIPanel
     {
     public:
-        TimelinePanel(Simulator::TimeController& timeController, Camera& camera);
+        TimelinePanel(Simulator::TimeController& timeController, Camera& camera, const OrbitSystem& orbits);
         void init() override;
     protected:
         void updateContent() override;
@@ -17,6 +18,7 @@ namespace dx3d
     private:
         Simulator::TimeController& m_timeController;
         Camera& m_camera;
+        const OrbitSystem& m_orbits;
 
         bool m_isPaused = false;
         double m_savedTimeScale = 1.0;

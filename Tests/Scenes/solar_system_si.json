@@ -1,0 +1,129 @@
+{
+  "version": 4,
+  "simulation": {
+    "unitSystem": "SI",
+    "epoch": 0,
+    "timeWarpIndex": 2,
+    "paused": true
+  },
+  "runtime": {
+    "entities": [
+      {
+        "fileId": 0,
+        "transform": {
+          "position": [0, 0, 0],
+          "scale": [695700000, 695700000, 695700000]
+        },
+        "celestialBody": {
+          "mass": 1.988409871316534e+30,
+          "radius": 695700000,
+          "providesGravity": true,
+          "systemRoot": true
+        },
+        "hasOrbit": false
+      },
+      {
+        "fileId": 1,
+        "transform": {
+          "position": [0, 0, 0],
+          "scale": [6371000, 6371000, 6371000]
+        },
+        "celestialBody": {
+          "mass": 5.972168399787245e+24,
+          "radius": 6371000,
+          "providesGravity": true,
+          "systemRoot": false
+        },
+        "hasOrbit": true,
+        "orbit": {
+          "parentFileId": 0,
+          "positionRelativeToAttractor": [149597870700, 0, 0],
+          "orbitalVelocity": [0, 0, 29784.691834309106],
+          "automaticAttractor": false,
+          "freezeColor": true,
+          "orbitColor": [0.18, 0.52, 0.8, 1]
+        }
+      },
+      {
+        "fileId": 2,
+        "transform": {
+          "position": [0, 0, 0],
+          "scale": [1737400, 1737400, 1737400]
+        },
+        "celestialBody": {
+          "mass": 7.345789248310685e+22,
+          "radius": 1737400,
+          "providesGravity": true,
+          "systemRoot": false
+        },
+        "hasOrbit": true,
+        "orbit": {
+          "parentFileId": 1,
+          "positionRelativeToAttractor": [384400000, 0, 0],
+          "orbitalVelocity": [0, 0, 1018.3034025953428],
+          "automaticAttractor": false,
+          "freezeColor": true,
+          "orbitColor": [0.64, 0.68, 0.79, 1]
+        }
+      },
+      {
+        "fileId": 3,
+        "transform": {
+          "position": [0, 0, 0],
+          "scale": [2, 2, 2]
+        },
+        "celestialBody": {
+          "mass": 1000,
+          "radius": 2,
+          "providesGravity": false,
+          "systemRoot": false
+        },
+        "hasOrbit": true,
+        "orbit": {
+          "parentFileId": 1,
+          "positionRelativeToAttractor": [4787820.015414113, 0, 4787820.015414113],
+          "orbitalVelocity": [-5425.346490768801, 0, 5425.346490768802],
+          "automaticAttractor": true,
+          "freezeColor": true,
+          "orbitColor": [0.94, 0.7, 0.22, 1]
+        }
+      }
+    ]
+  },
+  "editor": {
+    "objects": [
+      {
+        "fileId": 0,
+        "name": "Sun",
+        "modelName": "planet.obj",
+        "material": "Sun.mat.json",
+        "castsShadow": false,
+        "starLight": {
+          "intensity": 9,
+          "halfDistance": 149597870700
+        }
+      },
+      {
+        "fileId": 1,
+        "name": "Earth",
+        "modelName": "planet.obj",
+        "material": "Verdant.mat.json",
+        "castsShadow": false
+      },
+      {
+        "fileId": 2,
+        "name": "Moon",
+        "modelName": "planet.obj",
+        "material": "Cinder.mat.json",
+        "castsShadow": false
+      },
+      {
+        "fileId": 3,
+        "name": "Probe",
+        "modelName": "planet.obj",
+        "material": "Probe.mat.json",
+        "castsShadow": false
+      }
+    ]
+  }
+}

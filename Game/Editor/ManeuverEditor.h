@@ -16,6 +16,7 @@ namespace dx3d {
         void drawViewport(Entity selected, DeviceContext& ctx,
             const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& projection);
         bool capturesMouse() const;
+        void cancelViewportInteraction() { m_viewport.cancelInteraction(); }
         bool showSoi() const { return m_showSoi; }
 
         void resetScene();
@@ -26,6 +27,7 @@ namespace dx3d {
         void invalidateIfChanged(Entity selected);
         void clearPrediction();
         void updatePrediction(bool force);
+        bool zoomRefreshDue();
         void startPrediction(bool force);
         Simulator::PredictionRequest makeRequest(const Simulator::PatchedConicsSimulation& snapshot) const;
 
@@ -55,6 +57,8 @@ namespace dx3d {
         double m_horizon = 2.0;
         double m_tolerance = 0.01;
         bool m_zoomAware = true;
+        double m_lastPixelSize = 0;
+        double m_zoomChangedAt = 0;
         float m_workBudgetMs = 0.5f;
     };
 }

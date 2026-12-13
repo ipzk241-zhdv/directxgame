@@ -1,5 +1,6 @@
 #pragma once
 #include <Game/Kepler/OrbitData.h>
+#include <DX3D/Math/RenderSpace.h>
 #include <Game/Kepler/KeplerPhysics.h>
 #include <DX3D/Graphics/Core/GraphicsDevice.h>
 #include <DX3D/Graphics/Core/DeviceContext.h>
@@ -7,6 +8,7 @@
 #include <DX3D/Graphics/Buffers/ConstantBuffer.h>
 #include <DX3D/Math/Vertex.h>
 #include <vector>
+#include <numbers>
 #include <memory>
 #include <algorithm>
 #include <d3d11.h>
@@ -24,9 +26,30 @@ namespace Simulator
 			m_constantBuffer = device.createConstantBuffer({ nullptr, sizeof(DirectX::XMFLOAT4X4) * 3 });
 		}
 
-		void update(dx3d::GraphicsDevice& device, OrbitData& orbitData)
+		// Bound the projected sagitta (arc-to-chord error) to roughly half a
+		// pixel at the body's distance. Power-of-two tiers allow buffer reuse.
+		static constexpr int maxMapSegments = 8192;
+		static constexpr double maxRadiusPixels = (maxMapSegments * maxMapSegments)
+			/ (std::numbers::pi * std::numbers::pi);
+
+		static int mapSegments(double radiusPixels)
 		{
-			if (!orbitData.visualDirty) return;
+			int segments = 64;
+			while (segments < maxMapSegments && radiusPixels * std::numbers::pi * std::numbers::pi > segments * segments)
+				segments *= 2;
+			return segments;
+		}
+
+		void update(dx3d::GraphicsDevice& device, OrbitData& orbitData, double worldPerPixel = 0)
+		{
+			const bool scaledMap = worldPerPixel > 0;
+			const bool closed = !orbitData.vectorPropagation && orbitData.Eccentricity < 1;
+			const int segments = !scaledMap ? 149 : closed
+				? mapSegments(orbitData.SemiMajorAxis / worldPerPixel) : 2048;
+			const double distance = std::max(orbitData.AttractorDistance, orbitData.PeriapsisDistance);
+			const bool extend = scaledMap && !closed && distance > m_openLimit * 0.75;
+			if (!orbitData.visualDirty && m_segments == segments && !extend) return;
+			m_segments = segments;
 
 			// Safeguard: The central star/root object doesn't have an orbit path.
 			if (orbitData.ParentEntity == dx3d::Entity::Null || orbitData.AttractorMass <= 0.0)
@@ -36,11 +59,11 @@ namespace Simulator
 				return;
 			}
 
-			const int numPoints = 150;
+			m_openLimit = scaledMap ? 4.0 * distance : 1500.0;
 			std::vector<dx3d::Vec3d> rawPoints;
 
 			// These points are generated in Physics-Relative Space (Offsets from the Attractor)
-			Kepler::GetOrbitPoints(orbitData, rawPoints, numPoints, dx3d::Vec3d(0.0, 0.0, 0.0), 1500.0);
+			Kepler::GetOrbitPoints(orbitData, rawPoints, segments + 1, {}, m_openLimit);
 
 			updatePolyline(device, rawPoints, orbitData.orbitColor);
 			orbitData.visualDirty = false;
@@ -81,20 +104,16 @@ namespace Simulator
 
 		}
 
-		void draw(dx3d::DeviceContext& context, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj, const OrbitData& orbitData, const dx3d::Vec3d& cameraAbsolutePos)
+		void draw(dx3d::DeviceContext& context, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj, const OrbitData& orbitData, const dx3d::RenderSpace& space)
 		{
 			if (!m_vertexBuffer || m_vertexCount == 0 || !m_constantBuffer) return;
 			const dx3d::Vec3d parentWorldPos = orbitData.absoluteWorldPosition - orbitData.positionRelativeToAttractor;
 
-			// Shift into the floating origin camera space using double precision
-			dx3d::Vec3d relPos = parentWorldPos - cameraAbsolutePos;
-
-			// TODO: Very large orbits can still lose precision in the float vertex buffer.
-			DirectX::XMMATRIX w = DirectX::XMMatrixTranslation(
-				static_cast<float>(relPos.x),
-				static_cast<float>(relPos.y),
-				static_cast<float>(relPos.z)
-			);
+			// The vertex buffer contains world-length offsets, not absolute positions.
+			const auto center = space.position(parentWorldPos);
+			const float scale = space.length(1.0);
+			const auto w = DirectX::XMMatrixScaling(scale, scale, scale)
+				* DirectX::XMMatrixTranslation(center.x, center.y, center.z);
 
 			DirectX::XMMATRIX v = DirectX::XMLoadFloat4x4(&view);
 			DirectX::XMMATRIX p = DirectX::XMLoadFloat4x4(&proj);
@@ -126,5 +145,7 @@ namespace Simulator
 		std::shared_ptr<dx3d::ConstantBuffer> m_constantBuffer;
 		uint32_t m_vertexCount = 0;
 		bool m_lineList = false;
+		int m_segments = 0;
+		double m_openLimit = 0;
 	};
 }

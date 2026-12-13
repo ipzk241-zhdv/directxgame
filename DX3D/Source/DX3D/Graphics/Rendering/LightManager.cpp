@@ -170,7 +170,7 @@ namespace dx3d
 		}
 	}
 
-	void LightManager::prepareFrame(DeviceContext& context, const Vec3d& cameraPosition, std::span<const StarLight> stars)
+	void LightManager::prepareFrame(DeviceContext& context, const RenderSpace& space, std::span<const StarLight> stars)
 	{
 		m_frameLights.clear();
 		for (const auto& light : m_lights)
@@ -179,11 +179,10 @@ namespace dx3d
 		m_gpuLights.clear();
 		for (auto& light : m_frameLights)
 		{
-			const auto relative = light.position - cameraPosition;
+			const auto relative = space.position(light.position);
 			LightGPU gpu{};
 			gpu.type = static_cast<int>(light.type);
-			gpu.posRange = { static_cast<float>(relative.x), static_cast<float>(relative.y),
-				static_cast<float>(relative.z), light.range };
+			gpu.posRange = {relative.x, relative.y, relative.z, space.length(light.range)};
 			gpu.dirSpot = { light.direction.x, light.direction.y, light.direction.z, light.spotAngle };
 			gpu.colInt = { light.color.x, light.color.y, light.color.z, light.intensity };
 			gpu.shadowMapIndex = light.shadow ? light.shadow->slice : -1;
@@ -199,7 +198,7 @@ namespace dx3d
 			const auto& c = star.tint;
 			LightGPU gpu{};
 			gpu.type = static_cast<int>(LightType::Star);
-			gpu.posRange = {p.x, p.y, p.z, star.settings.halfDistance};
+			gpu.posRange = {p.x, p.y, p.z, space.length(star.settings.halfDistance)};
 			gpu.colInt = {c.x, c.y, c.z, star.settings.intensity};
 			gpu.shadowMapIndex = -1;
 			m_gpuLights.push_back(gpu);

@@ -26,10 +26,12 @@ namespace dx3d {
     public:
         void update(TransformSystem& transforms, RenderComponentSystem& renderables, const Camera& camera) {
             const Vec3d cameraPosition = camera.getPosition();
-            const bool cameraMoved = !m_hasLastCameraPosition ||
+            const double scale = camera.renderSpace().worldUnitsPerUnit;
+            const bool cameraMoved = !m_hasLastCameraPosition || scale != m_lastScale ||
                 cameraPosition.x != m_lastCameraPosition.x ||
                 cameraPosition.y != m_lastCameraPosition.y ||
                 cameraPosition.z != m_lastCameraPosition.z;
+            m_lastScale = scale;
             m_lastCameraPosition = cameraPosition;
             m_hasLastCameraPosition = true;
 
@@ -62,19 +64,6 @@ namespace dx3d {
             bool visible = false;
             bool castsShadow = false;
         };
-
-        static DirectX::XMFLOAT4X4 buildCameraRelativeWorld(const WorldTransform& wt, const Vec3d& cameraPosition) {
-            using namespace DirectX;
-
-            Vec3d relPos = wt.position - cameraPosition;
-            XMMATRIX S = XMMatrixScaling(wt.scale.x, wt.scale.y, wt.scale.z);
-            XMMATRIX R = XMMatrixRotationQuaternion(XMLoadFloat4(&wt.rotation));
-            XMMATRIX T = XMMatrixTranslation(static_cast<float>(relPos.x), static_cast<float>(relPos.y), static_cast<float>(relPos.z));
-
-            XMFLOAT4X4 world;
-            XMStoreFloat4x4(&world, S * R * T);
-            return world;
-        }
 
         void rebuildAll(TransformSystem& transforms, RenderComponentSystem& renderables, const Camera& camera) {
             m_cachedProxies.clear();
@@ -113,7 +102,8 @@ namespace dx3d {
                 return;
             }
 
-            const DirectX::XMFLOAT4X4 world = buildCameraRelativeWorld(transforms.getWorld(e), camera.getPosition());
+            const auto& wt = transforms.getWorld(e);
+            const auto world = camera.renderSpace().modelMatrix(wt.position, wt.rotation, wt.scale);
             RenderProxy proxy{};
             proxy.model = rc.model;
             proxy.materialOverride = rc.materialOverride.get();
@@ -152,6 +142,7 @@ namespace dx3d {
         }
 
         std::unordered_map<uint32_t, CachedProxy> m_cachedProxies;
+        double m_lastScale = 1.0;
         Vec3d m_lastCameraPosition{};
         bool m_hasLastCameraPosition = false;
         std::vector<RenderProxy> m_visibleProxies;

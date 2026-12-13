@@ -202,7 +202,7 @@ namespace dx3d
 	void RenderSystem::renderShadows(InstanceBuffer& instanceBuffer, const Camera& camera, std::span<const StarLight> stars)
 	{
 		// Both passes must use the same camera-relative light transforms.
-		m_lightManager->prepareFrame(*m_context, camera.getPosition(), stars);
+		m_lightManager->prepareFrame(*m_context, camera.renderSpace(), stars);
 		m_context->m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		m_context->m_context->RSSetState(m_shadowRasterizer.Get());
 
@@ -263,11 +263,17 @@ namespace dx3d
 
 		for (const auto& [model, matrices] : lightBatchesMap)
 		{
-			if (matrices.size() == 1)
+			const bool instanced = matrices.size() > 1;
+			const auto& pipeline = instanced ? m_instancedPipeline : m_pipeline;
+			if (pipeline) m_context->setGraphicsPipelineState(*pipeline);
+			// Light projections and shadow samplers use conventional Z. Restore
+			// D3D11's default LESS + depth writes after binding the camera pipeline.
+			m_context->m_context->OMSetDepthStencilState(nullptr, 0);
+			m_context->setVertexShader(instanced ? m_instancedDepthVS.Get() : m_depthVS.Get());
+			m_context->setPixelShader(nullptr);
+
+			if (!instanced)
 			{
-				if (m_pipeline) m_context->setGraphicsPipelineState(*m_pipeline);
-				m_context->setVertexShader(m_depthVS.Get());
-				m_context->setPixelShader(nullptr);
 
 				XMMATRIX W = XMLoadFloat4x4(&matrices[0]);
 				XMFLOAT4X4 cb;
@@ -292,10 +298,6 @@ namespace dx3d
 			}
 			else
 			{
-				if (m_instancedPipeline) m_context->setGraphicsPipelineState(*m_instancedPipeline);
-				m_context->setVertexShader(m_instancedDepthVS.Get());
-				m_context->setPixelShader(nullptr);
-
 				XMFLOAT4X4 vpFloat4x4;
 				XMStoreFloat4x4(&vpFloat4x4, XMMatrixTranspose(VP));
 				m_context->updateConstantBuffer(*m_depthCB, &vpFloat4x4, sizeof(vpFloat4x4));
@@ -351,11 +353,6 @@ namespace dx3d
 		XMStoreFloat4x4(&m_projGPU, XMMatrixTranspose(P));
 	}
 
-	void RenderSystem::endFrame(GraphicsDevice& device, SwapChain& swapChain, bool vsync)
-	{
-		device.executeCommandList(*m_context);
-		swapChain.present(vsync);
-	}
 
 	void RenderSystem::buildBatches(const std::vector<RenderProxy>& visibleProxies, const std::vector<RenderProxy>& shadowProxies)
 	{

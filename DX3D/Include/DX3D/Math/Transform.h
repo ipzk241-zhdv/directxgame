@@ -98,25 +98,6 @@ namespace dx3d
 			m_dirty = true;
 		}
 
-		XMFLOAT4X4 getWorldMatrixRelative(const dx3d::Vec3d& cameraOrigin) const
-		{
-			dx3d::Vec3d relPos = m_position - cameraOrigin;
-
-			XMMATRIX S = XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-			XMMATRIX R = XMMatrixRotationQuaternion(XMLoadFloat4(&m_quat));
-			XMMATRIX T = XMMatrixTranslation(
-				static_cast<float>(relPos.x),
-				static_cast<float>(relPos.y),
-				static_cast<float>(relPos.z)
-			);
-
-			XMMATRIX world = S * R * T;
-
-			XMFLOAT4X4 result;
-			XMStoreFloat4x4(&result, world);
-			return result;
-		}
-
 	private:
 		void updateQuaternionFromEuler()
 		{

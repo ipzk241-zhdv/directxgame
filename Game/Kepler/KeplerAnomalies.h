@@ -105,9 +105,12 @@ namespace Simulator::Kepler
 
 			d.EccentricAnomaly = SolveKeplersEquationElliptical(d.MeanAnomaly, d.Eccentricity);
 
-			double cosE = std::cos(d.EccentricAnomaly);
-			d.TrueAnomaly = std::acos(std::clamp((cosE - d.Eccentricity) / (1.0 - d.Eccentricity * cosE), -1.0, 1.0));
-			if (d.MeanAnomaly > std::numbers::pi) d.TrueAnomaly = PI_2 - d.TrueAnomaly;
+			// Near periapsis a single frame can change E by only nanoradians.
+			// cos(E) rounds to 1 there; the sine still carries the signed phase.
+			const double e = d.Eccentricity;
+			d.TrueAnomaly = std::atan2(std::sqrt((1 - e) * (1 + e)) * std::sin(d.EccentricAnomaly),
+				std::cos(d.EccentricAnomaly) - e);
+			if (d.TrueAnomaly < 0) d.TrueAnomaly += PI_2;
 		}
 		else if (d.Eccentricity > 1.0)
 		{
@@ -126,8 +129,8 @@ namespace Simulator::Kepler
 	// Angle between two vectors in radians
 	inline double AngleRad(const dx3d::Vec3d& from, const dx3d::Vec3d& to)
 	{
-		double dot = dx3d::Vec3d::Dot(from.normalized(), to.normalized());
-		return std::acos(std::clamp(dot, -1.0, 1.0));
+		// Preserve small angles on reload and attractor changes as well.
+		return std::atan2(dx3d::Vec3d::Cross(from, to).magnitude(), dx3d::Vec3d::Dot(from, to));
 	}
 
 	// Convert True Anomaly to Eccentric Anomaly

@@ -92,7 +92,7 @@ namespace dx3d
 	{
 		ImGui_ImplWin32_Init(static_cast<HWND>(hwnd));
 		ImGui_ImplDX11_Init(m_graphicsDevice->getD3D11Device(),
-			m_deviceContext->getD3D11Context());
+			m_graphicsDevice->immediateContext());
 	}
 
 	void GraphicsEngine::render(
@@ -145,10 +145,15 @@ namespace dx3d
 			onDrawDebug(*m_deviceContext, view, proj);
 		}
 
+		// Submit the scene first. ImGui updates subregions of its font atlas,
+		// which must not use UpdateSubresource on a deferred context.
+		m_graphicsDevice->executeCommandList(*m_deviceContext);
+		auto* immediate = m_graphicsDevice->immediateContext();
+		immediate->OMSetRenderTargets(1, swapChain.m_rtv.GetAddressOf(), nullptr);
 		ImGui::Render();
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-
-		m_renderSystem->endFrame(*m_graphicsDevice, swapChain, vsync);
+		immediate->OMSetRenderTargets(0, nullptr, nullptr);
+		swapChain.present(vsync);
 	}
 
 	void GraphicsEngine::drawBodyHalo(DeviceContext& context, const ModelGPU& model, const XMFLOAT4X4& world,

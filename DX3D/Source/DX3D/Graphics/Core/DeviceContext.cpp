@@ -34,7 +34,7 @@ namespace dx3d
 
 		m_context->ClearRenderTargetView(swapChain.m_rtv.Get(), fColor);
 		m_context->ClearDepthStencilView(swapChain.m_dsv.Get(),
-			D3D11_CLEAR_DEPTH, 1.0f, 0);
+			D3D11_CLEAR_DEPTH, 0.0f, 0);
 
 		auto rtv = swapChain.m_rtv.Get();
 		auto dsv = swapChain.m_dsv.Get();

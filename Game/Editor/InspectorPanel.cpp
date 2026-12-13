@@ -77,7 +77,9 @@ namespace dx3d
             ImGui::TextUnformatted("Starlight (this object)");
             ImGui::SliderFloat("Intensity", &render.starLight.intensity, 0, 50, "%.2f",
                 ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_Logarithmic);
-            ImGui::SliderFloat("Half distance", &render.starLight.halfDistance, 0.01f, 1000000, "%.2f",
+            ImGui::SliderFloat("Half distance", &render.starLight.halfDistance, 0.01f,
+                m_orbitSystem && m_orbitSystem->units() == Simulator::UnitSystem::SI
+                    ? StarLightSettings::maxHalfDistance : 1000000.0f, "%.5g",
                 ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_Logarithmic);
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("Distance in scene units where light strength drops to 50%%.");
@@ -289,6 +291,8 @@ namespace dx3d
                 if (ImGui::CollapsingHeader("Celestial Body", ImGuiTreeNodeFlags_DefaultOpen))
                 {
                     auto& body = m_celestialBodies.get(m_selectedEntity);
+                    if (m_orbitSystem && m_orbitSystem->units() == Simulator::UnitSystem::SI)
+                        ImGui::TextDisabled("SI: kg, m, m/s");
                     const double minMass = 0.001;
                     const double minRadius = 0.001;
                     const bool massChanged = ImGui::DragScalar("Mass", ImGuiDataType_Double, &body.mass, 10.0f, &minMass);
@@ -386,7 +390,10 @@ namespace dx3d
                     if (orbit.vectorPropagation)
                         ImGui::TextWrapped("State-vector propagation (radial/near-parabolic). Conventional axis/period values are unavailable; radial paths have no conic line.");
                     else ImGui::Text("Semi-Major Axis: %.2f", orbit.SemiMajorAxis);
-                    ImGui::Text("Period: %.2f Days", orbit.Period);
+                    if (m_orbitSystem->units() == Simulator::UnitSystem::SI)
+                        ImGui::Text("Period: %.2f s (%.4f days)", orbit.Period, Simulator::SI::days(orbit.Period));
+                    else
+                        ImGui::Text("Period: %.2f scene units", orbit.Period);
                     if (m_celestialBodies.has(m_selectedEntity) && m_celestialBodies.get(m_selectedEntity).systemRoot)
                         ImGui::TextWrapped("SOI: system root. Outside local spheres, automatic travellers use this body. No outer sphere is drawn.");
                     else

@@ -37,7 +37,7 @@ namespace dx3d
 		dsDesc.DepthWriteMask = desc.depthWriteEnabled
 			? D3D11_DEPTH_WRITE_MASK_ALL
 			: D3D11_DEPTH_WRITE_MASK_ZERO;
-		dsDesc.DepthFunc = desc.depthEqualAllowed ? D3D11_COMPARISON_LESS_EQUAL : D3D11_COMPARISON_LESS;
+		dsDesc.DepthFunc = desc.depthEqualAllowed ? D3D11_COMPARISON_GREATER_EQUAL : D3D11_COMPARISON_GREATER;
 		dsDesc.StencilEnable = FALSE;
 		DX3D_GRAPHICS_LOG_THROW_ON_FAIL(m_device.CreateDepthStencilState(&dsDesc, &m_depthStencilState), "CreateDepthStencilState failed.");
 

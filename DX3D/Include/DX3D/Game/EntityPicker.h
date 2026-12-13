@@ -6,7 +6,7 @@
 #include <DX3D/Game/RenderComponentSystem.h>
 #include <DX3D/Game/TransformSystem.h>
 #include <DX3D/Math/Vec3d.h>
-#include <DX3D/Math/Transform.h>
+#include <DX3D/Math/RenderSpace.h>
 
 namespace dx3d {
 
@@ -17,13 +17,13 @@ namespace dx3d {
             const RenderComponentSystem& renderables,
             const Vec3d& rayOrigin,
             const DirectX::XMVECTOR& rayDirection,
-            const Vec3d& cameraPosition,
-            float* outDistance = nullptr)
+            const RenderSpace& space,
+            double* outDistance = nullptr)
         {
             Entity pickedEntity = Entity::Null;
             float closestDistance = std::numeric_limits<float>::max();
 
-            const Vec3d relativeRayOrigin = rayOrigin - cameraPosition;
+            const Vec3d relativeRayOrigin = space.position(rayOrigin);
             const DirectX::XMVECTOR rayOriginFloat = relativeRayOrigin.toVector();
 
             for (Entity entity : renderables.getRawEntities()) {
@@ -37,13 +37,8 @@ namespace dx3d {
                 }
 
                 const WorldTransform& world = transforms.getWorld(entity);
-                Transform worldTransform;
-                worldTransform.setPosition(world.position);
-                worldTransform.setQuaternion(world.rotation);
-                worldTransform.setScale(world.scale);
-
                 const AABB bounds = renderable.model->boundingBox.transform(
-                    worldTransform.getWorldMatrixRelative(cameraPosition));
+                    space.modelMatrix(world.position, world.rotation, world.scale));
                 float distance = 0.0f;
 
                 if (bounds.intersectRay(rayOriginFloat, rayDirection, distance)
@@ -55,7 +50,7 @@ namespace dx3d {
             }
 
             if (!pickedEntity.isNull() && outDistance) {
-                *outDistance = closestDistance;
+                *outDistance = space.worldLength(closestDistance);
             }
 
             return pickedEntity;

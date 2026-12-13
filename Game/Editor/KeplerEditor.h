@@ -24,6 +24,7 @@
 
 namespace dx3d
 {
+	class SolarMap;
 	class KeplerEditor
 	{
 	public:
@@ -41,6 +42,7 @@ namespace dx3d
 
 		void onWindowResized(int width, int height);
 		void openCelestialBodyCreationWindow();
+		void setSolarMap(SolarMap& map) { m_map = &map; }
 
 		Entity getSelectedEntity() const { return m_selectedEntity; }
 		void setSelectedEntity(Entity entity) { m_selectedEntity = entity; }
@@ -48,7 +50,8 @@ namespace dx3d
 	private:
 		void handleMouseWrapping();
 		void handleViewportDragAndDrop();
-		Vec3d modelDropPosition(float scale) const;
+		Vec3d modelDropPosition() const;
+		SolarMap* m_map = nullptr;
 		void saveSelectedPrefab(const std::string& name) const;
 		void previewDroppedModel(const std::string& asset, bool prefab, bool delivered);
 		void applyMaterialAtCursor(const char* filename);

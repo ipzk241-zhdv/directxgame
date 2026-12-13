@@ -8,7 +8,7 @@
 #include <DX3D/InputSystem/InputSystem.h>
 #include <DX3D/Graphics/Resources/Light.h>
 #include <DX3D/Graphics/Buffers/StructuredBuffer.h>
-#include <DX3D/Math/Vec3d.h>
+#include <DX3D/Math/RenderSpace.h>
 
 namespace dx3d
 {
@@ -48,7 +48,7 @@ namespace dx3d
         void addSpot(const dx3d::Vec3d& pos, const DirectX::XMFLOAT3& dir, float angleDegrees,
             const DirectX::XMFLOAT3& color, float range, float intensity, bool shadows);
 
-        void prepareFrame(DeviceContext& context, const Vec3d& cameraPosition, std::span<const StarLight> stars);
+        void prepareFrame(DeviceContext& context, const RenderSpace& space, std::span<const StarLight> stars);
         void bind(DeviceContext& context, unsigned slot);
 
         const std::vector<Light>& getFrameLights() const { return m_frameLights; }

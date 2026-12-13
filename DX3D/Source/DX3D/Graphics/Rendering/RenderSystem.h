@@ -67,7 +67,6 @@ namespace dx3d
 
 		void setPipeline(GraphicsPipelineStatePtr pipeline) noexcept;
 		void beginFrame(SwapChain& swapChain, const XMFLOAT4& clearColor);
-		void endFrame(GraphicsDevice& device, SwapChain& swapChain, bool vsync);
 		void setCameraMatrices(const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj);
 		void beginModelPass(DeviceContext& context);
 

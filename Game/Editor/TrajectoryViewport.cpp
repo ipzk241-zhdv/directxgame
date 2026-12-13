@@ -70,18 +70,18 @@ namespace dx3d
         const DirectX::XMFLOAT4X4& view;
         const DirectX::XMFLOAT4X4& projection;
         const Simulator::OrbitData& origin;
-        Vec3d camera;
+        RenderSpace space;
         const ImGuiViewport& viewport = *ImGui::GetMainViewport();
         Vec3d mouse{ImGui::GetIO().MousePos.x, ImGui::GetIO().MousePos.y, 0};
         DirectX::XMMATRIX viewProjection = DirectX::XMMatrixMultiply(
             DirectX::XMLoadFloat4x4(&view), DirectX::XMLoadFloat4x4(&projection));
 
         void draw(Simulator::OrbitVisualizer& line) const {
-            line.draw(context, view, projection, origin, camera);
+            line.draw(context, view, projection, origin, space);
         }
 
         bool project(const Vec3d& point, ScreenPoint& screen, bool onScreenOnly = false) const {
-            const auto local = (point - camera).toFloat3();
+            const auto local = space.position(point);
             const auto position = DirectX::XMVectorSet(local.x, local.y, local.z, 1);
             DirectX::XMFLOAT4 clip;
             DirectX::XMStoreFloat4(&clip, DirectX::XMVector4Transform(position, viewProjection));
@@ -191,7 +191,7 @@ namespace dx3d
 
     void TrajectoryViewport::draw(DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj,
         const Simulator::PredictionSession& session, const Simulator::ManeuverPlan& plan, ManeuverDraft& draft, bool locked) {
-        const Frame frame{ctx, view, proj, m_origin, m_camera.getPosition()};
+        const Frame frame{ctx, view, proj, m_origin, m_camera.renderSpace()};
         const bool showPostBurn = draft.previewEnabled && session.preview().applied;
         frame.draw(m_baseline.line);
         if (showPostBurn) drawPostBurn(frame, nodePosition(session.preview()));
@@ -216,7 +216,7 @@ namespace dx3d
         frame.draw(m_postBurn.line);
         m_graphics.beginLineDebugPass(frame.context);
 
-        const double radius = std::max(1e-6, Vec3d::Distance(node, frame.camera) * 0.009 * markerScale);
+        const double radius = std::max(1e-6, Vec3d::Distance(node, frame.space.origin) * 0.009 * markerScale);
         std::vector<Vec3d> cross;
         cross.reserve(6);
         appendCross(cross, node - m_origin.absoluteWorldPosition, radius);
@@ -229,7 +229,7 @@ namespace dx3d
         std::vector<LabelRect> occupied;
         crosses.reserve(6 * m_baseline.geometry.markers.size());
         for (const auto& marker : m_baseline.geometry.markers) {
-            const double radius = std::max(1e-6, Vec3d::Distance(marker.position, frame.camera) * 0.006 * markerScale);
+            const double radius = std::max(1e-6, Vec3d::Distance(marker.position, frame.space.origin) * 0.006 * markerScale);
             appendCross(crosses, marker.position - m_origin.absoluteWorldPosition, radius);
 
             ScreenPoint screen;
@@ -274,7 +274,7 @@ namespace dx3d
         const double values[] = {draft.node.prograde, draft.node.normal, draft.node.radialOut};
         const ImU32 colors[] = {IM_COL32(100, 255, 100, 255), IM_COL32(140, 160, 255, 255), IM_COL32(255, 120, 100, 255)};
         const char* labels[] = {"P+", "P-", "N+", "N-", "R+", "R-"};
-        const double length = Vec3d::Distance(node, frame.camera) * 0.09;
+        const double length = Vec3d::Distance(node, frame.space.origin) * 0.09;
         auto* draw = ImGui::GetBackgroundDrawList();
         for (int handle = 0; handle < 6; ++handle) {
             const int axis = handle / 2;

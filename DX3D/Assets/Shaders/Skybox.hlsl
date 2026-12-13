@@ -18,7 +18,7 @@ SkyVertex VSMain(uint id : SV_VertexID)
     float2 corner = float2((id << 1) & 2, id & 2);
     float2 ndc = corner * float2(2, -2) + float2(-1, 1);
     SkyVertex output;
-    output.position = float4(ndc, 1, 1); // Only pass where depth is still clear.
+    output.position = float4(ndc, 0, 1); // Only pass where depth is still clear.
     output.direction = mul(float4(ndc, 0, 1), clipToWorld).xyz;
     return output;
 }

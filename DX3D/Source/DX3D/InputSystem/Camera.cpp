@@ -1,6 +1,8 @@
 #include <DX3D/InputSystem/Camera.h>
 #include <DX3D/Math/Vec3d.h>
 #include <Windows.h>
+#include <algorithm>
+#include <cmath>
 
 #include <DX3D/Graphics/GraphicsLogUtils.h>
 
@@ -11,13 +13,23 @@ namespace dx3d
 	Camera::Camera()
 	{
 		updateViewMatrix();
-		setPerspective(degToRad(90.0f), 16.0f / 9.0f, 0.1f, 100000.0f);
+		setPerspective(degToRad(90.0f), 16.0f / 9.0f, 0.1f);
 	}
 
 	void Camera::setPerspective(float fov, float aspect, float zNear, float zFar)
 	{
-		XMMATRIX P = XMMatrixPerspectiveFovLH(fov, aspect, zNear, zFar);
-		XMStoreFloat4x4(&m_proj, P);
+		if (std::isinf(zFar)) {
+			// Infinite reversed-Z: clip.z = near, clip.w = view distance.
+			// Depth approaches zero without clipping the distant solar system.
+			const float y = 1.0f / std::tan(fov * 0.5f);
+			m_proj = XMFLOAT4X4(
+				y / aspect, 0, 0, 0,
+				0, y, 0, 0,
+				0, 0, 0, 1,
+				0, 0, zNear, 0);
+			return;
+		}
+		XMStoreFloat4x4(&m_proj, XMMatrixPerspectiveFovLH(fov, aspect, zFar, zNear));
 	}
 
 	void Camera::setScreenSize(float width, float height)
@@ -26,7 +38,7 @@ namespace dx3d
 
 		float aspect = width / height;
 
-		setPerspective(degToRad(90.0f), aspect, 0.1f, 100000.0f);
+		setPerspective(degToRad(90.0f), aspect, 0.1f);
 	}
 
 	void Camera::updateViewMatrix()
@@ -45,6 +57,8 @@ namespace dx3d
 		if (m_isOrbiting)
 		{
 			m_position = m_orbitTarget - (m_forward * m_orbitDistance);
+			// Keep the focus at a stable depth as we zoom across orders of magnitude.
+			if (isMap()) m_worldUnitsPerUnit = m_orbitDistance / 200.0;
 		}
 
 		XMVECTOR eye = XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f);
@@ -60,7 +74,7 @@ namespace dx3d
 		if (m_isOrbiting) return;
 
 		double dt = (float)Time::Instance()->deltaTime();
-		double move = m_speed * dt;
+		double move = renderSpace().worldLength(m_speed * dt);
 
 		Vec3d fwd(m_forward.x, m_forward.y, m_forward.z);
 		Vec3d up(0.0, 1.0, 0.0);
@@ -167,10 +181,81 @@ namespace dx3d
 		}
 		if (m_isOrbiting)
 		{
-			m_orbitDistance -= static_cast<double>(delta * m_speed) * 0.01;
-			if (m_orbitDistance < 1.0) m_orbitDistance = 1.0;
+			if (isMap() || isFlight()) {
+				const double zoom = std::pow(0.76, static_cast<double>(delta) / WHEEL_DELTA);
+				m_orbitDistance = std::clamp(m_orbitDistance * zoom, m_minOrbitDistance,
+					std::max(m_minOrbitDistance, 1.0e14));
+			} else {
+				m_orbitDistance = std::max(1.0, m_orbitDistance - delta * m_speed * 0.01);
+			}
 			updateViewMatrix();
 		}
+	}
+
+	void Camera::focusMap(const Vec3d& target, double radius, double framingRadius)
+	{
+		if (m_viewMode == ViewMode::Scene) {
+			m_beforeMap = {m_position, m_pitch, m_yaw, m_speed};
+			m_pitch = -0.52f;
+			m_yaw = 0.75f;
+			m_speed = 70.0f;
+		}
+		m_viewMode = ViewMode::Map;
+		m_isOrbiting = true;
+		m_orbitTarget = target;
+		m_minOrbitDistance = std::max(1.0, 1.05 * radius);
+		m_orbitDistance = std::max(10.0, 4.0 * std::max(radius, framingRadius));
+		updateViewMatrix();
+	}
+
+	void Camera::focusFlight(const Vec3d& target, double radius, const Vec3d& lookDirection)
+	{
+		if (isMap()) {
+			m_savedMap = {{m_position, m_pitch, m_yaw, m_speed}, m_orbitTarget,
+				m_orbitDistance, m_minOrbitDistance, m_worldUnitsPerUnit, m_isOrbiting};
+		} else if (!isFlight()) return;
+
+		m_viewMode = ViewMode::Flight;
+		m_worldUnitsPerUnit = 1.0; // One render unit per metre, still camera-relative.
+		m_isOrbiting = true;
+		m_orbitTarget = target;
+		m_minOrbitDistance = std::max(radius * 1.05, radius + 0.2);
+		m_orbitDistance = std::max(1.0, 4.0 * radius);
+		if (lookDirection.magnitude() > 0) {
+			const auto dir = lookDirection.normalized();
+			m_pitch = std::clamp(static_cast<float>(std::asin(dir.y)), -1.55f, 1.55f);
+			m_yaw = static_cast<float>(std::atan2(dir.x, -dir.z));
+		}
+		updateViewMatrix();
+	}
+
+	void Camera::returnToMap()
+	{
+		if (!isFlight()) return;
+		m_viewMode = ViewMode::Map;
+		m_position = m_savedMap.pose.position;
+		m_pitch = m_savedMap.pose.pitch;
+		m_yaw = m_savedMap.pose.yaw;
+		m_speed = m_savedMap.pose.speed;
+		m_orbitTarget = m_savedMap.target;
+		m_orbitDistance = m_savedMap.distance;
+		m_minOrbitDistance = m_savedMap.minDistance;
+		m_worldUnitsPerUnit = m_savedMap.scale;
+		m_isOrbiting = m_savedMap.following;
+		updateViewMatrix();
+	}
+
+	void Camera::leaveMap()
+	{
+		if (m_viewMode == ViewMode::Scene) return;
+		m_viewMode = ViewMode::Scene;
+		m_isOrbiting = false;
+		m_worldUnitsPerUnit = 1.0;
+		m_position = m_beforeMap.position;
+		m_pitch = m_beforeMap.pitch;
+		m_yaw = m_beforeMap.yaw;
+		m_speed = m_beforeMap.speed;
+		updateViewMatrix();
 	}
 
 	void Camera::setOrbitMode(bool enabled)

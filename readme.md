@@ -149,6 +149,82 @@ At startup the renderer uploads the cube and generates smaller mip levels for fi
 rotation and projection, ignoring translation. One full-screen triangle fills untouched
 depth behind opaque models, before orbit lines, SOI volumes and UI.
 
+### Camera depth
+
+The default camera uses infinite reversed-Z with a D32_FLOAT buffer. Depth is
+0.1 divided by forward distance in render units: the near plane maps to 1 and
+distant objects approach 0. The sky fills pixels still at zero. There is no far
+cutoff when zooming in on a small object beside a planet. Finite projections
+remain available, and shadow maps still use ordinary depth (clear to 1, keep
+smaller depths). This does not change physical sizes or orbital precision.
+
+## Physical units and scene compatibility
+
+The scene determines the physical units. Map zoom, camera distance and UI formatting
+must never rescale an orbital state. See [PhysicalUnits.h](Game/Simulation/PhysicalUnits.h).
+
+- **V3** (default and F8): existing scene units, including per-orbit gravity
+  constants. Saves remain V3. The timeline reports scene units, not Earth days.
+- **V4**: `simulation.unitSystem` must be `"SI"`. Positions and physical radii
+  are metres, mass is kg, velocity and maneuver delta-v are m/s, and angles are
+  radians. Epochs, durations and periods are seconds from the scene's time origin;
+  1× advances one simulated second per elapsed second. Days are a display conversion.
+  Gravity uses one SI constant for all bodies, including creation previews and predictions.
+
+A V4 orbit stores a parent ID, relative Cartesian position and velocity (world axes),
+switching/freeze settings and display metadata. Parentless vectors are world-relative.
+Physical masses and radii belong to the celestial body components. The loader rebuilds
+orbital elements, SOIs and world positions. Changing a V3 version number is **not**
+a unit conversion. No supplied gameplay scene is rescaled automatically.
+
+### F9 — Solar map
+
+Save any edits first. **F9** loads [a separate paused SI scene](Tests/Scenes/solar_system_si.json)
+with the Sun, Earth, Moon and an automatic probe in a 400 km orbit. The radii and
+distances are physical, but the orbits are idealized circular patched conics and
+the surfaces use illustrative Verdant and Cinder materials, not geographic maps.
+
+- Select a body in the hierarchy or click its ring or name to follow it.
+  **Home** frames the selection, **Backspace** follows its orbital parent and
+  **End** frames the system around its root. Overlapping bodies get separate labels.
+  Drag with RMB to orbit and use the wheel to zoom. **F** toggles free movement
+  and follow for the selected body. **P** resumes; comma/period change time warp.
+- **F5/F6** save/load the active scene via quicksave. **F7** restores the default
+  scene and **F8** loads the original SOI demo. Leaving the map restores the prior
+  camera pose. F9 does not change the startup scene.
+
+**M — Flight / Map** (SI scenes only). Try **F9 → M** to see the 2 m radius
+Probe from 8 m away with Earth behind it. Select a specific traveller or model
+on the map first to follow it. For a gravity source the camera prefers its first
+directly orbiting traveller, falling back to the body itself.
+
+- Hold RMB to orbit, scroll to zoom, or press **Home** to reset framing.
+  **P** and time warp work as on the map. The camera follows translation, not
+  spacecraft rotation. The initial view looks toward the parent, not continuously.
+- Flight uses one render unit per metre and hides paths, encounter markers,
+  SOI shells and map labels. Inspector clicks do not transfer the camera lock.
+- Press **M** again to restore map selection, orientation, zoom and follow mode.
+  A tracked map target is shown at its current position. Camera state is not saved
+  in scene files. Switching views does not pause or rewind the simulation.
+
+Drag a model or prefab into the viewport to place it at the focus plane or in
+front of an object under the cursor. The map preserves the authored dimensions
+and camera view, even for metre-sized assets. Press **Home** to inspect the new
+selection. Material drops also accept small-object labels. Dropping over editor
+panels does not spawn an object.
+
+Closed map orbits use cached tiers of 64–8192 segments based on projected radius.
+With zoom-aware tolerance on, a paused forecast resamples after a factor-of-two
+change in tolerance and 150 ms of settled zoom. This changes drawing detail, not
+the live simulation or stored maneuvers.
+
+[RenderSpace](DX3D/Include/DX3D/Math/RenderSpace.h) subtracts the camera origin in
+double precision before converting to render units. The follow camera keeps its
+target 200 render units away by varying metres per unit. Models, trajectories,
+light ranges, SOIs and picking use this scale; physical state never changes with
+zoom. The map skips enclosing SOI shells and excessively large parent orbit lines
+in close-up. Rings are UI indicators, not enlarged models or collision shapes.
+
 ## Orbital simulation milestone
 
 The simulation uses two-body patched conics. Manual bodies keep their assigned

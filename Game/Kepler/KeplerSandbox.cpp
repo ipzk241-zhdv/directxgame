@@ -19,6 +19,7 @@ namespace dx3d
 		constexpr auto defaultScene = "default_scene.json";
 		constexpr auto quicksave = "quicksave.json";
 		constexpr auto encounterDemo = "Tests/Scenes/soi_encounter.json";
+		constexpr auto solarDemo = "Tests/Scenes/solar_system_si.json";
 	}
 
 	KeplerSandbox::KeplerSandbox(const GameDesc& desc) : Game(desc)
@@ -52,6 +53,7 @@ namespace dx3d
 			m_world.names, m_world.tags, m_world.celestialBodies, m_world.transforms, m_world.renderables,
 			m_world.visibility, m_world.orbitSystem, m_timeController, *m_camera, *m_assets,
 			m_display.get(), *m_graphicsEngine);
+		m_editor->setSolarMap(m_solarMap);
 		m_editor->init();
 	}
 
@@ -142,7 +144,6 @@ namespace dx3d
 				m_world.transforms.getTransform(e).setPosition(orbit.absoluteWorldPosition);
 				m_world.transforms.markTransformDirty(e);
 			}
-			visualizerFor(e).update(m_graphicsEngine->getGraphicsDevice(), orbit);
 		});
 	}
 
@@ -199,13 +200,24 @@ namespace dx3d
 	{
 		auto renderStart = std::chrono::high_resolution_clock::now();
 		m_metrics.drawCalls = 0;
+		if (m_camera->isFlight()) {
+			// Keep asset previews, but no orbital overlays or maneuver handles.
+			m_editor->onDrawDebug(ctx, view, proj);
+			m_metrics.renderBuildTimeMs = 0;
+			return;
+		}
 
 		m_world.orbitSystem.forEach([this, &ctx, &view, &proj](Entity e, Simulator::OrbitData& orbit) {
 			if (orbit.ParentEntity.isNull()) return;
 			auto& visualizer = visualizerFor(e);
 			// GUI edits can mark an orbit dirty after the simulation update.
-			visualizer.update(m_graphicsEngine->getGraphicsDevice(), orbit);
-			visualizer.draw(ctx, view, proj, orbit, m_camera->getPosition());
+			const double pixel = m_camera->isMap()
+				? m_camera->worldPerPixel(orbit.absoluteWorldPosition, ImGui::GetIO().DisplaySize.y) : 0;
+			visualizer.update(m_graphicsEngine->getGraphicsDevice(), orbit, pixel);
+			// Hide parent-scale paths once the chord error would dominate a close-up.
+			if (m_camera->isMap() && orbit.Eccentricity < 1.0 &&
+				pixel > 0 && orbit.SemiMajorAxis > pixel * Simulator::OrbitVisualizer::maxRadiusPixels) return;
+			visualizer.draw(ctx, view, proj, orbit, m_camera->renderSpace());
 			++m_metrics.drawCalls;
 		});
 
@@ -214,8 +226,11 @@ namespace dx3d
 			m_world.orbitSystem.forEach([this, &ctx, &view, &proj](Entity e, Simulator::OrbitData& orbit) {
 				if (!m_world.celestialBodies.has(e) || !m_world.celestialBodies.get(e).providesGravity
 					|| !(orbit.SphereOfInfluenceRadius > 0.0)) return;
+				// A surrounding debug shell would tint the entire close-up map.
+				if (m_camera->isMap() && Vec3d::Distance(m_camera->getPosition(), orbit.absoluteWorldPosition)
+					< orbit.SphereOfInfluenceRadius) return;
 				m_sphereOfInfluenceVisualizer.draw(ctx, view, proj, orbit.absoluteWorldPosition,
-					m_camera->getPosition(), orbit.SphereOfInfluenceRadius, {0.15f, 0.55f, 1.0f, 0.12f});
+					m_camera->renderSpace(), orbit.SphereOfInfluenceRadius, {0.15f, 0.55f, 1.0f, 0.12f});
 			});
 		}
 
@@ -225,10 +240,23 @@ namespace dx3d
 		m_metrics.renderBuildTimeMs = std::chrono::duration<double, std::milli>(renderEnd - renderStart).count();
 
 		m_editor->onDrawDebug(ctx, view, proj);
+		if (m_camera->isMap()) m_solarMap.drawMarkers(m_world, *m_camera, m_editor->getSelectedEntity());
 	}
 
 	void KeplerSandbox::syncCameraOrbitTarget() {
 		Entity selectedEntity = m_editor->getSelectedEntity();
+		if (m_camera->isFlight()) {
+			const Entity target = m_solarMap.flightTarget();
+			if (m_world.registry.isValid(target) && m_world.transforms.hasTransform(target))
+				m_camera->setOrbitTarget(m_world.transforms.getWorld(target).position);
+			else
+				m_editor->setSelectedEntity(m_solarMap.returnFromFlight(m_world, *m_camera));
+			return;
+		}
+		if (m_camera->isMap()) {
+			if (m_camera->isOrbiting()) m_solarMap.follow(m_world, *m_camera, selectedEntity);
+			return;
+		}
 		if (!selectedEntity.isNull() && m_camera->isOrbiting()) {
 			if (m_world.orbitSystem.hasOrbit(selectedEntity) && m_world.transforms.hasTransform(selectedEntity)) {
 				m_camera->setOrbitTarget(m_world.transforms.getWorld(selectedEntity).position);
@@ -243,6 +271,13 @@ namespace dx3d
 	{
 		if (button != 0 || ImGui::GetIO().WantCaptureMouse || m_maneuverEditor->capturesMouse()) return;
 		auto mouseState = InputSystem::get()->getMouseState();
+		if (m_camera->isMap()) {
+			const auto marker = m_solarMap.pickMarker(static_cast<float>(mouseState.coords.x), static_cast<float>(mouseState.coords.y));
+			if (!marker.isNull() && m_world.registry.isValid(marker)) {
+				m_editor->setSelectedEntity(marker);
+				return;
+			}
+		}
 		int width = m_display->getClientWidth();
 		int height = m_display->getClientHeight();
 
@@ -255,7 +290,7 @@ namespace dx3d
 			m_world.renderables,
 			origin,
 			dir,
-			m_camera->getPosition());
+			m_camera->renderSpace());
 
 		m_editor->setSelectedEntity(pickedEntity);
 	}
@@ -266,7 +301,8 @@ namespace dx3d
 		if (selected.isNull() || !m_world.destroyEntity(selected)) return;
 
 		m_editor->setSelectedEntity(Entity::Null);
-		m_camera->setOrbitMode(false);
+		if (m_camera->isFlight()) syncCameraOrbitTarget();
+		else m_camera->setOrbitMode(false);
 		std::erase_if(m_orbitVisualizers, [this](const auto& entry) {
 			return !m_world.registry.isValid(Entity(entry.first));
 		});
@@ -275,6 +311,10 @@ namespace dx3d
 	void KeplerSandbox::toggleOrbitCamera()
 	{
 		const bool orbit = !m_editor->getSelectedEntity().isNull() && !m_camera->isOrbiting();
+		if (orbit && m_camera->isMap()) {
+			m_solarMap.follow(m_world, *m_camera, m_editor->getSelectedEntity(), true);
+			return;
+		}
 		m_camera->setOrbitMode(orbit);
 		if (orbit) syncCameraOrbitTarget();
 	}
@@ -297,7 +337,17 @@ namespace dx3d
 
 		// Startup runs before KeplerEditor exists. The loaded plan is retained,
 		// but no execution, forecast, or viewport interaction crosses scenes.
-		if (m_editor) m_editor->setSelectedEntity(Entity::Null);
+		m_solarMap.reset();
+		m_camera->leaveMap();
+		Entity selected;
+		if (m_world.orbitSystem.units() == Simulator::UnitSystem::SI) {
+			selected = SolarMap::initialTarget(m_world);
+			if (!selected.isNull()) m_solarMap.follow(m_world, *m_camera, selected);
+			else m_camera->focusMap({}, 1);
+		} else {
+			m_camera->setOrbitMode(false);
+		}
+		if (m_editor) m_editor->setSelectedEntity(selected);
 		m_maneuverEditor->resetScene();
 		m_maneuverExecution = {};
 		m_physicsModel.recentTransitions.clear();
@@ -311,25 +361,57 @@ namespace dx3d
 	{
 		if (ImGui::GetIO().WantTextInput) return;
 		switch (key) {
+		case 'M':
+			if (ImGui::GetDragDropPayload()) break;
+			if (m_camera->isFlight()) {
+				m_editor->setSelectedEntity(m_solarMap.returnFromFlight(m_world, *m_camera));
+			} else if (m_solarMap.enterFlight(m_world, *m_camera, m_editor->getSelectedEntity())) {
+				m_maneuverEditor->cancelViewportInteraction();
+				m_editor->setSelectedEntity(m_solarMap.flightTarget());
+			}
+			break;
+		case VK_HOME:
+			if (m_camera->isFlight()) m_solarMap.focusFlight(m_world, *m_camera);
+			if (m_camera->isMap())
+				m_solarMap.follow(m_world, *m_camera, m_editor->getSelectedEntity(), true);
+			break;
+		case VK_END:
+			if (m_camera->isMap()) {
+				const Entity root = m_solarMap.overview(m_world, *m_camera);
+				if (!root.isNull()) m_editor->setSelectedEntity(root);
+			}
+			break;
+		case VK_BACK:
+			if (m_camera->isMap() && m_world.orbitSystem.hasOrbit(m_editor->getSelectedEntity())) {
+				const Entity parent = m_world.orbitSystem.getOrbit(m_editor->getSelectedEntity()).ParentEntity;
+				if (!parent.isNull()) {
+					m_editor->setSelectedEntity(parent);
+					m_solarMap.follow(m_world, *m_camera, parent, true);
+				}
+			}
+			break;
 		case VK_INSERT:
 			if (!ImGui::GetIO().WantCaptureKeyboard) m_editor->openCelestialBodyCreationWindow();
 			break;
 		case VK_DELETE:
 			if (!ImGui::GetIO().WantCaptureKeyboard) deleteSelection();
 			break;
-		case 'F': toggleOrbitCamera(); break;
+		case 'F':
+			if (!m_camera->isFlight()) toggleOrbitCamera();
+			break;
 		case 'P': m_timeController.SetPaused(!m_timeController.IsPaused()); break;
 		case VK_OEM_PERIOD: m_timeController.IncreaseWarp(); break;
 		case VK_OEM_COMMA: m_timeController.DecreaseWarp(); break;
 		case VK_F1: m_showProfiler = !m_showProfiler; break;
 		case VK_F5:
 			if (sceneSerializer().Serialize(quicksave)) {
-				DX3D_LOG_INFO("Quick saved to quicksave.json (V3 ECS format)");
+				DX3D_LOG_INFO("Quick saved to quicksave.json");
 			}
 			break;
 		case VK_F6: loadScene(quicksave); break;
 		case VK_F7: loadScene(defaultScene); break;
 		case VK_F8: loadScene(encounterDemo); break;
+		case VK_F9: loadScene(solarDemo); break;
 		}
 	}
 
@@ -349,7 +431,7 @@ namespace dx3d
 		if (!sunEntity.isNull() && planetModel && NUM_PLANETS > 0)
 		{
 			DX3D_LOG_INFO("Spawning {} stress test planets...", NUM_PLANETS);
-			double G = 1.0;
+			const double G = Simulator::defaultGravityConstant(m_world.orbitSystem.units());
 			double M = 1000000.0;
 
 			for (int i = 0; i < NUM_PLANETS; ++i)

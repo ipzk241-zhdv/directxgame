@@ -19,6 +19,7 @@ namespace dx3d
     {
         float intensity = 4.0f;
         float halfDistance = 4000.0f;
+        static constexpr float maxHalfDistance = 1.0e15f;
     };
 
     struct StarLight

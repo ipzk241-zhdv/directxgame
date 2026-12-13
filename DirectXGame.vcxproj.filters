@@ -359,13 +359,22 @@
     <ClInclude Include="Game\Kepler\KeplerPhysics.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Simulation\PhysicalUnits.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Kepler\OrbitData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Kepler\TimeController.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="DX3D\Include\DX3D\Math\RenderSpace.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="DX3D\Include\DX3D\Math\Vec3d.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Editor\SolarMap.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Game\Kepler\OrbitVisualizer.h">
@@ -515,6 +524,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Tests\Scenes\soi_encounter.json" />
+    <None Include="Tests\Scenes\solar_system_si.json" />
     <None Include="Tests\AttractorTransitionTests.cpp">
       <Filter>Source Files</Filter>
     </None>

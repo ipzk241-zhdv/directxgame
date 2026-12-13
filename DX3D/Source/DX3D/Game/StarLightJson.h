@@ -23,7 +23,7 @@ namespace dx3d
                 field = std::clamp(value->get<float>(), minValue, maxValue);
         };
         read("intensity", light.intensity, 0.0f, 50.0f);
-        read("halfDistance", light.halfDistance, 0.01f, 1000000.0f);
+        read("halfDistance", light.halfDistance, 0.01f, StarLightSettings::maxHalfDistance);
         return light;
     }
 }

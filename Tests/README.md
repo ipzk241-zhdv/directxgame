@@ -1,3 +1,47 @@
+# Physical units
+
+Build `PhysicalUnitsTests.cpp` as a standalone C++20 console test using the x64
+Debug game objects except main and other test programs, as for MaterialEditorTests.
+Run from the repository root. The scene round trip uses the actual D3D11 asset
+manager, reads the default and F8 scenes and writes only to a new test directory
+under Intermediate. It never opens quicksave.json.
+
+The fixture uses [JPL astrodynamic parameters](https://ssd.jpl.nasa.gov/astro_par.html)
+and circular orbits. The Moon is a test particle for its motion around Earth;
+its period is not the observed lunar month. Checks cover:
+
+- Sun/Earth, Earth/Moon and Earth/probe speeds, periods, direction at a quarter
+  orbit and full-lap closure. The orbital radii are 1 AU, 384,400 km and 6,771 km.
+- The first 1/60 second of Earth motion, when cosine alone loses angular precision.
+- Laplace SOI size, automatic exit timing and position versus a manual coast,
+  and velocity/position conversion when changing attractor.
+- V4 SI → V3 → V4 loading, derived cache reconstruction, next-frame continuity,
+  rejection of unknown units or missing parents and V3 save compatibility.
+
+# Solar map
+
+Build `RenderSpaceTests.cpp` the same way as PhysicalUnitsTests. It uses the F9
+asset and checks reversed-Z endpoints, separation at 50,000 vs 50,001 render
+units, finite and infinite culling, Earth visibility at prefab zoom, local precision at 1 AU, world/render conversion, star range,
+picking the Sun, Earth and Moon, and leaving the map. For an interactive check,
+press F9, zoom out to see the lunar orbit, select Probe and resume with P. Check
+that the gold orbit follows Earth, the marker moves, and F7 restores the default
+scene at its original camera scale. Do not overwrite a wanted quicksave.
+Check End for the system view, then click the Probe label and use Backspace
+to follow Earth. Drop a prefab and a model in empty space: each adds one entity
+without changing zoom. Home should frame the latest drop. A drop over a panel
+should add nothing. Check the D3D11 debug queue for font-atlas update warnings.
+
+## Flight camera
+
+RenderSpaceTests also checks the Probe lock, metre scale, map restoration
+(follow and free) and scene exit during flight. In F9 press M from Earth:
+check Probe at 8 m, Earth behind it and no orbit lines. Zoom, orbit with RMB,
+press Home, then P to coast. Inspect another object without transferring the
+lock. M should restore the previous map framing at the current epoch. Re-enter
+flight and delete Probe; verify map fallback. Reload F9, enter flight then F7;
+M must not activate flight in the legacy scene.
+
 # Materials and prefabs
 
 Run `MaterialEditorTests.cpp` from the project root after a Debug build.

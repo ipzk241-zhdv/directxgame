@@ -125,11 +125,9 @@ namespace dx3d {
 
         // Avoid refining below roughly half a pixel at the selected body's distance.
         Simulator::PhysicsBodyState state;
-        const double projectionY = m_camera.getProjectionMatrix()._22;
-        const double height = ImGui::GetIO().DisplaySize.y;
-        if (projectionY > 0 && height > 0 && snapshot.bodyState(request.entity, state)) {
-            const double distance = (state.position - m_camera.getPosition()).magnitude();
-            request.curveTolerance = std::max(m_tolerance, distance / (projectionY * height));
+        if (snapshot.bodyState(request.entity, state)) {
+            const double pixel = m_camera.worldPerPixel(state.position, ImGui::GetIO().DisplaySize.y);
+            request.curveTolerance = std::max(m_tolerance, 0.5 * pixel);
         }
         return request;
     }
@@ -148,8 +146,25 @@ namespace dx3d {
         m_draft.markRefreshed(ImGui::GetTime());
     }
 
+    bool ManeuverEditor::zoomRefreshDue() {
+        if (!m_camera.isMap() || !m_zoomAware || !(m_tolerance > 0) || !m_session.baseline()
+            || m_viewport.dragging() || locked() || !m_world.transforms.hasTransform(m_session.entity())) return false;
+        const auto& center = m_world.transforms.getWorld(m_session.entity()).position;
+        const double pixel = m_camera.worldPerPixel(center, ImGui::GetIO().DisplaySize.y);
+        if (!(pixel > 0)) return false;
+        const double now = ImGui::GetTime();
+        if (std::abs(pixel - m_lastPixelSize) > pixel * 0.01) {
+            m_lastPixelSize = pixel;
+            m_zoomChangedAt = now;
+        }
+        // Let wheel input settle. Don't churn the isolated simulation on every tick.
+        const double desired = std::max(m_tolerance, pixel * 0.5);
+        const double current = m_session.request().curveTolerance;
+        return now - m_zoomChangedAt >= 0.15 && (desired < current / 2 || desired > current * 2);
+    }
+
     void ManeuverEditor::updatePrediction(bool force) {
-        if (force || m_draft.refreshDue(ImGui::GetTime())) startPrediction(force);
+        if (force || m_draft.refreshDue(ImGui::GetTime()) || zoomRefreshDue()) startPrediction(force);
         if (!m_session.baseline() || m_draft.refreshPending) return;
         m_session.tick(m_workBudgetMs);
         m_viewport.publish(m_session);
@@ -177,12 +192,17 @@ namespace dx3d {
             ImGui::TextWrapped("Pause and select a traveller to predict. Resuming, selection changes, or physics edits clear the preview.");
             drawExecution();
             drawTransitionHistory(physics, step);
+        } else if (m_session.baseline()) {
+            // Collapsing the controls shouldn't freeze a visible map forecast.
+            updatePrediction(false);
         }
         ImGui::End();
     }
 
     void ManeuverEditor::drawSettings() {
         ImGui::Checkbox("Show SOI spheres", &m_showSoi);
+        if (m_world.orbitSystem.units() == Simulator::UnitSystem::SI)
+            ImGui::TextDisabled("SI: time in s, distance in m, delta-v in m/s");
         ImGui::Separator();
         ImGui::TextWrapped("Body-relative orbit patches: cyan -> orange -> violet. Each patch is anchored at its attracting body NOW. Paired frame markers need not connect; colors indicate segments, not bodies.");
         bool settingsEdited = ImGui::Checkbox("Automatic prediction horizon", &m_autoHorizon);

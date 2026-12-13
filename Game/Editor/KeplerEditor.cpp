@@ -7,6 +7,8 @@
 #include <DX3D/Game/EntityPicker.h>
 
 #include <imgui.h>
+#include <imgui_internal.h> // BeginDragDropTargetViewport in the bundled ImGui
+#include <Game/Editor/SolarMap.h>
 
 namespace dx3d
 {
@@ -40,7 +42,7 @@ namespace dx3d
             browser,
             &m_orbitSystem
         ));
-        m_uiManager.addPanel(std::make_shared<TimelinePanel>(m_timeController, m_camera));
+        m_uiManager.addPanel(std::make_shared<TimelinePanel>(m_timeController, m_camera, m_orbitSystem));
         m_uiManager.addPanel(browser);
     }
 
@@ -92,6 +94,8 @@ namespace dx3d
             return;
         }
 
+        if (m_orbitSystem.units() == Simulator::UnitSystem::SI)
+            ImGui::TextDisabled("SI: mass in kg, distances in metres");
         ImGui::InputText("Name", m_newBodyName, sizeof(m_newBodyName));
         const double minMass = 0.001;
         const double minRadius = 0.001;
@@ -208,9 +212,6 @@ namespace dx3d
             m_celestialBodyPreviewOrbit.freezeColor = true;
             m_celestialBodyPreviewOrbit.orbitColor = { 1.0f, 0.85f, 0.10f, 1.0f };
             m_celestialBodyPreviewOrbit.visualDirty = true;
-            m_celestialBodyPreviewVisualizer.update(
-                m_graphicsEngine.getGraphicsDevice(),
-                m_celestialBodyPreviewOrbit);
 
             m_previewOrbitParent = preview->ParentEntity;
             m_previewOrbitRadius = preview->AttractorDistance;
@@ -227,7 +228,7 @@ namespace dx3d
     void KeplerEditor::handleMouseWrapping()
     {
         ImGuiIO& io = ImGui::GetIO();
-        if (ImGui::IsAnyItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+        if (!ImGui::GetDragDropPayload() && ImGui::IsAnyItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
         {
             ImVec2 pos = io.MousePos;
             bool wrapped = false;
@@ -256,21 +257,11 @@ namespace dx3d
             return;
         }
 
-        const auto* viewport = ImGui::GetMainViewport();
-        ImGui::SetNextWindowPos(viewport->WorkPos);
-        ImGui::SetNextWindowSize(viewport->WorkSize);
-        ImGui::SetNextWindowBgAlpha(0.0f);
-        constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse
-            | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus
-            | ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
-
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-        ImGui::Begin("ViewportDropTarget", nullptr, flags);
-        ImGui::PopStyleVar();
-        ImGui::Dummy(ImGui::GetContentRegionAvail());
-
+        // A transparent fullscreen window also intercepts drops meant for panels.
+        const bool overUI = ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow |
+            ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
         const ImGuiPayload* accepted = nullptr;
-        if (ImGui::BeginDragDropTarget()) {
+        if (!overUI && ImGui::BeginDragDropTargetViewport(ImGui::GetMainViewport())) {
             const auto type = prefab ? Browser::Prefab : material ? Browser::MaterialFile : Browser::Model;
             accepted = ImGui::AcceptDragDropPayload(type, ImGuiDragDropFlags_AcceptBeforeDelivery);
             if (accepted && m_dropError.empty()) {
@@ -286,11 +277,10 @@ namespace dx3d
             if (!m_dropError.empty()) ImGui::SetTooltip("%s", m_dropError.c_str());
             ImGui::EndDragDropTarget();
         }
-        ImGui::End();
         if (!accepted) clearDropPreview();
     }
 
-    Vec3d KeplerEditor::modelDropPosition(float scale) const
+    Vec3d KeplerEditor::modelDropPosition() const
     {
         const auto mouse = ImGui::GetMousePos();
         DirectX::XMVECTOR direction;
@@ -298,14 +288,25 @@ namespace dx3d
         m_camera.screenPointToRay(static_cast<int>(mouse.x), static_cast<int>(mouse.y),
             m_display->getClientWidth(), m_display->getClientHeight(), origin, direction);
 
-        float distance = -1;
+        double distance = -1;
         const auto hit = EntityPicker::pickEntity(m_transforms, m_renderables, origin,
-            direction, m_camera.getPosition(), &distance);
-        // Keep the preview just in front of the hit, or at a fixed depth in empty space.
-        const float depth = !hit.isNull() && distance > 0 ? distance - scale * 0.5f : 400.0f;
-        const auto offset = DirectX::XMVectorScale(direction, depth);
-        return m_camera.getPosition() + Vec3d{DirectX::XMVectorGetX(offset),
-            DirectX::XMVectorGetY(offset), DirectX::XMVectorGetZ(offset)};
+            direction, m_camera.renderSpace(), &distance);
+        // Enclose the whole model, including off-centre pivots and prefab scale.
+        const auto space = m_camera.renderSpace();
+        const auto& box = m_dragPreviewModel->boundingBox;
+        const auto scale = m_dragPreviewTransform.getScale();
+        const Vec3d extent{
+            std::max(std::abs(box.min.x), std::abs(box.max.x)) * scale.x,
+            std::max(std::abs(box.min.y), std::abs(box.max.y)) * scale.y,
+            std::max(std::abs(box.min.z), std::abs(box.max.z)) * scale.z};
+        const double radius = extent.magnitude();
+        const auto view = DirectX::XMLoadFloat4x4(&m_camera.getViewMatrix());
+        const double forward = DirectX::XMVectorGetZ(DirectX::XMVector3TransformNormal(direction, view));
+        const double plane = space.worldLength(m_camera.isMap() ? 200 : 400) / std::max(0.01, forward);
+        const double depth = std::max(radius * 1.1 + space.worldLength(0.2),
+            !hit.isNull() && distance > 0 ? distance - radius : plane);
+        return origin + Vec3d{DirectX::XMVectorGetX(direction), DirectX::XMVectorGetY(direction),
+            DirectX::XMVectorGetZ(direction)} * depth;
     }
 
     void KeplerEditor::applyMaterialAtCursor(const char* filename)
@@ -315,8 +316,9 @@ namespace dx3d
         Vec3d origin;
         m_camera.screenPointToRay(static_cast<int>(mouse.x), static_cast<int>(mouse.y),
             m_display->getClientWidth(), m_display->getClientHeight(), origin, direction);
-        const auto hit = EntityPicker::pickEntity(m_transforms, m_renderables, origin,
-            direction, m_camera.getPosition());
+        auto hit = m_camera.isMap() && m_map ? m_map->pickMarker(mouse.x, mouse.y) : Entity::Null;
+        if (hit.isNull())
+            hit = EntityPicker::pickEntity(m_transforms, m_renderables, origin, direction, m_camera.renderSpace());
         if (hit.isNull()) return;
         m_renderables.get(hit).materialOverride = m_assets.getSurface(filename);
         m_selectedEntity = hit;
@@ -354,11 +356,18 @@ namespace dx3d
                 m_dropAsset.transform.setScale(DirectX::XMFLOAT3{30, 30, 30});
             }
             m_dragPreviewModel = m_assets.getModel(m_dropAsset.model);
+            if (!m_dragPreviewModel) throw std::runtime_error("Model could not be loaded.");
             m_dragPreviewTransform = m_dropAsset.transform;
             auto& device = m_graphicsEngine.getGraphicsDevice();
             m_dragPreviewConstantBuffer = device.createConstantBuffer({nullptr, sizeof(DirectX::XMFLOAT4X4) * 3});
         }
-        m_dragPreviewTransform.setPosition(modelDropPosition(m_dragPreviewTransform.getScale().x));
+        m_dragPreviewTransform.setPosition(modelDropPosition());
+        if (m_camera.isMap()) {
+            auto* draw = ImGui::GetBackgroundDrawList();
+            const auto cursor = ImGui::GetMousePos();
+            draw->AddCircle(cursor, 9, IM_COL32(110, 236, 202, 255), 24, 2);
+            draw->AddText({cursor.x + 12, cursor.y - 24}, IM_COL32_WHITE, m_dropAsset.name.c_str());
+        }
         if (!delivered) return;
 
         const auto& a = m_dropAsset;
@@ -371,6 +380,7 @@ namespace dx3d
         render.castsShadow = a.castsShadow;
         render.starLight = a.starLight;
         m_selectedEntity = entity;
+        if (m_camera.isMap() && m_map) m_map->keepViewAfterDrop(entity);
         clearDropPreview();
     }
 
@@ -386,18 +396,22 @@ namespace dx3d
 
     void KeplerEditor::onDrawDebug(DeviceContext& ctx, const DirectX::XMFLOAT4X4& view, const DirectX::XMFLOAT4X4& proj)
     {
-        if (m_showCelestialBodyCreation && m_hasCelestialBodyPreview) {
+        if (!m_camera.isFlight() && m_showCelestialBodyCreation && m_hasCelestialBodyPreview) {
+            const double pixel = m_camera.isMap() ? m_camera.worldPerPixel(
+                m_celestialBodyPreviewOrbit.absoluteWorldPosition, ImGui::GetIO().DisplaySize.y) : 0;
+            m_celestialBodyPreviewVisualizer.update(m_graphicsEngine.getGraphicsDevice(), m_celestialBodyPreviewOrbit, pixel);
             m_celestialBodyPreviewVisualizer.draw(
                 ctx,
                 view,
                 proj,
                 m_celestialBodyPreviewOrbit,
-                m_camera.getPosition());
+                m_camera.renderSpace());
         }
 
         if (m_dragPreviewModel && m_dragPreviewConstantBuffer)
         {
-            DirectX::XMFLOAT4X4 worldMatrix = m_dragPreviewTransform.getWorldMatrixRelative(m_camera.getPosition());
+            DirectX::XMFLOAT4X4 worldMatrix = m_camera.renderSpace().modelMatrix(
+                m_dragPreviewTransform.getPosition(), m_dragPreviewTransform.getQuaternion(), m_dragPreviewTransform.getScale());
             auto& renderer = m_graphicsEngine.getRenderSystem();
             renderer.beginModelPass(ctx);
             renderer.drawModel(

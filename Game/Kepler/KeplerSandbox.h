@@ -8,6 +8,7 @@
 #include <unordered_map>
 
 #include <Game/Editor/FramePacingPanel.h>
+#include <Game/Editor/SolarMap.h>
 namespace dx3d
 {
     class CelestialBodyFactory;
@@ -66,6 +67,7 @@ namespace dx3d
             size_t drawCalls = 0;
         };
 
+        SolarMap m_solarMap;
         bool m_showProfiler = false;
         FramePacingPanel m_framePacingPanel;
         FrameMetrics m_metrics;

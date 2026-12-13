@@ -107,7 +107,7 @@ namespace dx3d
 		depthDesc.Height = m_size.height;
 		depthDesc.MipLevels = 1;
 		depthDesc.ArraySize = 1;
-		depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+		depthDesc.Format = DXGI_FORMAT_D32_FLOAT;
 		depthDesc.SampleDesc.Count = 1;
 		depthDesc.SampleDesc.Quality = 0;
 		depthDesc.Usage = D3D11_USAGE_DEFAULT;

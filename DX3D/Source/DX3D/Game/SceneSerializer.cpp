@@ -32,13 +32,16 @@ namespace dx3d {
 
 	bool SceneSerializer::Serialize(const std::string& filepath) {
 		nlohmann::json sceneRoot;
-		sceneRoot["version"] = 3;
+		const auto units = m_orbitSystem.units();
+		const bool si = units == Simulator::UnitSystem::SI;
+		sceneRoot["version"] = si ? 4 : 3;
 		sceneRoot["simulation"] = {
 			{"epoch", m_timeController.Epoch},
 			{"timeWarpIndex", m_timeController.GetTimeWarpIndex()},
 			{"paused", m_timeController.IsPaused()}
 		};
 
+		if (si) sceneRoot["simulation"]["unitSystem"] = "SI";
 		sceneRoot["runtime"] = nlohmann::json::object();
 		sceneRoot["runtime"]["entities"] = nlohmann::json::array();
 
@@ -91,7 +94,7 @@ namespace dx3d {
 
 			if (hasOrbit) {
 				node.simDepth = CalculateSimDepth(e);
-				node.jsonPayload["orbit"] = scene_orbit::encode(m_orbitSystem.getOrbit(e), sceneIds);
+				node.jsonPayload["orbit"] = scene_orbit::encode(m_orbitSystem.getOrbit(e), sceneIds, units);
 			}
 			sortingPayload.push_back(node);
 		}
@@ -142,6 +145,8 @@ namespace dx3d {
 		}
 
 		if(m_plan) sceneRoot["maneuvers"]=Simulator::saveManeuvers(m_plan->nodes,sceneIds);
+		// Never replace a working quicksave with an SI state the loader would reject.
+		if (si && !scene_orbit::validSIState(sceneRoot["runtime"]["entities"])) return false;
 		std::ofstream outFile(filepath);
 		if (!outFile.is_open()) return false;
 		outFile << sceneRoot.dump(4);
@@ -150,12 +155,28 @@ namespace dx3d {
 
 	bool SceneSerializer::Deserialize(const std::string& filepath) {
 		std::ifstream inFile(filepath);
-		if (!inFile.is_open()) return 0;
+		if (!inFile.is_open()) return false;
 
 		nlohmann::json sceneRoot;
-		inFile >> sceneRoot;
-
-		int version = sceneRoot.value("version", 1);
+		Simulator::UnitSystem units = Simulator::UnitSystem::Legacy;
+		auto clock = m_timeController;
+		try {
+			inFile >> sceneRoot;
+			const auto& simulation = sceneRoot.at("simulation");
+			const auto& entries = sceneRoot.at("runtime").at("entities");
+			if (!simulation.is_object() || !entries.is_array()) return false;
+			clock.Epoch = simulation.value("epoch", 0.0);
+			clock.SetTimeWarpByIndex(simulation.value("timeWarpIndex", 0));
+			clock.SetPaused(simulation.value("paused", false));
+			if (sceneRoot.at("version") == 4) {
+				if (simulation.at("unitSystem") != "SI" || !scene_orbit::validSIState(entries)) return false;
+				units = Simulator::UnitSystem::SI;
+			} else if (sceneRoot.at("version") != 3 || simulation.contains("unitSystem")) {
+				return false;
+			}
+		} catch (const nlohmann::json::exception&) {
+			return false;
+		}
 		// Validate plan references before destroying the currently loaded scene.
 		if(sceneRoot.contains("maneuvers")) {
 			std::unordered_map<uint32_t,Entity> validTargets;
@@ -164,13 +185,7 @@ namespace dx3d {
 			std::vector<Simulator::ManeuverNode> validated;
 			if(!Simulator::loadManeuvers(sceneRoot["maneuvers"],validTargets,validated)) return false;
 		}
-		if (version >= 3 && sceneRoot.contains("simulation")) {
-			const auto& simulation = sceneRoot["simulation"];
-			m_timeController.Epoch = simulation.value("epoch", 0.0);
-			m_timeController.SetTimeWarpByIndex(simulation.value("timeWarpIndex", 0));
-
-			m_timeController.SetPaused(simulation.value("paused", false));
-		}
+		m_timeController = clock;
 
 		m_registry.clear();
 		m_transformSystem.clear();
@@ -179,7 +194,7 @@ namespace dx3d {
 		m_tagSystem.clear();
 		m_modelSystem.clear();
 		m_celestialBodySystem.clear();
-		m_orbitSystem.clear();
+		m_orbitSystem.resetScene(units);
 
 		std::unordered_map<uint32_t, Entity> fileToRuntimeMap;
 		const nlohmann::json& runtimeEntities = sceneRoot["runtime"]["entities"];
@@ -313,6 +328,15 @@ namespace dx3d {
 				}
 
 			}
+		}
+
+		if (units == Simulator::UnitSystem::SI) {
+			m_transformSystem.updateWorldTransforms();
+			m_orbitSystem.refreshState(m_transformSystem);
+			m_orbitSystem.forEach([this](Entity e, const Simulator::OrbitData& orbit) {
+				m_transformSystem.getTransform(e).setPosition(orbit.absoluteWorldPosition);
+			});
+			m_transformSystem.updateWorldTransforms();
 		}
 
 		if(m_plan) {

@@ -5,7 +5,7 @@
 #include <DX3D/Graphics/Buffers/VertexBuffer.h>
 #include <DX3D/Graphics/Core/DeviceContext.h>
 #include <DX3D/Graphics/Core/GraphicsDevice.h>
-#include <DX3D/Math/Vec3d.h>
+#include <DX3D/Math/RenderSpace.h>
 #include <DX3D/Math/Vertex.h>
 
 #include <DirectXMath.h>
@@ -65,7 +65,7 @@ namespace Simulator
             const DirectX::XMFLOAT4X4& view,
             const DirectX::XMFLOAT4X4& projection,
             const dx3d::Vec3d& center,
-            const dx3d::Vec3d& cameraAbsolutePosition,
+            const dx3d::RenderSpace& space,
             double radius,
             const DirectX::XMFLOAT4& color)
         {
@@ -73,13 +73,9 @@ namespace Simulator
                 return;
             }
 
-            const dx3d::Vec3d relativeCenter = center - cameraAbsolutePosition;
-            const DirectX::XMMATRIX world =
-                DirectX::XMMatrixScaling(static_cast<float>(radius), static_cast<float>(radius), static_cast<float>(radius)) *
-                DirectX::XMMatrixTranslation(
-                    static_cast<float>(relativeCenter.x),
-                    static_cast<float>(relativeCenter.y),
-                    static_cast<float>(relativeCenter.z));
+            const auto p = space.position(center);
+            const float r = space.length(radius);
+            const auto world = DirectX::XMMatrixScaling(r, r, r) * DirectX::XMMatrixTranslation(p.x, p.y, p.z);
 
             DirectX::XMFLOAT4X4 matrices[3];
             DirectX::XMStoreFloat4x4(&matrices[0], DirectX::XMMatrixTranspose(world));

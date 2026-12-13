@@ -21,7 +21,6 @@ namespace dx3d {
         std::shared_ptr<ModelGPU> model;
         Entity orbitParent = Entity::Null;
         double circularOrbitRadius = 0.0;
-        double gravitationalConstant = 1.0;
     };
 
     // Creates physical bodies and, when requested, initializes a circular
@@ -46,8 +45,7 @@ namespace dx3d {
                 || !m_celestialBodies.has(desc.orbitParent)
                 || !m_celestialBodies.get(desc.orbitParent).providesGravity
                 || desc.mass <= 0.0
-                || desc.circularOrbitRadius <= 0.0
-                || desc.gravitationalConstant <= 0.0) {
+                || desc.circularOrbitRadius <= 0.0) {
                 return std::nullopt;
             }
 
@@ -60,7 +58,7 @@ namespace dx3d {
             orbit.ParentEntity = desc.orbitParent;
             orbit.AttractorMass = attractorMass;
             orbit.BodyMass = desc.mass;
-            orbit.GravConst = desc.gravitationalConstant;
+            orbit.GravConst = Simulator::defaultGravityConstant(m_orbitSystem.units());
             orbit.positionRelativeToAttractor = Vec3d(desc.circularOrbitRadius, 0.0, 0.0);
             orbit.velocityRelativeToAttractor = Vec3d(
                 0.0,

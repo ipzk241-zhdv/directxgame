@@ -45,6 +45,7 @@ namespace dx3d
 		Microsoft::WRL::ComPtr<ID3D11VertexShader> createVertexShaderFromFile(const std::string& path, const char* entry);
 
 		ID3D11Device* getD3D11Device() const noexcept { return m_d3dDevice.Get(); }
+		ID3D11DeviceContext* immediateContext() const noexcept { return m_d3dContext.Get(); }
 		IDXGIFactory* getDXGIFactory() const { return m_dxgiFactory.Get(); }
 		const GraphicsDeviceDesc& getDesc() const { return m_desc; }
 

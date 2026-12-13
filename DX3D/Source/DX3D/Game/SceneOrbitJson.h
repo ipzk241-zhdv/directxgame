@@ -1,7 +1,10 @@
 #pragma once
 #include <Game/Kepler/OrbitData.h>
+#include <Game/Simulation/PhysicalUnits.h>
 #include <json.hpp>
+#include <cmath>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace dx3d::scene_orbit {
     using Orbit = Simulator::OrbitData;
@@ -44,7 +47,8 @@ namespace dx3d::scene_orbit {
         {"orbitalVelocity", &Orbit::velocityRelativeToAttractor}
     };
 
-    inline nlohmann::json encode(const Orbit& orbit, const std::unordered_map<uint32_t, uint32_t>& sceneIds) {
+    inline nlohmann::json encode(const Orbit& orbit, const std::unordered_map<uint32_t, uint32_t>& sceneIds,
+        Simulator::UnitSystem units = Simulator::UnitSystem::Legacy) {
         const auto& color = orbit.orbitColor;
         nlohmann::json result = {
             {"parentFileId", orbit.ParentEntity.isNull() ? UINT32_MAX : sceneIds.at(orbit.ParentEntity.id)},
@@ -53,12 +57,67 @@ namespace dx3d::scene_orbit {
             {"freezeColor", orbit.freezeColor},
             {"orbitColor", {color.x, color.y, color.z, color.w}}
         };
+        // SI stores the Cartesian state, not a second copy of masses, G or derived elements.
+        if (units == Simulator::UnitSystem::SI) {
+            const auto& p = orbit.positionRelativeToAttractor;
+            const auto& v = orbit.velocityRelativeToAttractor;
+            result["positionRelativeToAttractor"] = {p.x, p.y, p.z};
+            result["orbitalVelocity"] = {v.x, v.y, v.z};
+            return result;
+        }
         for (const auto& field : scalars) result[field.key] = orbit.*field.member;
         for (const auto& field : vectors) {
             const auto& value = orbit.*field.member;
             result[field.key] = {value.x, value.y, value.z};
         }
         return result;
+    }
+
+    // Validate the SI state before clearing the live world. A missing parent
+    // would otherwise silently change a relative position into a world position.
+    inline bool validSIState(const nlohmann::json& entities) {
+        if (!entities.is_array()) return false;
+        const auto finite = [](const nlohmann::json& v) {
+            return v.is_number() && std::isfinite(v.get<double>());
+        };
+        std::unordered_map<uint32_t, uint32_t> parents;
+        std::unordered_set<uint32_t> bodies;
+        for (const auto& entry : entities) {
+            const auto id = entry.at("fileId").get<uint32_t>();
+            if (id == UINT32_MAX || !parents.emplace(id, UINT32_MAX).second) return false;
+            if (entry.contains("celestialBody")) {
+                bodies.insert(id);
+                const auto& body = entry.at("celestialBody");
+                if (!finite(body.at("mass")) || !finite(body.at("radius")) ||
+                    body.at("mass") <= 0 || body.at("radius") <= 0)
+                    return false;
+            }
+        }
+        for (const auto& entry : entities) {
+            if (!entry.value("hasOrbit", false)) continue;
+            if (!entry.contains("celestialBody")) return false;
+            const auto& orbit = entry.at("orbit");
+            const auto parent = orbit.at("parentFileId").get<uint32_t>();
+            if (parent != UINT32_MAX && !bodies.contains(parent)) return false;
+            parents.at(entry.at("fileId").get<uint32_t>()) = parent;
+            for (auto key : {"positionRelativeToAttractor", "orbitalVelocity"}) {
+                const auto& v = orbit.at(key);
+                if (!v.is_array() || v.size() != 3 || !finite(v[0]) || !finite(v[1]) || !finite(v[2]))
+                    return false;
+            }
+            const auto& p = orbit.at("positionRelativeToAttractor");
+            if (parent != UINT32_MAX && p[0] == 0 && p[1] == 0 && p[2] == 0) return false;
+        }
+        for (const auto& [id, parent] : parents) {
+            auto current = parent;
+            size_t remaining = parents.size();
+            while (current != UINT32_MAX) {
+                if (remaining == 0 || !parents.contains(current)) return false;
+                --remaining;
+                current = parents.at(current);
+            }
+        }
+        return true;
     }
 
     // Infinite orbital quantities (e.g. an escape's period) serialize as null.

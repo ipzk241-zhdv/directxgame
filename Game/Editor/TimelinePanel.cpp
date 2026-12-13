@@ -1,12 +1,13 @@
 #include <Game/Editor/TimelinePanel.h>
 #include <Game/Kepler/TimeController.h>
+#include <Game/Kepler/OrbitSystem.h>
 #include <imgui.h>
 #include <string>
 
 namespace dx3d
 {
-    TimelinePanel::TimelinePanel(Simulator::TimeController& timeController, Camera& camera)
-        : UIPanel("Timeline Controls"), m_timeController(timeController), m_camera(camera)
+    TimelinePanel::TimelinePanel(Simulator::TimeController& timeController, Camera& camera, const OrbitSystem& orbits)
+        : UIPanel("Timeline Controls"), m_timeController(timeController), m_camera(camera), m_orbits(orbits)
     {
         this->alignment = PanelAlignment::Top;
         this->height = 100.0f;
@@ -18,13 +19,31 @@ namespace dx3d
 
     void TimelinePanel::updateContent()
     {
-        ImGui::TextDisabled("Simulation Epoch:");
+        if (m_camera.isFlight())
+            ImGui::TextDisabled("Flight  [M] Map");
+        else if (m_camera.isMap())
+            ImGui::TextDisabled("Map  [M] Flight");
+        else
+            ImGui::TextDisabled("Simulation Epoch:");
 
         ImGui::SameLine(200.0f);
-        ImGui::SetNextItemWidth(ImGui::GetWindowWidth() - 350.0f);
-        ImGui::SliderFloat("Cam Speed", &m_camera.m_speed, 2.0f, 500.0f);
+        if (m_camera.isFlight()) {
+            ImGui::Text("Range: %.2f m   RMB: orbit   Wheel: zoom   Home: reset", m_camera.orbitDistance());
+        } else {
+            ImGui::SetNextItemWidth(ImGui::GetWindowWidth() - 350.0f);
+            ImGui::SliderFloat("Cam Speed", &m_camera.m_speed, 2.0f, 500.0f);
+        }
 
-        ImGui::TextColored(ImVec4(0.4f, 0.8f, 1.0f, 1.0f), "%.2f Days", m_timeController.Epoch);
+        const ImVec4 tint(0.4f, 0.8f, 1.0f, 1.0f);
+        if (m_orbits.units() == Simulator::UnitSystem::SI) {
+            ImGui::TextColored(tint, "SI: %.2f s (%.4f days)", m_timeController.Epoch, Simulator::SI::days(m_timeController.Epoch));
+            if (m_camera.isMap() && ImGui::GetContentRegionAvail().x > 750) {
+                ImGui::SameLine();
+                ImGui::TextDisabled(" | Home: focus   End: system   Backspace: parent");
+            }
+        }
+        else
+            ImGui::TextColored(tint, "%.2f scene units", m_timeController.Epoch);
 
         ImGui::Separator();
 
